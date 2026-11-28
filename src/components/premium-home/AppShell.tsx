@@ -57,7 +57,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
       { id: "leistungen", group: "Seiten", label: "Leistungen", hint: "Alles im Überblick", icon: Layers, run: () => navigate("/leistungen") },
       { id: "projekte", group: "Seiten", label: "Referenzen", hint: "Eigene Plattformen und Kundenprojekte", icon: FolderKanban, run: () => navigate("/projekte") },
       { id: "kontakt", group: "Seiten", label: "Kontakt", hint: "Anfrage senden", icon: Send, run: () => navigate("/kontakt") },
-      { id: "pilot", group: "Aktionen", label: "Pilotzugang anfragen", hint: "Creator Studio testen", icon: Send, run: contact("Creator Studio: Pilotzugang") },
+      { id: "pilot", group: "Aktionen", label: "Pilotzugang anfragen", hint: "Zugang zu Creator Studio", icon: Send, run: contact("Creator Studio: Pilotzugang") },
       { id: "projekt", group: "Aktionen", label: "Projekt besprechen", hint: "Website, Shop, Software, SEO, KI", icon: Send, run: contact("Webdesign oder Webentwicklung") },
       { id: "app", group: "Aktionen", label: "Creator Studio öffnen", hint: "studio.digital-perfect.com", icon: ArrowUpRight, run: () => window.open(STUDIO_URL, "_blank", "noopener,noreferrer") },
     ];
@@ -116,7 +116,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Wohin? Tippe z. B. „SEO“ oder „Pilot“"
+            placeholder="Seite oder Aktion suchen, z. B. „SEO“"
             aria-label="Befehl suchen"
             aria-controls="pm-cmd-list"
             aria-activedescendant={filtered[index] ? `pm-cmd-${filtered[index].id}` : undefined}
@@ -209,7 +209,7 @@ export const MobileDock = () => {
     <nav className={`pm-dock${on ? " is-on" : ""}`} aria-label="Schnellnavigation" aria-hidden={!on}>
       {DOCK.map((item) => {
         const Icon = item.icon;
-        const current = pathname === item.to || (item.to === "/leistungen" && ["/webdesign", "/technische-seo", "/ki-sichtbarkeit"].includes(pathname));
+        const current = pathname === item.to || (item.to === "/leistungen" && ["/webdesign", "/webentwicklung", "/seo", "/technische-seo", "/ki-sichtbarkeit", "/ki-automatisierung"].includes(pathname));
         return (
           <Link key={item.to} to={item.to} className={current ? "is-active" : undefined} tabIndex={on ? 0 : -1} aria-current={current ? "page" : undefined}>
             <Icon size={19} aria-hidden="true" />

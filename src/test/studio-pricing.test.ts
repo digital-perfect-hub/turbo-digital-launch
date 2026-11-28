@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { euro, isPreviewHost, planPoints, usablePricing } from "@/components/premium-home/Pricing";
+import { PRICING_RELEASED, euro, isPreviewHost, planPoints, pricingReleased, usablePricing } from "@/components/premium-home/Pricing";
 import planned from "@/components/premium-home/pricing-preview.json";
 
 // Die Preise von Creator Studio auf der Website: Sie kommen aus der Preisliste des Studios, stehen nie im Code, und die geplante
@@ -13,6 +13,15 @@ describe("Preise von Creator Studio", () => {
     expect(usablePricing({ active: true, plans: [], examples: [] })).toBe(false);
     expect(usablePricing(null)).toBe(false);
     expect(usablePricing(planned)).toBe(true);
+  });
+
+  it("blendet die Preistabelle aus, solange der Verkauf nicht ausdrücklich freigegeben ist", () => {
+    expect(PRICING_RELEASED).toBe(false);
+    expect(pricingReleased(undefined)).toBe(false);
+    expect(pricingReleased("")).toBe(false);
+    expect(pricingReleased("1")).toBe(false);
+    expect(pricingReleased("false")).toBe(false);
+    expect(pricingReleased("true")).toBe(true);
   });
 
   it("zeigt die geplante Preisliste nur auf der Vorschau und lokal", () => {

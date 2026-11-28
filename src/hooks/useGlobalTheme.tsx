@@ -172,40 +172,9 @@ export const useGlobalTheme = () => {
       link.href = resolvedFavicon;
     }
 
-    if (settings.enable_tab_retention !== false) {
-      const retentionTexts = Array.isArray(settings.tab_retention_texts) && settings.tab_retention_texts.length > 0
-        ? settings.tab_retention_texts
-        : ["Komm doch zurück! 👋", "Wir vermissen dich 🥺"];
-
-      let timeoutIds: number[] = [];
-
-      const handleVisibilityChange = () => {
-        if (document.hidden) {
-          timeoutIds.forEach(window.clearTimeout);
-          timeoutIds = [];
-
-          if (retentionTexts.length > 0) {
-            document.title = retentionTexts[0];
-            for (let i = 1; i < retentionTexts.length; i++) {
-              const timeoutId = window.setTimeout(() => {
-                document.title = retentionTexts[i];
-              }, i * 3000);
-              timeoutIds.push(timeoutId);
-            }
-          }
-        } else {
-          timeoutIds.forEach(window.clearTimeout);
-          timeoutIds = [];
-          document.title = baseTitle;
-        }
-      };
-
-      document.addEventListener("visibilitychange", handleVisibilityChange);
-      return () => {
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
-        timeoutIds.forEach(window.clearTimeout);
-      };
-    }
+    // Der Titel im Browser-Tab bleibt der Titel der Seite. Die frühere „Tab-Retention“ (wechselnde Titel wie „Wir vermissen dich“,
+    // sobald jemand den Tab verlässt) ist entfernt; die Felder enable_tab_retention und tab_retention_texts in der Datenbank
+    // bleiben bestehen und werden nicht mehr ausgewertet.
   }, [settings, siteId]);
 
   const resolvedLogoUrl = settings.logo_path

@@ -9,7 +9,7 @@ export const NAV_LINKS = [
   { label: "Leistungen", href: "/leistungen", hint: "Web, SEO, KI und Automatisierung" },
   { label: "Creator Studio", href: "/creator-studio", hint: "Unsere Plattform für KI-Content" },
   { label: "Referenzen", href: "/projekte", hint: "Eigene Plattformen und Kundenprojekte" },
-  { label: "Kontakt", href: "/kontakt", hint: "Du sprichst direkt mit Markus" },
+  { label: "Kontakt", href: "/kontakt", hint: "Direkter Kontakt zum Gründer" },
 ] as const;
 
 // Google-Unternehmensprofil von Digital-Perfect, abgelesen am 28.11.2026. Die Zahlen stehen mit Datum auf der Seite und
@@ -146,7 +146,7 @@ export const CREATORS = [
     name: "Maria Noelle",
     avatar: `${M}/maria-cafe-thumb.webp`,
     line: "Reisen, Mode, Alltag",
-    about: "Maria ist unsere erste Figur. Braune Wellen, blaue Augen, Sommersprossen. In jeder Szene wiederzuerkennen, egal ob Café, Berggipfel oder Fotostudio.",
+    about: "Maria ist unsere erste Figur: braunes, welliges Haar, blaue Augen, Sommersprossen. Sie bleibt in jeder Szene wiedererkennbar, ob im Café, auf dem Berggipfel oder im Fotostudio.",
     scenes: [
       clip("maria-cafe", "Cappuccino am Fenster"),
       clip("maria-studio", "Lachen im Studio"),
@@ -161,7 +161,7 @@ export const CREATORS = [
     name: "Laura Bellame",
     avatar: `${M}/laura-strand-thumb.webp`,
     line: "Fitness, Business, Lifestyle",
-    about: "Laura hat langes schwarzes Haar und helle blaue Augen. Sie zeigt, wie dieselbe Figur vom Fitnessstudio ins Büro und an den Strand wechselt.",
+    about: "Laura hat langes schwarzes Haar und helle blaue Augen. An ihr ist zu sehen, wie dieselbe Figur vom Fitnessstudio ins Büro und an den Strand wechselt.",
     scenes: [
       clip("laura-strand", "Abend am Strand"),
       clip("laura-gym", "Morgens im Studio"),
@@ -174,7 +174,7 @@ export const CREATORS = [
     name: "Maya MaBelle",
     avatar: `${M}/maya-lesen-thumb.webp`,
     line: "Kochen, Garten, Zuhause",
-    about: "Maya ist älter als Maria und Laura und steht für ruhigere Themen: Küche, Garten, ein gutes Buch. Auch das geht mit einem Creator.",
+    about: "Maya ist älter als Maria und Laura und steht für ruhigere Themen: Küche, Garten, ein gutes Buch. Auch für solche Inhalte eignet sich eine KI-Figur.",
     scenes: [
       clip("maya-teig", "Brotteig am Morgen"),
       still("maya-garten", "Im Garten"),
@@ -186,7 +186,7 @@ export const CREATORS = [
     name: "Leon Marlow",
     avatar: `${M}/leon-cafe-thumb.webp`,
     line: "Sport, Reisen, Alltag",
-    about: "Leon ist unser jüngster Creator: kurzes dunkles Haar, graugrüne Augen, Dreitagebart. Angelegt, Referenzbilder erzeugt und noch am selben Abend in drei Szenen fotografiert.",
+    about: "Leon ist unsere jüngste Figur: kurzes dunkles Haar, graugrüne Augen, Dreitagebart. Er wurde an einem Tag angelegt, mit Referenzbildern ausgestattet und in drei Szenen umgesetzt.",
     scenes: [
       still("leon-cafe", "Espresso in der Altstadt"),
       still("leon-kueste", "Abend an der Küste"),
@@ -244,74 +244,76 @@ export const WORLDS = [
   },
 ] as const;
 
-// So arbeitest du im Studio: sieben Schritte, so wie die App sie wirklich anbietet (Stand November 2026).
-// Planung für Instagram, TikTok, X und Reddit; direktes Veröffentlichen gibt es nur für Instagram und ist in Erprobung.
+// So arbeitest du im Studio: sieben Schritte, so wie die App sie anbietet (Stand November 2026, laut PROJEKTSTATUS des Studios).
+// Planung für Instagram, TikTok, X und Reddit. Das direkte Veröffentlichen auf Instagram ist gebaut, aber noch nie gegen das echte
+// Instagram gelaufen (Prüfung der App durch Meta steht aus): Die Seite nennt es deshalb „in Vorbereitung“. Musik heißt: eigene Songs.
 export const STEPS = [
   {
     key: "creator",
     tab: "Creator",
     title: "Creator erstellen",
-    text: "Du beschreibst deine Figur mit eigenen Worten: Alter, Haare, Augen, Stil. Das Studio macht daraus ein Hauptbild und vier weitere Ansichten. Daran orientiert sich später jedes neue Bild.",
+    text: "Du beschreibst deine Figur in eigenen Worten: Alter, Haare, Augen, Stil. Das Studio erstellt daraus ein Hauptbild und vier weitere Ansichten. An ihnen orientiert sich jedes spätere Bild.",
   },
   {
     key: "bilder",
     tab: "Bilder",
     title: "Neue Bilder derselben Person",
-    text: "Schreib, was du sehen willst, zum Beispiel „im Café, beiger Mantel“. Heraus kommt ein neues Bild von genau deiner Figur, Szene für Szene.",
+    text: "Du beschreibst die gewünschte Szene, zum Beispiel „im Café, beiger Mantel“. Das Ergebnis ist ein neues Bild derselben Figur.",
   },
   {
     key: "szenen",
     tab: "Szenen",
     title: "Szenen gestalten",
-    text: "Für ein längeres Video legst du Szenen an: was passiert, was deine Figur trägt, wie sie sich bewegt. Auf Wunsch mit Sprecherstimme und Musik.",
+    text: "Für ein längeres Video legst du Szenen an: Handlung, Kleidung und Bewegung der Figur. Auf Wunsch mit Sprecherstimme und eigener Musik.",
   },
   {
     key: "videos",
     tab: "Videos",
     title: "Videos aus Bildern und Szenen",
-    text: "Ein Klick macht aus einem Bild ein Video. Du wählst Länge und Format und siehst vorher, was es kostet.",
+    text: "Aus einem Bild entsteht mit einem Klick ein Video. Du wählst Länge und Format und siehst den Preis vor dem Start.",
   },
   {
     key: "frei",
     tab: "Frei",
     title: "Freie Videos ohne Creator",
-    text: "Nicht jedes Video braucht eine Person. Beschreib eine Landschaft oder eine Filmszene in einem Satz, oder starte mit einem eigenen Bild.",
+    text: "Nicht jedes Video braucht eine Person. Du beschreibst eine Landschaft oder eine Filmszene in einem Satz oder startest mit einem eigenen Bild.",
   },
   {
     key: "schnitt",
     tab: "Schnitt",
-    title: "Clips zusammenschneiden",
-    text: "Im eingebauten Editor kürzt du Clips, bringst sie in Reihenfolge, legst Musik darunter und exportierst ein fertiges Video.",
+    title: "Clips schneiden",
+    text: "Im integrierten Editor kürzt und ordnest du Clips, unterlegst sie mit eigener Musik und exportierst das fertige Video.",
   },
   {
     key: "posten",
-    tab: "Posten",
-    title: "Planen, posten oder herunterladen",
-    text: "Fertige Inhalte planst du im Kalender für Instagram, TikTok, X und Reddit ein oder lädst sie herunter. Direktes Posten auf Instagram testen wir gerade.",
+    tab: "Planung",
+    title: "Planen und herunterladen",
+    text: "Fertige Inhalte planst du im Kalender für Instagram, TikTok, X und Reddit ein oder lädst sie herunter. Das direkte Veröffentlichen auf Instagram ist in Vorbereitung.",
   },
 ] as const;
 
 // Creator Studio auf der Startseite: vier Schritte. Die sieben Schritte der Oberfläche (STEPS) stehen auf der Produktseite.
 export const STUDIO_SHORT = [
   { title: "Figur entwickeln", text: "Du beschreibst Alter, Aussehen und Stil. Feste Referenzbilder halten die Figur von Szene zu Szene wiedererkennbar." },
-  { title: "Bilder und Videos produzieren", text: "Neuer Ort, neues Outfit, neue Stimmung. Aus jedem Bild wird auf Wunsch ein Video, auch mit Sprecherstimme und Musik." },
-  { title: "Schneiden", text: "Clips kürzen, ordnen und mit Musik unterlegen. Der Export ist ein fertiges Video." },
-  { title: "Planen und veröffentlichen", text: "Beiträge im Kalender einplanen oder herunterladen. Du entscheidest, was wann erscheint." },
+  { title: "Bilder und Videos produzieren", text: "Neuer Ort, neues Outfit, neue Stimmung. Aus jedem Bild wird auf Wunsch ein Video, auch mit Sprecherstimme und eigener Musik." },
+  { title: "Schneiden", text: "Clips kürzen, ordnen und mit eigener Musik unterlegen. Der Export ist ein fertiges Video." },
+  { title: "Planen und herunterladen", text: "Beiträge im Kalender einplanen oder herunterladen. Du entscheidest, was wann erscheint." },
 ] as const;
 
 export const COST_POINTS = [
-  { title: "Preis vor dem Start", text: "Jeder Auftrag zeigt vorher, was er kostet. Erst deine Bestätigung startet ihn." },
-  { title: "Grenzen, die du festlegst", text: "Limits je Bild, je Video und je Tag. Ist eine Grenze erreicht, stoppt das Studio." },
-  { title: "Jede Ausgabe nachvollziehbar", text: "Verlauf und Protokoll zeigen, was welcher Auftrag gekostet hat. Tarife und Preise bekommst du mit deiner Anfrage." },
-  { title: "Für Teams gemacht", text: "Arbeitsbereiche, Rollen und Einladungen, wenn mehrere Personen an denselben Figuren arbeiten." },
+  { title: "Preis vor dem Start", text: "Jeder Auftrag zeigt vorab seinen Preis. Erst deine Bestätigung startet ihn." },
+  { title: "Feste Ausgabengrenzen", text: "Eine Grenze je Auftrag und ein Tagesbudget. Ist eine Grenze erreicht, startet das Studio keinen weiteren Auftrag." },
+  { title: "Jede Ausgabe nachvollziehbar", text: "Verlauf und Protokoll zeigen, was jeder Auftrag gekostet hat. Tarife und Preise erhältst du auf Anfrage." },
+  { title: "Für Teams ausgelegt", text: "Arbeitsbereiche, Rollen und Einladungen, wenn mehrere Personen an denselben Figuren arbeiten." },
 ] as const;
 
-// Die vier Geschäftsbereiche von Digital-Perfect. Jede Karte führt auf die wichtigste Seite des Bereichs.
+// Die vier Geschäftsbereiche von Digital-Perfect. Jede Karte nennt zuerst den Nutzen für das Unternehmen, dann die Leistung, und führt
+// auf die wichtigste Seite des Bereichs. Nutzen heißt hier Ziel der Arbeit, kein zugesagtes Ergebnis.
 export const PILLARS = [
-  { code: "WEB", title: "Webdesign, Webentwicklung und Software", text: "Websites, Onlineshops und Web-Anwendungen: individuell gestaltet, sauber entwickelt und so gebaut, dass du sie selbst pflegen kannst.", href: "/webdesign", cta: "Webdesign ansehen" },
-  { code: "SEO", title: "SEO, Local SEO und KI-Sichtbarkeit", text: "Wir bringen dein Unternehmen bei Google nach vorn, in deiner Region und darüber hinaus, und bereiten deine Website auf die Antworten von KI-Assistenten vor.", href: "/seo", cta: "SEO ansehen" },
-  { code: "KI", title: "KI-Automatisierung und KI-Agenten", text: "Wiederkehrende Handgriffe kosten Zeit. Wir automatisieren Abläufe mit KI und verbinden deine bestehenden Systeme über Schnittstellen.", href: "/ki-automatisierung", cta: "KI-Automatisierung ansehen" },
-  { code: "SOFT", title: "Eigene Software und Plattformen", text: "Creator Studio, Vergleichsportale, ein Magazin: Wir betreiben eigene Produkte. Was wir dort lernen, kommt jedem Kundenprojekt zugute.", href: "/creator-studio", cta: "Creator Studio ansehen" },
+  { code: "WEB", title: "Webdesign, Webentwicklung und Software", text: "Deine Website ist dein wichtigster Vertriebskanal. Wir gestalten und entwickeln Websites, Onlineshops und Web-Anwendungen, die schnell laden, Vertrauen schaffen und Besucher zur Anfrage führen.", href: "/webdesign", cta: "Webdesign ansehen" },
+  { code: "SEO", title: "SEO, Local SEO und KI-Sichtbarkeit", text: "Aufträge gehen an die Unternehmen, die gefunden werden. Wir arbeiten an Technik, Inhalten und lokaler Auffindbarkeit, damit dein Unternehmen bei Google und in KI-Antworten präsent ist, wenn Kunden suchen.", href: "/seo", cta: "SEO ansehen" },
+  { code: "KI", title: "KI-Automatisierung und KI-Agenten", text: "Routinearbeit bindet Zeit, die im Kerngeschäft fehlt. Wir automatisieren wiederkehrende Abläufe mit KI und verbinden deine Systeme, damit sich dein Team auf Kunden und Aufträge konzentrieren kann.", href: "/ki-automatisierung", cta: "KI-Automatisierung ansehen" },
+  { code: "SOFT", title: "Eigene Softwareprodukte und Plattformen", text: "Wir entwickeln und betreiben eigene Produkte, darunter Creator Studio und mehrere Vergleichsportale. Die Erfahrung aus dem laufenden Betrieb fließt in jedes Kundenprojekt ein.", href: "/creator-studio", cta: "Creator Studio ansehen" },
 ] as const;
 
 // Alle Leistungsseiten in einer Zeile unter den vier Bereichen.
@@ -323,17 +325,6 @@ export const SERVICE_LINKS = [
   { label: "KI-Sichtbarkeit", href: "/ki-sichtbarkeit" },
   { label: "KI-Automatisierung", href: "/ki-automatisierung" },
 ] as const;
-
-export const SERVICE_LIST = [
-  { title: "Premium-Webdesign", text: "Ein Auftritt, der nach dir aussieht und nicht nach Baukasten. Gestaltet für das Handy zuerst." },
-  { title: "Webentwicklung", text: "Websites, Shops und Plattformen mit eigener Logik, Kundenkonten und Verwaltungsbereich." },
-  { title: "Technische SEO", text: "Wir räumen auf, was Suchmaschinen bremst: Ladezeit, Struktur, Indexierung, strukturierte Daten." },
-  { title: "SEO & lokale Sichtbarkeit", text: "Inhalte, interne Verlinkung und saubere Unternehmensangaben, damit dich Menschen in deiner Region finden." },
-  { title: "KI-Sichtbarkeit (GEO)", text: "Wir sorgen dafür, dass KI-Assistenten deine Inhalte lesen können und dein Unternehmen richtig einordnen." },
-  { title: "Technik & Automatisierung", text: "Formulare, Benachrichtigungen und Datenflüsse zwischen deinen Systemen. Dazu Betreuung und Monitoring." },
-] as const;
-
-export const DISCREET_NOTE = "Wir betreuen auch anspruchsvolle Projekte und Branchen, in denen Werberichtlinien und Anbieterwahl besondere Sorgfalt verlangen. Diskret und auf Anfrage.";
 
 // Beispielablauf eines technischen Audits für das Terminal im Service-Teil (Ablauf, keine Ergebnisse).
 export const AUDIT_LINES = [
@@ -413,9 +404,9 @@ export const FOUNDER = {
   name: "Markus Schulz",
   role: "Gründer, Digital-Perfect",
   image: "/markus-schulz-gruender-ceo-digital-perfect.webp",
-  text: "Markus Schulz arbeitet seit rund zehn Jahren in Webdesign, Webentwicklung und SEO. Heute entwickelt er eigene Plattformen, KI-Anwendungen und individuelle Lösungen für Unternehmen. Creator Studio hat er von der Datenbank bis zur Oberfläche selbst gebaut.",
-  promise: "Wer bei Digital-Perfect anfragt, spricht mit ihm: vom ersten Gespräch über die Umsetzung bis zur Betreuung. Es gibt kein Vertriebsteam und keine wechselnden Ansprechpartner.",
-  points: ["Rund zehn Jahre Erfahrung in Webdesign, Webentwicklung und SEO", "Entwickler und Betreiber eigener Plattformen", "Dein Ansprechpartner vom Erstgespräch bis zur Betreuung"],
+  text: "Markus Schulz ist Entwickler, SEO-Spezialist und Gründer von Digital-Perfect. Seit rund zehn Jahren in Webdesign, Webentwicklung und SEO tätig, entwickelt er heute Plattformen, KI-Anwendungen und individuelle Software. Creator Studio hat er von der Datenbank bis zur Oberfläche selbst umgesetzt.",
+  promise: "Bei Digital-Perfect arbeitest du direkt mit ihm: von der ersten Einschätzung über die Umsetzung bis zur laufenden Betreuung.",
+  points: ["Konzeption, Entwicklung und SEO in einer Verantwortung", "Fünf eigene Plattformen im laufenden Betrieb", "Sitz in Linz, tätig für Unternehmen in ganz Österreich"],
 };
 
 export const INTEREST_OPTIONS = [

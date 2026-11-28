@@ -28,6 +28,14 @@ export interface StudioPricing {
 
 export type PricingState = { status: "pending" } | { status: "none" } | { status: "ready"; pricing: StudioPricing; planned: boolean };
 
+/**
+ * Verkaufsfreigabe: Die Preistabelle erscheint auf der Website erst, wenn sie beim Bau der Seite ausdrücklich freigegeben wurde
+ * (VITE_STUDIO_PRICING_RELEASED=true). Ohne diesen Wert zeigt die Seite überall den Kostenabschnitt ohne Preise, auch auf der Vorschau,
+ * und fragt die Preisliste gar nicht erst ab. Die Preislogik darunter bleibt, wie sie ist.
+ */
+export const pricingReleased = (value: unknown): boolean => String(value ?? "").trim() === "true";
+export const PRICING_RELEASED = pricingReleased(import.meta.env.VITE_STUDIO_PRICING_RELEASED);
+
 const CONFIGURED_URL = String(import.meta.env.VITE_STUDIO_PRICING_URL || "").trim();
 const PRICING_URL = CONFIGURED_URL || `${STUDIO_URL}/api/public/pricing`;
 

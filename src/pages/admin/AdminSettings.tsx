@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Globe, Image as ImageIcon, Upload, Search, Code, Plus, Trash2 } from "lucide-react";
+import { Globe, Image as ImageIcon, Upload, Search, Code } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -284,46 +284,6 @@ const AdminSettings = () => {
                 <Label className="text-slate-700">Social Sharing Image (OG:Image Pfad/URL)</Label>
                 <Input className="rounded-xl border-slate-200 bg-slate-50 focus:border-[#FF4B2C]" value={form.og_image_path || ""} onChange={(e) => setForm({ ...form, og_image_path: e.target.value })} placeholder="https://.../og-image.jpg" />
                 <p className="text-xs text-slate-500">Wird angezeigt, wenn die Website auf LinkedIn, Facebook oder WhatsApp geteilt wird.</p>
-             </div>
-
-             {/* NEU: TAB RETENTION (KOMM ZURÜCK) FEATURE */}
-             <div className="pt-8 mt-8 border-t border-slate-100 space-y-6">
-               <div className="flex items-center justify-between">
-                 <div>
-                   <Label className="text-slate-800 font-bold text-lg">Tab-Retention (Komm-Zurück Feature)</Label>
-                   <p className="text-xs text-slate-500 mt-1">Ändert den Titel im Browser-Tab, sobald der Nutzer den Tab verlässt.</p>
-                 </div>
-                 <Switch checked={form.enable_tab_retention !== false} onCheckedChange={(c) => setForm({ ...form, enable_tab_retention: c })} disabled={!canManageSettings} className="data-[state=checked]:bg-[#FF4B2C]" />
-               </div>
-
-               {form.enable_tab_retention !== false && (
-                 <div className="space-y-4 pl-4 border-l-2 border-[#FF4B2C]/20">
-                   {form.tab_retention_texts?.map((text: string, i: number) => (
-                     <div key={i} className="flex items-center gap-3">
-                       <span className="text-sm font-bold text-slate-300 w-4">{i + 1}.</span>
-                       <Input 
-                         className="rounded-xl border-slate-200 bg-slate-50 focus:border-[#FF4B2C]" 
-                         value={text} 
-                         onChange={(e) => {
-                           const updated = [...form.tab_retention_texts];
-                           updated[i] = e.target.value;
-                           setForm({ ...form, tab_retention_texts: updated });
-                         }} 
-                       />
-                       <button onClick={() => {
-                         const updated = form.tab_retention_texts.filter((_: any, idx: number) => idx !== i);
-                         setForm({ ...form, tab_retention_texts: updated });
-                       }} disabled={!canManageSettings} className="p-2 text-slate-400 hover:text-red-500 transition-colors disabled:cursor-not-allowed disabled:opacity-40"><Trash2 size={18} /></button>
-                     </div>
-                   ))}
-                   <Button variant="outline" size="sm" onClick={() => setForm({ ...form, tab_retention_texts: [...(form.tab_retention_texts || []), ""] })} disabled={!canManageSettings} className="mt-2 text-slate-600 border-slate-200 hover:text-[#FF4B2C] hover:border-[#FF4B2C] rounded-xl">
-                     <Plus size={16} className="mr-1" /> Weiteren Text hinzufügen
-                   </Button>
-                   <p className="text-xs text-slate-500 mt-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                     💡 Die Texte wechseln alle 3 Sekunden durch. Sobald der Nutzer zurückkehrt, erscheint sofort wieder der saubere Meta-Title.
-                   </p>
-                 </div>
-               )}
              </div>
           </TabsContent>
 

@@ -111,7 +111,7 @@ const DemoVideo = () => (
 
 const DemoFree = () => (
   <Window title="Freies Video">
-    <div className="pv-d-prompt"><span>Beschreib dein Video</span><p>{WORLDS[0].prompt}</p></div>
+    <div className="pv-d-prompt"><span>Beschreibung des Videos</span><p>{WORLDS[0].prompt}</p></div>
     <div className="pv-d-wide"><Clip src={WORLDS[0].small} poster={WORLDS[0].poster} label={WORLDS[0].title} /></div>
     <div className="pv-d-row">
       <Chip>Text zu Video</Chip>
@@ -169,7 +169,7 @@ const DemoPost = () => (
     <div className="pv-d-row">
       <Chip><CalendarDays size={13} aria-hidden="true" /> Im Kalender einplanen</Chip>
       <Chip><Download size={13} aria-hidden="true" /> Herunterladen</Chip>
-      <Chip><Send size={13} aria-hidden="true" /> Instagram: in Erprobung</Chip>
+      <Chip><Send size={13} aria-hidden="true" /> Instagram: in Vorbereitung</Chip>
     </div>
   </Window>
 );
@@ -212,12 +212,12 @@ export const StudioSteps = ({ id = "studio" }: { id?: string }) => {
         <div className="pv-head">
           <Reveal>
             <p className="pm-kicker">So funktioniert Creator Studio</p>
-            <h2 id="pv-steps-title" className="pm-h2">Vom ersten Bild bis zum fertigen Post.</h2>
+            <h2 id="pv-steps-title" className="pm-h2">Vom ersten Bild bis zum fertigen Beitrag.</h2>
           </Reveal>
           <Reveal delay={0.08}>
             <p className="pm-body">
-              Creator Studio läuft im Browser. Du legst eine Figur an, machst mit ihr immer neue Bilder und Videos und planst am
-              Ende den fertigen Beitrag. Technikwissen brauchst du dafür nicht.
+              Creator Studio läuft im Browser. Du legst eine Figur an, produzierst mit ihr Bilder und Videos und planst den
+              fertigen Beitrag. Technische Vorkenntnisse sind nicht nötig.
             </p>
           </Reveal>
         </div>

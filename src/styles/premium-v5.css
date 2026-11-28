@@ -557,3 +557,12 @@ body:has(.pm) .cookie-reopen { display: none; }
 .pv-founder__points { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
 .pv-founder__points li { display: flex; align-items: flex-start; gap: 10px; font: 500 14.5px/1.45 var(--pm-body); color: #d5dcec; }
 .pv-founder__points svg { flex: none; margin-top: 3px; color: var(--pm-orange); }
+
+/* Kundenstimmen unter den Kundenprojekten: Karten wie die Leistungskacheln, das Zitat oben, Name und Zuordnung darunter. */
+.pv-voices { margin-top: clamp(20px, 3vw, 32px); }
+.pv-voice figure { display: flex; flex-direction: column; height: 100%; margin: 0; }
+.pv-voice blockquote { margin: 0; }
+.pv-voice blockquote p { font-size: 15.5px; line-height: 1.65; color: #2b3445; }
+.pv-voice figcaption { display: grid; gap: 2px; margin-top: auto; padding-top: 18px; }
+.pv-voice figcaption strong { font: 700 15px/1.3 var(--pm-body); color: var(--pm-ink, #0b1222); }
+.pv-voice figcaption span { font: 400 13px/1.4 var(--pm-body); color: var(--pm-muted); }

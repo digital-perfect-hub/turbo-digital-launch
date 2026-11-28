@@ -176,7 +176,7 @@ export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
         <div className="pv-head">
           <Reveal>
             <p className="pm-kicker">Echte Beispiele aus unserem Studio</p>
-            <h2 id="pv-gal-title" className="pm-h2">Vier Figuren. Jede bleibt sie selbst.</h2>
+            <h2 id="pv-gal-title" className="pm-h2">Vier Figuren. Jede bleibt wiedererkennbar.</h2>
           </Reveal>
           <Reveal delay={0.08}>
             <p className="pm-body">
@@ -292,7 +292,7 @@ export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
               </motion.div>
             </AnimatePresence>
             <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Creator Studio: Pilotzugang")}>
-              Eigenen Creator erstellen <ArrowRight size={18} aria-hidden="true" />
+              Pilotzugang anfragen <ArrowRight size={18} aria-hidden="true" />
             </a>
             <p className="pm-caption">{AI_NOTE}</p>
           </div>
@@ -324,9 +324,9 @@ const useTyped = (text: string, enabled: boolean) => {
 };
 
 const WORLD_FACTS = [
-  { icon: Type, title: "Aus einem Satz", text: "Du beschreibst, was zu sehen sein soll. Das Studio macht daraus ein Video in Quer- oder Hochformat." },
-  { icon: ImagePlay, title: "Oder aus einem Bild", text: "Lade ein eigenes Bild hoch oder nimm eines aus deiner Bibliothek als Startbild für das Video." },
-  { icon: FilmIcon, title: "Weiterverwenden", text: "Freie Videos landen in derselben Bibliothek. Du kannst sie schneiden, mit Creator-Clips mischen und einplanen." },
+  { icon: Type, title: "Aus einem Satz", text: "Du beschreibst, was zu sehen sein soll. Das Studio erzeugt daraus ein Video im Quer- oder Hochformat." },
+  { icon: ImagePlay, title: "Oder aus einem Bild", text: "Ein eigenes Bild oder eines aus deiner Bibliothek dient als Startbild für das Video." },
+  { icon: FilmIcon, title: "Weiterverwenden", text: "Freie Videos liegen in derselben Bibliothek. Du kannst sie schneiden, mit Creator-Clips kombinieren und einplanen." },
 ] as const;
 
 /**
@@ -359,8 +359,8 @@ export const FreeWorlds = () => {
           </Reveal>
           <Reveal delay={0.08}>
             <p className="pm-body">
-              Nicht jeder Inhalt braucht eine Figur. Beschreib eine Landschaft, ein Produkt oder eine Filmszene, und Creator
-              Studio erzeugt daraus ein Video. Diese fünf Clips sind genau so entstanden.
+              Nicht jeder Inhalt braucht eine Figur. Du beschreibst eine Landschaft oder eine Filmszene, und Creator Studio
+              erzeugt daraus ein Video. Diese fünf Clips sind auf diesem Weg entstanden.
             </p>
           </Reveal>
         </div>

@@ -5,10 +5,15 @@ import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react";
 import { FilmStage, VIDEO_TEST, useMinWidth } from "./media";
 import { Depth, Reveal, Tilt } from "./motion";
 import { OpsServices } from "./OpsSection";
-import { PricingSection, usePricing } from "./Pricing";
+import { PRICING_RELEASED, PricingSection, usePricing } from "./Pricing";
 import { CreatorGallery, FreeWorlds } from "./Showcase";
 import { requestInterest } from "./AppShell";
 import { PremiumContact, PremiumShell } from "./Shell";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useSiteContext } from "@/context/SiteContext";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { DEFAULT_SITE_ID } from "@/lib/site";
 import { AI_NOTE, CLIENT_PROJECTS, COST_POINTS, FOUNDER, GOOGLE_PROFILE, HERO_TALL, HERO_WIDE, MODEL_FAMILIES, OWN_PLATFORMS, STUDIO_SHORT } from "./content";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
@@ -49,10 +54,9 @@ const Hero = () => {
         </h1>
         <p className="pm-lead">
           Digital-Perfect ist ein Technologieunternehmen aus Linz. Wir entwickeln Websites, Onlineshops und individuelle Software,
-          bringen Unternehmen bei Google und in KI-Antworten nach vorn und automatisieren Abläufe mit KI.{" "}
+          sorgen für Sichtbarkeit bei Google und in KI-Antworten und automatisieren Abläufe mit KI.{" "}
           <span className="pv-lead__more">
-            Dass wir das können, zeigen unsere eigenen Produkte. Die Filme im Hintergrund stammen aus Creator Studio, unserer
-            Plattform für KI-Content.
+            Die Filme im Hintergrund stammen aus Creator Studio, unserer eigenen Plattform für KI-Content.
           </span>
         </p>
         <div className="pm-cta">
@@ -142,14 +146,18 @@ const StudioIntro = () => (
 );
 
 // Kostenkontrolle, ruhig und hell erklärt: vier einfache Zusagen, ohne Beispielbeträge.
-// Preise: Gibt das Studio eine gültige Preisliste aus, zeigt die Seite Tarife, Guthaben und Beispielpreise von dort. Sonst bleibt der
-// bisherige Abschnitt stehen, der beschreibt, wie das Studio heute abrechnet. Solange die Antwort aussteht, hält der Abschnitt nur seinen Platz.
-export const CostSection = () => {
+// Preise: Die Preistabelle bleibt auf der öffentlichen Website ausgeblendet, bis der Verkauf ausdrücklich freigegeben ist
+// (PRICING_RELEASED in Pricing.tsx). Bis dahin steht hier der Abschnitt, der beschreibt, wie das Studio abrechnet, und es wird
+// keine Preisliste abgefragt. Nach der Freigabe gilt die bisherige Logik unverändert: Gibt das Studio eine gültige Preisliste aus,
+// zeigt die Seite Tarife, Guthaben und Beispielpreise von dort; solange die Antwort aussteht, hält der Abschnitt nur seinen Platz.
+const ReleasedPricing = () => {
   const state = usePricing();
   if (state.status === "ready") return <PricingSection pricing={state.pricing} planned={state.planned} />;
   if (state.status === "pending") return <section id="kosten" className="pm-section pm-light pm-cost pv-pricing--pending" aria-hidden="true" />;
   return <CurrentCost />;
 };
+
+export const CostSection = () => (PRICING_RELEASED ? <ReleasedPricing /> : <CurrentCost />);
 
 const CurrentCost = () => (
   <section id="kosten" className="pm-section pm-light pm-cost" aria-labelledby="pm-cost-title">
@@ -161,8 +169,8 @@ const CurrentCost = () => (
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            KI-Bilder und -Videos werden pro Auftrag abgerechnet. Creator Studio zeigt dir den Betrag vor jedem Start und hält
-            sich an die Grenzen, die du festlegst.
+            KI-Bilder und -Videos werden pro Auftrag abgerechnet. Creator Studio zeigt den Betrag vor jedem Start und hält
+            feste Ausgabengrenzen ein.
           </p>
         </Reveal>
       </div>
@@ -224,6 +232,60 @@ export const TrustCard = () => (
   </a>
 );
 
+export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, Rechner, redaktionelle Systeme, Zahlungsabwicklung und KI.";
+export const CLIENTS_TEXT = "Für Kunden arbeiten wir an Websites, Onlineshops und Sichtbarkeit. Ihre Rückmeldungen stehen hier und öffentlich in unserem Google-Unternehmensprofil.";
+
+type Voice = { name: string; role: string; text: string };
+
+const toVoices = (entries: unknown): Voice[] =>
+  (Array.isArray(entries) ? entries : []).flatMap((entry) => {
+    const item = (entry ?? {}) as Record<string, unknown>;
+    const pick = (key: string) => (typeof item[key] === "string" ? (item[key] as string).trim() : "");
+    const name = pick("name");
+    const text = pick("quote") || pick("text") || pick("content");
+    const role = [pick("role"), pick("company")].filter(Boolean).join(", ");
+    return name && text ? [{ name, role, text }] : [];
+  });
+
+// Kundenstimmen aus der Verwaltung der Website, in derselben Rangfolge wie auf der bisherigen Startseite: zuerst die sichtbaren
+// Einträge des Bereichs „Testimonials“, sonst die vorhandenen Kundenstimmen aus den Einstellungen (home_testimonials).
+// Nichts davon steht im Code; ohne Einträge entfällt die Liste.
+export const ClientVoices = () => {
+  const { activeSiteId } = useSiteContext();
+  const siteId = activeSiteId || DEFAULT_SITE_ID;
+  const { getJsonSetting } = useSiteSettings();
+  const { data: rows = [] } = useQuery({
+    queryKey: ["premium-testimonials", siteId],
+    queryFn: async (): Promise<unknown[]> => {
+      // Ohne die erzeugten Tabellentypen abgefragt: Die Zeilen werden unten ohnehin Feld für Feld geprüft (toVoices).
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).from("testimonials").select("*").eq("site_id", siteId).eq("is_visible", true).order("sort_order", { ascending: true });
+      if (error) throw error;
+      return (data as unknown[] | null) ?? [];
+    },
+  });
+  const managed = toVoices(rows);
+  const voices = managed.length > 0 ? managed : toVoices(getJsonSetting<unknown>("home_testimonials", []));
+  if (voices.length === 0) return null;
+  return (
+    <ul className="pm-tiles pv-voices" aria-label="Kundenstimmen">
+      {voices.map((voice, index) => (
+        <li key={`${voice.name}-${index}`}>
+          <Reveal delay={(index % 3) * 0.06} className="pm-tile pv-voice">
+            <figure>
+              <blockquote><p>{`„${voice.text}“`}</p></blockquote>
+              <figcaption>
+                <strong>{voice.name}</strong>
+                {voice.role ? <span>{voice.role}</span> : null}
+              </figcaption>
+            </figure>
+          </Reveal>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 // Referenzen in zwei Gruppen: was wir selbst betreiben und was wir für Kunden umgesetzt haben. Daneben die Bewertungen.
 export const ProjectsSection = ({ more = true }: { more?: boolean }) => (
   <section id="projekte" className="pm-section pm-light" aria-labelledby="pm-projects-title">
@@ -234,14 +296,14 @@ export const ProjectsSection = ({ more = true }: { more?: boolean }) => (
           <h2 id="pm-projects-title" className="pm-h2">Gebaut, betrieben, überprüfbar.</h2>
         </Reveal>
         <Reveal delay={0.08}>
-          <p className="pm-body">Jedes dieser Projekte ist online. Die einen betreiben wir selbst, die anderen haben wir für Kunden umgesetzt.</p>
+          <p className="pm-body">Alle Projekte sind online und einsehbar. Einen Teil betreiben wir selbst, den anderen haben wir für Kunden umgesetzt.</p>
           {more ? <Link className="pm-textlink" to="/projekte">Alle Referenzen im Detail <ArrowRight size={16} aria-hidden="true" /></Link> : null}
         </Reveal>
       </div>
 
       <Reveal className="pv-refs__group">
         <h3 className="pm-h3">Eigene Plattformen</h3>
-        <p className="pm-body">Hier sind wir Entwickler und Betreiber zugleich. Diese Plattformen zeigen, was wir technisch können: Datenbanken, Rechner, redaktionelle Systeme, Bezahlung, KI.</p>
+        <p className="pm-body">{OWN_PLATFORMS_TEXT}</p>
       </Reveal>
       <ul className="pm-projects pm-projects--five">
         {OWN_PLATFORMS.map((project, index) => (
@@ -254,8 +316,8 @@ export const ProjectsSection = ({ more = true }: { more?: boolean }) => (
       </ul>
 
       <Reveal className="pv-refs__group">
-        <h3 className="pm-h3">Kundenprojekte und Bewertungen</h3>
-        <p className="pm-body">Für Kunden arbeiten wir an Websites, Shops und Sichtbarkeit. Was sie über die Zusammenarbeit sagen, steht öffentlich in unserem Google-Unternehmensprofil.</p>
+        <h3 className="pm-h3">Kundenprojekte und Kundenstimmen</h3>
+        <p className="pm-body">{CLIENTS_TEXT}</p>
       </Reveal>
       <div className="pv-proof">
         <ul className="pm-projects pv-proof__list">
@@ -271,6 +333,7 @@ export const ProjectsSection = ({ more = true }: { more?: boolean }) => (
           <TrustCard />
         </Depth>
       </div>
+      <ClientVoices />
     </div>
   </section>
 );

@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, Sparkles } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Depth, Reveal } from "./motion";
-import { AuditTerminal, DiscreetNote, PillarCards, ServiceLinks } from "./OpsSection";
+import { AuditTerminal, PillarCards, ServiceLinks } from "./OpsSection";
 import { Clip } from "./media";
 import { requestInterest } from "./AppShell";
 import { PremiumContact, PremiumShell } from "./Shell";
-import { CostSection, TrustCard } from "./PremiumHome";
+import { CLIENTS_TEXT, ClientVoices, CostSection, OWN_PLATFORMS_TEXT, TrustCard } from "./PremiumHome";
 import { StudioSteps } from "./StudioSteps";
 import { CreatorGallery, FreeWorlds } from "./Showcase";
 import { AI_NOTE, CLIENT_PROJECTS, CREATORS, FAN_PROJECTS, FOUNDER, OWN_PLATFORMS, SHARE_IMAGE } from "./content";
@@ -53,7 +53,7 @@ const PersonVisual = () => (
     <figcaption>
       <strong>{FOUNDER.name}</strong>
       <span>{FOUNDER.role}</span>
-      <em>Antwortet auf jede Anfrage selbst.</em>
+      <em>Beantwortet jede Anfrage persönlich.</em>
     </figcaption>
   </figure>
 );
@@ -244,7 +244,6 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
                 </li>
               ))}
             </ol>
-            {page.discreet ? <DiscreetNote /> : null}
           </div>
         </section>
       ) : null}
@@ -305,13 +304,13 @@ export const ProjectsPage = () => (
     <SEO
       title="Referenzen: Plattformen & Kundenprojekte | Digital-Perfect"
       image={SHARE_IMAGE}
-      description="Was Digital-Perfect gebaut hat: eigene Plattformen wie Creator Studio, Vergleichsportale und ein Magazin sowie Projekte für Kunden. Alle online."
+      description="Referenzen von Digital-Perfect: eigene Plattformen wie Creator Studio und Vergleichsportale, Kundenprojekte und Kundenstimmen. Alle Projekte sind online."
     />
     <SubHero
       crumb="Referenzen"
       kicker="Referenzen · alle online"
       lines={["Gebaut,", "betrieben,", "überprüfbar"]}
-      lead="Keine Entwürfe, keine Mockups. Die einen Plattformen betreiben wir selbst, die anderen Projekte haben wir für Kunden umgesetzt. Du kannst jedes selbst ansehen."
+      lead="Alle Projekte auf dieser Seite sind online und einsehbar. Einen Teil betreiben wir selbst, den anderen haben wir für Kunden umgesetzt."
       visual={<CardsVisual />}
       modifier="cards"
     />
@@ -323,7 +322,7 @@ export const ProjectsPage = () => (
             <h2 id="pv-own-title" className="pm-h2">Was wir selbst betreiben.</h2>
           </Reveal>
           <Reveal delay={0.08}>
-            <p className="pm-body">Hier sind wir Entwickler und Betreiber zugleich. Diese Plattformen zeigen, was wir technisch können: Datenbanken, Rechner, redaktionelle Systeme, Bezahlung, KI.</p>
+            <p className="pm-body">{OWN_PLATFORMS_TEXT}</p>
           </Reveal>
         </div>
         <Cases items={OWN_PLATFORMS} />
@@ -333,14 +332,15 @@ export const ProjectsPage = () => (
       <div className="pm-wrap">
         <div className="pv-head">
           <Reveal>
-            <p className="pm-kicker">Kundenprojekte und Bewertungen</p>
-            <h2 id="pv-clients-title" className="pm-h2">Was wir für Kunden tun.</h2>
+            <p className="pm-kicker">Kundenprojekte und Kundenstimmen</p>
+            <h2 id="pv-clients-title" className="pm-h2">Was wir für Kunden umsetzen.</h2>
           </Reveal>
           <Reveal delay={0.08}>
-            <p className="pm-body">Für Kunden arbeiten wir an Websites, Shops und Sichtbarkeit. Was sie über die Zusammenarbeit sagen, steht öffentlich in unserem Google-Unternehmensprofil.</p>
+            <p className="pm-body">{CLIENTS_TEXT}</p>
           </Reveal>
         </div>
         <Cases items={CLIENT_PROJECTS} offset={OWN_PLATFORMS.length} />
+        <ClientVoices />
         <div className="pv-proof pv-proof--solo">
           <Depth>
             <TrustCard />
@@ -374,8 +374,8 @@ export const ContactPage = () => (
     <SubHero
       crumb="Kontakt"
       kicker="Direkt zum Gründer"
-      lines={["Schreib uns.", "Wir antworten", "noch selbst"]}
-      lead="Ob Website, Software, Sichtbarkeit, Automatisierung oder der Pilotzugang zu Creator Studio: Ein paar Sätze reichen. Markus Schulz liest jede Anfrage selbst."
+      lines={["Schreib uns.", "Wir antworten", "persönlich"]}
+      lead="Ob Website, Software, Sichtbarkeit, Automatisierung oder der Pilotzugang zu Creator Studio: Wenige Sätze genügen. Markus Schulz beantwortet jede Anfrage persönlich."
       visual={<PersonVisual />}
       modifier="contact"
     />

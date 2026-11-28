@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, Bot, Gauge, Layers, LayoutTemplate, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Bot, Gauge, Layers, LayoutTemplate, Lock } from "lucide-react";
 import { Decrypt, Depth, Reveal, useInViewOnce } from "./motion";
 import { requestInterest } from "./AppShell";
-import { AUDIT_LINES, DISCREET_NOTE, PILLARS, SERVICE_LINKS } from "./content";
+import { AUDIT_LINES, PILLARS, SERVICE_LINKS } from "./content";
 
-// Die vier Geschäftsbereiche als dunkle Fläche mit Karten. Das Terminal mit dem Beispiel-Audit und der Hinweis auf
-// anspruchsvolle Branchen stehen nur noch auf Unterseiten. Ehrlich bleiben: keine Garantien, keine Rechtsberatung.
+// Die vier Geschäftsbereiche als dunkle Fläche mit Karten. Das Terminal mit dem Beispiel-Audit steht nur noch auf der Seite
+// „Technische SEO“. Ehrlich bleiben: keine Garantien, keine Rechtsberatung.
 
 const PILLAR_ICONS = { WEB: LayoutTemplate, SEO: Gauge, KI: Bot, SOFT: Layers } as const;
 
@@ -76,27 +76,20 @@ export const ServiceLinks = () => (
   </ul>
 );
 
-export const DiscreetNote = () => (
-  <Reveal className="pm-discreet">
-    <ShieldCheck size={20} aria-hidden="true" />
-    <p>{DISCREET_NOTE}</p>
-  </Reveal>
-);
-
 export const OpsServices = () => (
   <section id="leistungen" className="pm-section pm-ops" aria-labelledby="pm-services-title">
     <div className="pm-ops__bg" aria-hidden="true" />
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
-          <p className="pm-kicker">Was wir für Unternehmen tun</p>
+          <p className="pm-kicker">Leistungen für Unternehmen</p>
           <Decrypt as="h2" className="pm-h2" text="Vier Bereiche. Ein Ansprechpartner." />
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            Webdesign und SEO aus Linz sind unser Handwerk seit rund zehn Jahren. Dazu kommen individuelle Software und
-            KI-Automatisierung. Du kannst jeden Bereich einzeln beauftragen; am meisten bringt es, wenn Technik, Sichtbarkeit
-            und Abläufe zusammen gedacht werden.
+            Webdesign und SEO aus Linz, seit rund zehn Jahren. Dazu individuelle Software und KI-Automatisierung. Jeder
+            Bereich lässt sich einzeln beauftragen; den größten Nutzen bringen Technik, Sichtbarkeit und Abläufe, wenn sie
+            gemeinsam geplant werden.
           </p>
           <div className="pm-cta">
             <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Webdesign oder Webentwicklung")}>

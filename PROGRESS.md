@@ -6,6 +6,19 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-11-28 (Feinschliff) — Redaktionelle Korrekturen nach der Durchsicht der Vorschau (Vorschauzweig, nicht live)
+
+- **Anlass:** Rückmeldung nach der Durchsicht: Ausrichtung und Seitenstruktur bleiben, die Texte sollen kürzer, hochwertiger und ohne umgangssprachliche Wendungen sein.
+- **Texte:** Einstieg ohne rechtfertigenden Satz. Die vier Bereiche nennen zuerst den Nutzen für das Unternehmen (als Ziel der Arbeit, nicht als zugesagtes Ergebnis). Umgangssprachliche Wendungen auf Startseite, Leistungsseiten, Produktseite, Referenzen und Kontakt ersetzt. Überschriften von `/webentwicklung`, `/seo` und `/ki-automatisierung` nennen jetzt das Thema der Seite. Gründertext neu gefasst, ohne Wiederholungen. Seitentitel und Beschreibungen sind bis auf die Beschreibung von `/projekte` unverändert, der Bezug der Startseite auf Webdesign, SEO und Linz bleibt.
+- **Preise:** Die Preistabelle von Creator Studio erscheint erst mit der Bau-Variable `VITE_STUDIO_PRICING_RELEASED=true`, auch auf der Vorschau. Ohne sie steht überall der Kostenabschnitt ohne Preise, und die Preisliste wird nicht abgefragt. Die Preislogik in `Pricing.tsx` ist unverändert.
+- **Creator Studio, gegen den Projektstatus des Studios geprüft:** „Musik“ heißt jetzt „eigene Musik“ (Musikbibliothek mit eigenen Songs). Das direkte Veröffentlichen auf Instagram steht als „in Vorbereitung“ (gebaut, aber noch nie gegen das echte Instagram gelaufen). Kein Hinweis mehr auf Produktvideos bei freien Videos. Ausgabengrenzen als feste Grenzen beschrieben, nicht als frei einstellbar.
+- **Branchenhinweis:** auch auf `/leistungen` und `/webdesign` entfernt, samt der Frage dazu.
+- **Kundenstimmen:** Unter den Kundenprojekten stehen die Kundenstimmen aus der Verwaltung der Website, in derselben Rangfolge wie auf der früheren Startseite: sichtbare Einträge des Bereichs „Testimonials“, sonst die Einstellung `home_testimonials` (derzeit fünf Einträge). Nichts davon steht im Code.
+- **Titel im Browser-Tab:** Die „Tab-Retention“ (wechselnde Titel, sobald jemand den Tab verlässt) war eine bewusst gebaute, in den Einstellungen eingeschaltete Funktion. Sie ist entfernt, samt ihrem Block in der Verwaltung; die beiden Datenbankfelder bleiben und werden nicht mehr ausgewertet.
+- **Kontaktformular:** Das Häkchen verlangte eine Einwilligung, die Datenschutzerklärung (Abschnitt 9.3) stützt die Bearbeitung aber auf vorvertragliche Maßnahmen und berechtigtes Interesse. Das Häkchen bestätigt jetzt nur die Kenntnisnahme der Datenschutzerklärung.
+- **Geprüft:** 42 Tests bestanden, Typprüfung unverändert 108 Altfehler, Build grün; lokal am Rechner und bei 375 px gelesen.
+- **Offen:** Freigabe der Vorschau; Kundenprojekte mit Bild (zum Beispiel aus den Kundenstimmen) nur mit Zustimmung der Kunden.
+
 ## 2026-11-28 (Dachmarke) — Startseite und Leistungsseiten neu ausgerichtet (Vorschauzweig, nicht live)
 
 - **Anlass:** Entscheidung des Inhabers: Digital-Perfect ist die Dachmarke, Creator Studio das eigene Vorzeigeprodukt. Vier Bereiche: Webdesign/Webentwicklung/Software, SEO/Local SEO/KI-Sichtbarkeit, KI-Automatisierung/KI-Agenten, eigene Software. Anrede bleibt beim Du. Keine pauschalen Zusagen zu Festpreisen, Code-Eigentum oder Abrechnung, keine öffentlichen Preise.
