@@ -20,6 +20,11 @@ const slugMeta: Record<LegalPageSlug, { label: string; icon: typeof FileText }> 
   impressum: { label: "Impressum", icon: FileText },
   datenschutz: { label: "Datenschutz", icon: ShieldCheck },
   agb: { label: "AGB", icon: ScrollText },
+  "studio-impressum": { label: "Studio: Impressum", icon: FileText },
+  "studio-datenschutz": { label: "Studio: Datenschutz", icon: ShieldCheck },
+  "studio-agb": { label: "Studio: AGB", icon: ScrollText },
+  "studio-ki-bedingungen": { label: "Studio: KI-Bedingungen", icon: ScrollText },
+  "studio-avv": { label: "Studio: Auftragsverarbeitung", icon: ShieldCheck },
 };
 
 const AdminLegal = () => {
@@ -115,7 +120,7 @@ const AdminLegal = () => {
       </div>
 
       <Tabs value={activeSlug} onValueChange={(value) => setActiveSlug(value as LegalPageSlug)} className="w-full">
-        <TabsList className="admin-tabs-shell grid w-full grid-cols-3 rounded-2xl p-1">
+        <TabsList className="admin-tabs-shell grid h-auto w-full grid-cols-2 gap-1 rounded-2xl p-1 md:grid-cols-4">
           {(Object.keys(slugMeta) as LegalPageSlug[]).map((slug) => {
             const Icon = slugMeta[slug].icon;
             return (

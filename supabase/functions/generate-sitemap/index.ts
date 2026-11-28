@@ -28,7 +28,7 @@ const PREMIUM_STATIC_PATHS = ["creator-studio", "leistungen", "webdesign", "tech
 
 // Gleiche Regel wie in src/hooks/useLegalPages.ts: Rechtsseiten mit Platzhaltertext sind für Suchmaschinen gesperrt
 // und gehören deshalb nicht in die Sitemap.
-const LEGAL_PLACEHOLDER_PATTERNS = [/bitte pflege/i, /\[\[/, /\]\]/, /platzhalter/i, /lorem ipsum/i];
+const LEGAL_PLACEHOLDER_PATTERNS = [/bitte pflege/i, /\[\[/, /\]\]/, /\[(?:FEHLT|ANWALT|BETREIBER|STEUER)\b/, /platzhalter/i, /lorem ipsum/i];
 const MIN_LEGAL_TEXT_LENGTH = 250;
 const hasRealLegalText = (body?: string | null) => {
   const raw = body || "";

@@ -29,6 +29,7 @@ const SetPassword = lazyPage(() => import("./pages/SetPassword"));
 const Impressum = lazyPage(() => import("./pages/Impressum"));
 const Datenschutz = lazyPage(() => import("./pages/Datenschutz"));
 const AGB = lazyPage(() => import("./pages/AGB"));
+const StudioLegal = lazyPage(() => import("./pages/StudioLegal"));
 const ProductDetail = lazyPage(() => import("./pages/ProductDetail"));
 const Forum = lazyPage(() => import("./pages/Forum"));
 const ForumThread = lazyPage(() => import("./pages/ForumThread"));
@@ -202,6 +203,7 @@ const App = () => (
                 <Route path="/impressum" element={<Impressum />} />
                 <Route path="/datenschutz" element={<Datenschutz />} />
                 <Route path="/agb" element={<AGB />} />
+                <Route path="/creator-studio/:doc" element={<StudioLegal />} />
                 <Route path="/produkt/:slug" element={<ProductDetail />} />
                 <Route path="/forum" element={<Forum />} />
                 <Route path="/forum/kategorie/:categorySlug" element={<Forum />} />

@@ -3,7 +3,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSiteContext } from "@/context/SiteContext";
 import { DEFAULT_SITE_ID } from "@/lib/site";
 
-export type LegalPageSlug = "impressum" | "datenschutz" | "agb";
+export type LegalPageSlug = "impressum" | "datenschutz" | "agb" | "studio-impressum" | "studio-datenschutz" | "studio-agb" | "studio-ki-bedingungen" | "studio-avv";
+
+// Die Rechtstexte von Creator Studio stehen zentral auf dieser Website unter /creator-studio/<Pfad>; das Studio verlinkt dorthin.
+export const STUDIO_LEGAL_PATHS: Record<string, LegalPageSlug> = {
+  impressum: "studio-impressum",
+  datenschutz: "studio-datenschutz",
+  agb: "studio-agb",
+  "ki-nutzungsbedingungen": "studio-ki-bedingungen",
+  auftragsverarbeitung: "studio-avv",
+};
 
 export type LegalPageRecord = {
   id: string;
@@ -17,7 +26,22 @@ export type LegalPageRecord = {
   updated_at?: string | null;
 };
 
+// Vorgabe für eine Rechtsseite von Creator Studio, solange in der Verwaltung noch kein Text steht.
+const studioDefault = (slug: LegalPageSlug, title: string) => ({
+  slug,
+  title,
+  seo_title: `${title} | Creator Studio`,
+  seo_description: `${title} von Creator Studio, einem Dienst von Digital-Perfect.`,
+  is_published: true,
+  body: "<p>Bitte pflege diese Seite im Admin-Modul „Recht & SEO“.</p>",
+});
+
 export const legalPageDefaults: Record<LegalPageSlug, Pick<LegalPageRecord, "slug" | "title" | "seo_title" | "seo_description" | "body" | "is_published">> = {
+  "studio-impressum": studioDefault("studio-impressum", "Impressum und Anbieterinformationen Creator Studio"),
+  "studio-datenschutz": studioDefault("studio-datenschutz", "Datenschutzerklärung Creator Studio"),
+  "studio-agb": studioDefault("studio-agb", "Allgemeine Geschäftsbedingungen Creator Studio"),
+  "studio-ki-bedingungen": studioDefault("studio-ki-bedingungen", "KI-Nutzungsbedingungen und Content-Richtlinie"),
+  "studio-avv": studioDefault("studio-avv", "Auftragsverarbeitungsvertrag Creator Studio"),
   impressum: {
     slug: "impressum",
     title: "Impressum",
@@ -58,7 +82,8 @@ export const legalPageDefaults: Record<LegalPageSlug, Pick<LegalPageRecord, "slu
 // Sperre gegen Platzhalter: Ein Rechtstext wird nur gezeigt, wenn er aus der Datenbank kommt, veröffentlicht ist,
 // eine Mindestlänge hat und keine Platzhalter enthält ("Bitte pflege diese Seite", "[[Angabe fehlt]]").
 // Sonst zeigt die Seite einen neutralen Hinweis und ist für Suchmaschinen gesperrt (noindex).
-export const LEGAL_PLACEHOLDER_PATTERNS = [/bitte pflege/i, /\[\[/, /\]\]/, /platzhalter/i, /lorem ipsum/i];
+// Auch die Vermerke der Entwürfe von Creator Studio sperren: [FEHLT: …], [ANWALT: …], [BETREIBER: …], [STEUER: …].
+export const LEGAL_PLACEHOLDER_PATTERNS = [/bitte pflege/i, /\[\[/, /\]\]/, /\[(?:FEHLT|ANWALT|BETREIBER|STEUER)\b/, /platzhalter/i, /lorem ipsum/i];
 export const MIN_LEGAL_TEXT_LENGTH = 250;
 
 export const isLegalPagePublishable = (page?: Pick<LegalPageRecord, "id" | "body" | "is_published"> | null) => {

@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import LegalPageTemplate from "@/components/legal/LegalPageTemplate";
-import { type LegalPageRecord, isLegalPagePublishable, legalPageDefaults, withoutUnpublishedTerms } from "@/hooks/useLegalPages";
+import { type LegalPageRecord, STUDIO_LEGAL_PATHS, isLegalPagePublishable, legalPageDefaults, withoutUnpublishedTerms } from "@/hooks/useLegalPages";
 import { DEFAULT_SITE_ID } from "@/lib/site";
 
 const mocks = vi.hoisted(() => ({ useLegalPage: vi.fn(), activeSiteId: "andere-site" }));
@@ -134,5 +134,23 @@ describe("withoutUnpublishedTerms", () => {
   it("zeigt den AGB-Link mit veröffentlichtem Text und lässt Impressum und Datenschutz immer stehen", () => {
     expect(withoutUnpublishedTerms(links, true).map((link) => link.url)).toEqual(["/impressum", "/datenschutz", "/agb"]);
     expect(withoutUnpublishedTerms([{ label: "Impressum", url: "/impressum" }], false)).toHaveLength(1);
+  });
+});
+
+describe("Rechtstexte von Creator Studio", () => {
+  it("haben je eine Seite unter /creator-studio/ und eine Vorgabe, die nie veröffentlicht wird", () => {
+    expect(Object.keys(STUDIO_LEGAL_PATHS)).toEqual(["impressum", "datenschutz", "agb", "ki-nutzungsbedingungen", "auftragsverarbeitung"]);
+    for (const slug of Object.values(STUDIO_LEGAL_PATHS)) {
+      expect(legalPageDefaults[slug].title).toMatch(/Creator Studio|KI-Nutzungsbedingungen/);
+      expect(isLegalPagePublishable({ id: "page-1", is_published: true, body: legalPageDefaults[slug].body })).toBe(false);
+    }
+  });
+
+  it("bleiben gesperrt, solange ein Vermerk des Entwurfs im Text steht", () => {
+    const text = "Dieser Vertrag regelt die Nutzung von Creator Studio durch Unternehmer. ".repeat(6);
+    expect(isLegalPagePublishable({ id: "page-1", is_published: true, body: `<p>${text}</p>` })).toBe(true);
+    for (const marker of ["[FEHLT: Fachgruppe]", "[ANWALT: Wortlaut prüfen]", "[BETREIBER: bestätigen]", "[STEUER: klären]"]) {
+      expect(isLegalPagePublishable({ id: "page-1", is_published: true, body: `<p>${text} ${marker}</p>` })).toBe(false);
+    }
   });
 });

@@ -130,7 +130,7 @@ export const PricingSection = ({ pricing, planned }: { pricing: StudioPricing; p
                 <h3 className="pv-plan__name">{plan.name}</h3>
                 <p className="pv-plan__price">
                   {euro(plan.price_month_cents)}
-                  <small>pro Monat, inkl. USt</small>
+                  <small>pro Monat, zzgl. 20 % USt</small>
                 </p>
                 {plan.price_year_cents > 0 && plan.price_year_cents < plan.price_month_cents * 12 ? (
                   <p className="pv-plan__year">oder {euro(plan.price_year_cents)} pro Jahr (entspricht {euro(Math.round(plan.price_year_cents / 12))} pro Monat)</p>
@@ -175,7 +175,7 @@ export const PricingSection = ({ pricing, planned }: { pricing: StudioPricing; p
             {pricing.packs && pricing.packs.length > 0
               ? ` Reicht das Guthaben einmal nicht, kaufst du nach: ${pricing.packs.map((pack) => `${euro(pack.price_cents)} für ${count(pack.credits)} Credits`).join(", ")}. Gekauftes Guthaben gilt drei Jahre.`
               : ""}
-            {" "}Creator Studio richtet sich an Unternehmen und Selbstständige.
+            {" "}Alle Preise sind Nettopreise zuzüglich 20 % Umsatzsteuer. Creator Studio richtet sich an Unternehmen und Selbstständige.
           </p>
           <a className="pm-btn pm-btn--ghost pv-pricing__cta" href="#kontakt">
             Zugang anfragen <ArrowRight size={18} aria-hidden="true" />

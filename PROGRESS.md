@@ -6,6 +6,13 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-11-28 (spät) — Nettopreise und Seiten für die Rechtstexte von Creator Studio (lokal committet, nicht gepusht)
+
+- **Anlass:** Entscheidungen des Inhabers vom 28.11.: Die Preise von Creator Studio sind Nettopreise zuzüglich 20 % Umsatzsteuer; die Rechtstexte des Studios werden zentral auf dieser Website veröffentlicht und im Studio verlinkt.
+- **Änderung:** Die Preisliste sagt „zzgl. 20 % USt“ (`Pricing.tsx`). Fünf neue Rechtsseiten unter `/creator-studio/impressum`, `/datenschutz`, `/agb`, `/ki-nutzungsbedingungen` und `/auftragsverarbeitung` (`src/pages/StudioLegal.tsx`, `STUDIO_LEGAL_PATHS` in `useLegalPages.ts`); ihre Texte kommen wie bisher aus „Recht & SEO“, wo es dafür fünf weitere Reiter gibt. Die Sperre gegen Entwürfe erkennt jetzt auch die Vermerke der Studio-Entwürfe (`[FEHLT: …]`, `[ANWALT: …]`, `[BETREIBER: …]`, `[STEUER: …]`), in der Website und in der Sitemap-Funktion.
+- **Datenbank:** Neue Migration `20261128120000_legal_pages_studio_slugs.sql` (die Tabelle `legal_pages` lässt fünf weitere Slugs zu, bestehende Zeilen bleiben). Sie ist nicht eingespielt. Ohne sie zeigen die neuen Seiten den Hinweis „noch nicht veröffentlicht“, und das Speichern der neuen Reiter schlägt fehl; die bestehenden Rechtsseiten sind davon nicht berührt.
+- **Geprüft:** 41 Tests bestanden, Typprüfung unverändert 108 Altfehler, Build grün.
+
 ## 2026-11-28 — Go-live-Vorbereitung: nur Geschäftskunden, robots.txt (Vorschauzweig, nicht live)
 
 - **Anlass:** Entscheidung des Inhabers vom 28.11.: Digital-Perfect und Creator Studio richten sich zunächst ausschließlich an Geschäftskunden; der Livegang läuft in zwei Stufen (erst die Website mit Zugang auf Anfrage, dann der Verkauf im Studio). KI-Crawler sollen die öffentlichen Seiten lesen dürfen.
