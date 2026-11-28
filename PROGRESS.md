@@ -6,7 +6,16 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
-## 2026-11-28 (Feinschliff) — Redaktionelle Korrekturen nach der Durchsicht der Vorschau (Vorschauzweig, nicht live)
+## 2026-11-28 (Dachmarke live) — Überarbeitete Website veröffentlicht
+
+- **Freigabe:** GO des Inhabers für den Vorschau-Stand `dc029c4`. Damit sind die beiden Einträge darunter („Feinschliff“ und „Dachmarke“) live.
+- **Ablauf:** `main` per Fast-Forward von `63ea89d` auf `dc029c4`, Coolify hat die Live-App neu gebaut (Bundle `index-Cc2jJnS5.js`). Keine neue Migration. Sitemap-Funktion über das Supabase-Dashboard eingespielt (Inhalt per Prüfsumme gleich mit dem Repo). Cloudflare musste nicht geleert werden: Der Abruf ohne Zusatz lieferte sofort den neuen Bau.
+- **Geprüft von außen:** elf Seiten mit 200, erwartetem Titel (höchstens 58 Zeichen), Beschreibung (höchstens 155 Zeichen), Canonical auf die eigene Adresse und `index,follow` im Abruf als Suchmaschine; `/forum` und `/login` mit `noindex`; Sitemap mit 13 Adressen (elf Seiten, Impressum, Datenschutz), ohne Forum, AGB und Verwaltung; alle internen Verweise der ausgelieferten Seiten erreichbar; Weiterleitungen von www und http; Video `206 video/mp4` von der Medienadresse; die drei alten Standortseiten unverändert erreichbar.
+- **Geprüft im Browser auf der Live-Domain:** neuer Einstieg, vier Bereiche, fünf Kundenstimmen, Google-Bewertungen, keine Preistabelle auf Startseite und Produktseite, Titel bleibt beim Verlassen des Tabs stehen, Cookie-Einstellungen öffnen sich, leeres Formular wird nicht angenommen, Häkchen mit dem neuen Text, `/admin` leitet auf `/login`, 375 px ohne Querscrollen. Das Formular wurde diesmal nicht abgeschickt; der Speicher- und Mailweg ist seit dem Test vom Vormittag unverändert.
+- **Bekannt, nicht Teil dieser Veröffentlichung:** Im Abruf als Suchmaschine übernimmt die vorab erzeugte Fassung angehängte Adresszusätze in den Canonical (`/seo?x=1` nennt sich selbst); im Browser und bei Adressen ohne Zusatz ist der Canonical richtig. Das Verhalten liegt im Prerender-Dienst und bestand schon vorher.
+- **Preise:** Die Preistabelle von Creator Studio bleibt ausgeblendet (`VITE_STUDIO_PRICING_RELEASED` ist nirgends gesetzt). Zugang zum Piloten nur auf Anfrage.
+
+## 2026-11-28 (Feinschliff) — Redaktionelle Korrekturen nach der Durchsicht der Vorschau (seit dem Abend live, siehe oben)
 
 - **Anlass:** Rückmeldung nach der Durchsicht: Ausrichtung und Seitenstruktur bleiben, die Texte sollen kürzer, hochwertiger und ohne umgangssprachliche Wendungen sein.
 - **Texte:** Einstieg ohne rechtfertigenden Satz. Die vier Bereiche nennen zuerst den Nutzen für das Unternehmen (als Ziel der Arbeit, nicht als zugesagtes Ergebnis). Umgangssprachliche Wendungen auf Startseite, Leistungsseiten, Produktseite, Referenzen und Kontakt ersetzt. Überschriften von `/webentwicklung`, `/seo` und `/ki-automatisierung` nennen jetzt das Thema der Seite. Gründertext neu gefasst, ohne Wiederholungen. Seitentitel und Beschreibungen sind bis auf die Beschreibung von `/projekte` unverändert, der Bezug der Startseite auf Webdesign, SEO und Linz bleibt.
