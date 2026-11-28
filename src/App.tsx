@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,12 +7,13 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import CookieBanner from "@/components/CookieBanner";
 import ConsentScriptGate from "@/components/ConsentScriptGate";
 import PageViewTracker from "@/components/PageViewTracker";
-import { AuthProvider } from "./hooks/useAuth";
+import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { SiteProvider, useSiteContext } from "./context/SiteContext";
 import { useGlobalTheme } from "./hooks/useGlobalTheme";
 import { useSiteSettings } from "./hooks/useSiteSettings";
 import { lazyPage } from "./lib/lazyPage";
 import { isHomeFastPath, isHomeHostname } from "./lib/site";
+import { mayEnterDuringMaintenance, resolveMaintenanceView } from "./lib/maintenance";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -113,6 +114,8 @@ const ThemeBootstrap = ({ children }: { children: ReactNode }) => {
   const { activeSiteId, hostname, isLoading: isSiteLoading, resolvedSite } = useSiteContext();
   const { theme, isLoading: isThemeLoading } = useGlobalTheme();
   const { settings, isLoading: isSettingsLoading } = useSiteSettings();
+  const { user, isGlobalAdmin, siteRoles, loading: isAuthLoading } = useAuth();
+  const authSettledFor = useRef<string | null | undefined>(undefined);
 
   const isAdminRoute = ADMIN_ROUTE_REGEX.test(location.pathname);
   const isLocalDevelopmentHost = hostname === "localhost" || hostname === "127.0.0.1";
@@ -160,11 +163,27 @@ const ThemeBootstrap = ({ children }: { children: ReactNode }) => {
     );
   }
 
-  // Der Wartungsmodus verdeckt die öffentliche Adresse. Die geschützte Vorschau und der lokale Rechner bleiben sichtbar,
-  // sonst ließe sich die Seite vor dem Ausschalten nicht prüfen.
+  // Der Wartungsmodus verdeckt die öffentliche Adresse für Besucher. Die geschützte Vorschau und der lokale Rechner bleiben
+  // sichtbar, und wer angemeldet ist und diese Site verwalten darf, sieht die Seite ebenfalls weiter: sonst ließe sie sich vor
+  // dem Ausschalten nicht prüfen. Regeln und Begründung: src/lib/maintenance.ts.
   const isReviewHost = isLocalDevelopmentHost || (typeof window !== "undefined" && /^preview\./.test(window.location.hostname));
+  // Geprüft ist die Anmeldung, sobald sie für genau diese Person (oder für „niemand angemeldet“) einmal fertig war. Wird sie
+  // später im Hintergrund erneuert, gilt die bisherige Entscheidung weiter.
+  const authUserKey = user?.id ?? null;
+  if (!isAuthLoading) authSettledFor.current = authUserKey;
+  const maintenanceView = resolveMaintenanceView({
+    maintenance: isMaintenanceMode,
+    bypassRoute: isMaintenanceBypassRoute,
+    reviewHost: isReviewHost,
+    authPending: isAuthLoading && authSettledFor.current !== authUserKey,
+    mayEnter: mayEnterDuringMaintenance({ isGlobalAdmin, siteRoles, activeSiteId }),
+  });
 
-  if (isMaintenanceMode && !isMaintenanceBypassRoute && !isReviewHost) {
+  if (maintenanceView === "wait") {
+    return <LoadingScreen heading="Bitte kurz warten" subtext="Anmeldung wird geprüft." />;
+  }
+
+  if (maintenanceView === "maintenance") {
     return (
       <>
         <ConsentScriptGate />
