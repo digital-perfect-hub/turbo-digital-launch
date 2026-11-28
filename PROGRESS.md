@@ -6,6 +6,13 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-11-28 (Livegang) — Neue Website ist öffentlich
+
+- **Freigabe:** GO des Inhabers am 28.11.2026.
+- **Ablauf:** `main` per Fast-Forward auf `63ea89d`; Coolify hat die Live-App und den Prerender-Dienst neu gebaut (Bundle `index-CF5aV6My.js`). An der Live-App: Domain `https://media.digital-perfect.com/media`, Pfade bleiben unverändert, Bau-Variable `VITE_MEDIA_ORIGIN`. Impressum und Datenschutzerklärung stehen in `legal_pages` der Standard-Site (über den SQL Editor, weil in der Verwaltung keine Anmeldung bestand). Sitemap-Funktion über das Supabase-Dashboard eingespielt (die CLI-Anmeldung hat für dieses Projekt keine Rechte). Wartungsmodus aus, Cloudflare-Cache geleert.
+- **Geprüft von außen:** alle Seiten 200, Weiterleitungen von www und http, robots.txt, Sitemap mit zehn Adressen (ohne `/agb`, dort steht noch kein Text), Abruf als Suchmaschine mit `index,follow`, KI-Crawler 200, Videos als `video/mp4` direkt vom Server, Cookie-Auswahl, Rechtsseiten, Mobilansicht ohne Querscrollen, Formular mit Testanfrage (gespeichert, Mailfunktion antwortete 200, Testzeile danach gelöscht), `/admin` leitet ohne Anmeldung auf `/login`.
+- **Bekannt:** Unter `media.digital-perfect.com/media/…` liefert der Server für nicht vorhandene Dateien die leere Seitenhülle (`index.html`) aus; alles außerhalb von `/media` ist nicht erreichbar. `/agb` zeigt weiter den Hinweis ohne Text. Browser mit alter Startseite im Zwischenspeicher sehen sie, bis ihr Zwischenspeicher abläuft.
+
 ## 2026-11-28 (Abend) — Speicherfristen als tägliche Aufgabe in der Datenbank (eingespielt, Löschen noch aus)
 
 - **Anlass:** Der Inhaber will die festgelegten Speicherfristen automatisch einhalten, ohne neue Dienste und ohne neue Verwaltungsoberfläche.
