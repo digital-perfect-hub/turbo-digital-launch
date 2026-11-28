@@ -6,6 +6,14 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-11-28 (Abend) — Speicherfristen als tägliche Aufgabe in der Datenbank (eingespielt, Löschen noch aus)
+
+- **Anlass:** Der Inhaber will die festgelegten Speicherfristen automatisch einhalten, ohne neue Dienste und ohne neue Verwaltungsoberfläche.
+- **Änderung:** Migration `20261128150000_data_retention.sql`: Supabase Cron (`pg_cron`), Aufgabe `dp-data-retention` täglich 03:23 UTC, Funktion `run_data_retention()`. Seitenaufrufe 14 Monate; Anfragen mit Status `new` 6 Monate nach Eingang; Konten ohne Rolle und ohne Anmeldung seit 24 Monaten werden am Monatsersten nur gezählt, nie automatisch gelöscht (21 Tabellen hängen an den Konten). Protokoll `data_retention_log` nur mit Zahlen.
+- **Schutz:** `data_retention_settings.deletion_enabled` steht auf `false`: Die Aufgabe zählt, löscht aber nichts. `hold_created_before` hält alles zurück, was vor dem Einspielen entstanden ist (Beweissicherung), bis die Sperre aufgehoben wird. Eine Anfrage, aus der ein Vertrag wurde, bleibt mit jedem anderen Status als `new` erhalten. Beide Tabellen ohne Zugriff für `anon` und `authenticated`.
+- **Stand:** In der Live-Datenbank eingespielt und einmal im Zählmodus ausgeführt (kein Fehler, Bestand unverändert). Der Löschpfad ist nicht mit echten Daten erprobt; heute wäre nichts fällig.
+- **Offen:** Freigabe der Kategorien durch den Inhaber, danach `deletion_enabled = true`. Das Zugriffsprotokoll des Webservers ist davon nicht erfasst.
+
 ## 2026-11-28 (spät) — Nettopreise und Seiten für die Rechtstexte von Creator Studio (lokal committet, nicht gepusht)
 
 - **Anlass:** Entscheidungen des Inhabers vom 28.11.: Die Preise von Creator Studio sind Nettopreise zuzüglich 20 % Umsatzsteuer; die Rechtstexte des Studios werden zentral auf dieser Website veröffentlicht und im Studio verlinkt.
