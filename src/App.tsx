@@ -159,7 +159,11 @@ const ThemeBootstrap = ({ children }: { children: ReactNode }) => {
     );
   }
 
-  if (isMaintenanceMode && !isMaintenanceBypassRoute) {
+  // Der Wartungsmodus verdeckt die öffentliche Adresse. Die geschützte Vorschau und der lokale Rechner bleiben sichtbar,
+  // sonst ließe sich die Seite vor dem Ausschalten nicht prüfen.
+  const isReviewHost = isLocalDevelopmentHost || (typeof window !== "undefined" && /^preview\./.test(window.location.hostname));
+
+  if (isMaintenanceMode && !isMaintenanceBypassRoute && !isReviewHost) {
     return (
       <>
         <ConsentScriptGate />
