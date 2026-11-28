@@ -97,8 +97,8 @@ const defaultTheme: GlobalThemeSettings = {
   og_image_path: null,
   tracking_head_code: null,
   tracking_body_code: null,
-  enable_tab_retention: true,
-  tab_retention_texts: ["Komm doch zurück! 👋", "Wir vermissen dich 🥺"],
+  enable_tab_retention: false,
+  tab_retention_texts: [],
   navigation_theme: defaultNavigationTheme,
   hero_theme: defaultHeroTheme,
   surface_theme: defaultSurfaceTheme,
@@ -172,7 +172,7 @@ export const useGlobalTheme = () => {
       link.href = resolvedFavicon;
     }
 
-    // Der Titel im Browser-Tab bleibt der Titel der Seite. Die frühere „Tab-Retention“ (wechselnde Titel wie „Wir vermissen dich“,
+    // Der Titel im Browser-Tab bleibt der Titel der Seite. Die frühere „Tab-Retention“ (wechselnde Titel,
     // sobald jemand den Tab verlässt) ist entfernt; die Felder enable_tab_retention und tab_retention_texts in der Datenbank
     // bleiben bestehen und werden nicht mehr ausgewertet.
   }, [settings, siteId]);

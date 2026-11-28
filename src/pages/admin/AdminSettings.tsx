@@ -63,12 +63,7 @@ const AdminSettings = () => {
 
   useEffect(() => {
     if (settings) {
-      setForm({
-        ...settings,
-        tab_retention_texts: Array.isArray(settings.tab_retention_texts) 
-          ? settings.tab_retention_texts 
-          : ["Komm doch zurück! 👋", "Wir vermissen dich 🥺"]
-      });
+      setForm({ ...settings });
     }
   }, [settings]);
 

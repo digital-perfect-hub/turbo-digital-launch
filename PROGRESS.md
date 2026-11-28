@@ -16,7 +16,7 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 - **Kundenstimmen:** Unter den Kundenprojekten stehen die Kundenstimmen aus der Verwaltung der Website, in derselben Rangfolge wie auf der früheren Startseite: sichtbare Einträge des Bereichs „Testimonials“, sonst die Einstellung `home_testimonials` (derzeit fünf Einträge). Nichts davon steht im Code.
 - **Titel im Browser-Tab:** Die „Tab-Retention“ (wechselnde Titel, sobald jemand den Tab verlässt) war eine bewusst gebaute, in den Einstellungen eingeschaltete Funktion. Sie ist entfernt, samt ihrem Block in der Verwaltung; die beiden Datenbankfelder bleiben und werden nicht mehr ausgewertet.
 - **Kontaktformular:** Das Häkchen verlangte eine Einwilligung, die Datenschutzerklärung (Abschnitt 9.3) stützt die Bearbeitung aber auf vorvertragliche Maßnahmen und berechtigtes Interesse. Das Häkchen bestätigt jetzt nur die Kenntnisnahme der Datenschutzerklärung.
-- **Geprüft:** 42 Tests bestanden, Typprüfung unverändert 108 Altfehler, Build grün; lokal am Rechner und bei 375 px gelesen.
+- **Geprüft:** 42 Tests bestanden, Typprüfung 106 Altfehler (zwei entfielen mit dem entfernten Block der Verwaltung, kein neuer), Build grün; lokal am Rechner und bei 375 px gelesen.
 - **Offen:** Freigabe der Vorschau; Kundenprojekte mit Bild (zum Beispiel aus den Kundenstimmen) nur mit Zustimmung der Kunden.
 
 ## 2026-11-28 (Dachmarke) — Startseite und Leistungsseiten neu ausgerichtet (Vorschauzweig, nicht live)

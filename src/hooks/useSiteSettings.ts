@@ -376,7 +376,7 @@ export const defaultContactSectionContent: ContactSectionContent = {
     website: "Aktuelle Webseite (optional)",
     description: "Projekt kurz beschreiben *",
     privacy:
-      "Ich bin mit den Datenschutzbestimmungen einverstanden und stimme der Verarbeitung meiner Angaben zur Kontaktaufnahme zu.",
+      "Ich habe die Datenschutzerklärung zur Kenntnis genommen. Meine Angaben werden verwendet, um meine Anfrage zu bearbeiten und zu beantworten.",
   },
   placeholders: {
     name: "Max Mustermann",
