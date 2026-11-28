@@ -29,6 +29,14 @@ export const MODEL_FAMILIES = [
 // (Bild zu Video bzw. Text zu Video). Für das Web neu kodiert, ohne Ton. Originale bleiben im Studio.
 const M = "/media/studio";
 
+// Videos können von einer eigenen Medienadresse kommen, die nicht über das CDN der Hauptadresse läuft: VITE_MEDIA_ORIGIN,
+// zum Beispiel https://media.digital-perfect.com. Ohne gültigen Wert kommen sie wie die Bilder von der Seite selbst.
+export const mediaOrigin = (value: unknown): string => {
+  const origin = String(value ?? "").trim().replace(/\/+$/, "");
+  return /^https:\/\/[a-z0-9.-]+$/i.test(origin) ? origin : "";
+};
+const V = `${mediaOrigin(import.meta.env.VITE_MEDIA_ORIGIN)}${M}`;
+
 export const AI_NOTE = "KI-generiert in Creator Studio. Maria, Laura, Maya und Leon sind fiktive KI-Figuren.";
 
 export type Film = {
@@ -62,7 +70,7 @@ export type Reel = {
 
 // Hero am Rechner: fünf Filme im Querformat (1600 × 900, zusammen 34,6 s).
 export const HERO_WIDE: Reel = {
-  src: `${M}/hero-reel-wide.mp4`,
+  src: `${V}/hero-reel-wide.mp4`,
   poster: `${M}/hero-reel-wide.webp`,
   duration: 34.583,
   wrap: 34.208,
@@ -77,7 +85,7 @@ export const HERO_WIDE: Reel = {
 
 // Hero am Telefon: dieselbe Idee im Hochformat (720 × 1280, zusammen 30,3 s).
 export const HERO_TALL: Reel = {
-  src: `${M}/hero-reel-tall.mp4`,
+  src: `${V}/hero-reel-tall.mp4`,
   poster: `${M}/hero-reel-tall.webp`,
   duration: 30.333,
   wrap: 29.958,
@@ -106,10 +114,10 @@ const clip = (file: string, title: string): Scene => ({
   id: file,
   title,
   kind: "video",
-  src: `${M}/${file}.mp4`,
+  src: `${V}/${file}.mp4`,
   poster: `${M}/${file}.webp`,
   thumb: `${M}/${file}-thumb.webp`,
-  ring: `${M}/${file}-ring.mp4`,
+  ring: `${V}/${file}-ring.mp4`,
 });
 
 const still = (file: string, title: string): Scene => ({
@@ -184,8 +192,8 @@ export const WORLDS = [
     id: "vulkan",
     title: "Vulkan in der Dämmerung",
     prompt: "Drohnenflug über einen aktiven Vulkan in der Dämmerung, glühende Lavaströme, Rauch von unten beleuchtet",
-    src: `${M}/world-vulkan.mp4`,
-    small: `${M}/world-vulkan-m.mp4`,
+    src: `${V}/world-vulkan.mp4`,
+    small: `${V}/world-vulkan-m.mp4`,
     poster: `${M}/world-vulkan.webp`,
     thumb: `${M}/world-vulkan-thumb.webp`,
   },
@@ -193,8 +201,8 @@ export const WORLDS = [
     id: "alpen",
     title: "Alpen im Morgenlicht",
     prompt: "Drohnenflug über die Schweizer Alpen bei Sonnenaufgang, Gletscher, türkiser Bergsee, Nebel im Tal",
-    src: `${M}/world-alpen.mp4`,
-    small: `${M}/world-alpen-m.mp4`,
+    src: `${V}/world-alpen.mp4`,
+    small: `${V}/world-alpen-m.mp4`,
     poster: `${M}/world-alpen.webp`,
     thumb: `${M}/world-alpen-thumb.webp`,
   },
@@ -202,8 +210,8 @@ export const WORLDS = [
     id: "wasserfall",
     title: "Wasserfall im Canyon",
     prompt: "Kamerafahrt um einen riesigen Wasserfall in einem moosgrünen Canyon, Gischt mit Regenbogen",
-    src: `${M}/world-wasserfall.mp4`,
-    small: `${M}/world-wasserfall-m.mp4`,
+    src: `${V}/world-wasserfall.mp4`,
+    small: `${V}/world-wasserfall-m.mp4`,
     poster: `${M}/world-wasserfall.webp`,
     thumb: `${M}/world-wasserfall-thumb.webp`,
   },
@@ -211,8 +219,8 @@ export const WORLDS = [
     id: "polarlicht",
     title: "Polarlicht über dem Fjord",
     prompt: "Polarlichter in Grün und Violett über einem stillen Fjord, kleine rote Hütte mit warmem Licht",
-    src: `${M}/world-polarlicht.mp4`,
-    small: `${M}/world-polarlicht-m.mp4`,
+    src: `${V}/world-polarlicht.mp4`,
+    small: `${V}/world-polarlicht-m.mp4`,
     poster: `${M}/world-polarlicht.webp`,
     thumb: `${M}/world-polarlicht-thumb.webp`,
   },
@@ -220,8 +228,8 @@ export const WORLDS = [
     id: "planet",
     title: "Filmszene: Roter Planet",
     prompt: "Ein Astronaut geht über einen roten Wüstenplaneten auf eine leuchtende Station zu, Staub, zwei Monde",
-    src: `${M}/world-planet.mp4`,
-    small: `${M}/world-planet-m.mp4`,
+    src: `${V}/world-planet.mp4`,
+    small: `${V}/world-planet-m.mp4`,
     poster: `${M}/world-planet.webp`,
     thumb: `${M}/world-planet-thumb.webp`,
   },
