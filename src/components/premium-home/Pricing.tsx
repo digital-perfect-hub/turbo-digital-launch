@@ -175,6 +175,7 @@ export const PricingSection = ({ pricing, planned }: { pricing: StudioPricing; p
             {pricing.packs && pricing.packs.length > 0
               ? ` Reicht das Guthaben einmal nicht, kaufst du nach: ${pricing.packs.map((pack) => `${euro(pack.price_cents)} für ${count(pack.credits)} Credits`).join(", ")}. Gekauftes Guthaben gilt drei Jahre.`
               : ""}
+            {" "}Creator Studio richtet sich an Unternehmen und Selbstständige.
           </p>
           <a className="pm-btn pm-btn--ghost pv-pricing__cta" href="#kontakt">
             Zugang anfragen <ArrowRight size={18} aria-hidden="true" />

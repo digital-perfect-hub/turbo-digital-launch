@@ -254,6 +254,7 @@ export const PremiumContact = ({ title = "Pilotzugang oder Projekt?", interest }
           <h2 id="pm-contact-title" className="pm-h2">{title}</h2>
           <p className="pm-body">Schreib kurz, worum es geht. Du bekommst eine persönliche Antwort mit einem klaren nächsten Schritt.</p>
           <ul className="pm-contact__facts">
+            <li>Wir arbeiten für Unternehmen und Selbstständige, nicht für Privatpersonen.</li>
             <li>Creator Studio ist in der Pilotphase, der Zugang läuft auf Anfrage.</li>
             <li>Projekte beginnen mit einem kostenlosen Erstgespräch.</li>
             <li>Du sprichst direkt mit dem Gründer, nicht mit einem Vertriebsteam.</li>
@@ -291,8 +292,8 @@ export const PremiumContact = ({ title = "Pilotzugang oder Projekt?", interest }
                 </div>
               </fieldset>
               <label>
-                <span>Unternehmen (optional)</span>
-                <input maxLength={160} autoComplete="organization" value={form.company} onChange={(e) => update("company", e.target.value)} />
+                <span>Unternehmen oder selbstständige Tätigkeit</span>
+                <input required maxLength={160} autoComplete="organization" value={form.company} onChange={(e) => update("company", e.target.value)} />
               </label>
               <label>
                 <span>Deine Nachricht</span>
@@ -399,7 +400,7 @@ const PremiumFooter = ({ brand }: { brand: string }) => {
               {brand}
               <span className="pm-logo__dot">.</span>
             </Link>
-            <p>Creator Studio für KI-Creator, Bilder und Videos. Dazu Webdesign, SEO und KI-Sichtbarkeit aus Linz.</p>
+            <p>Creator Studio für KI-Creator, Bilder und Videos. Dazu Webdesign, SEO und KI-Sichtbarkeit aus Linz. Für Unternehmen und Selbstständige.</p>
             <div className="pv-foot__actions">
               <a className="pm-btn pm-btn--sm" href="#kontakt">Anfrage senden</a>
               <a className="pv-foot__app" href={STUDIO_URL} rel="noopener noreferrer">

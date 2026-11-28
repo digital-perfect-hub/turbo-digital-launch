@@ -6,6 +6,13 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-11-28 — Go-live-Vorbereitung: nur Geschäftskunden, robots.txt (Vorschauzweig, nicht live)
+
+- **Anlass:** Entscheidung des Inhabers vom 28.11.: Digital-Perfect und Creator Studio richten sich zunächst ausschließlich an Geschäftskunden; der Livegang läuft in zwei Stufen (erst die Website mit Zugang auf Anfrage, dann der Verkauf im Studio). KI-Crawler sollen die öffentlichen Seiten lesen dürfen.
+- **Änderung:** Anfrageformular (`Shell.tsx`): Feld „Unternehmen oder selbstständige Tätigkeit“ ist Pflicht; ein Satz im Formular, in der Fußzeile, in der Antwort „Wie bekomme ich Zugang?“ und unter der Preisliste nennt die Zielgruppe. Zwei Sätze, die auf einen „Abschnitt Preise“ verwiesen, den es ohne Preisliste des Studios nicht gibt, lauten jetzt „Tarife und Preise bekommst du mit deiner Anfrage“ (`content.ts`, `pages.ts`). `public/robots.txt` enthält nur noch die eigenen Regeln: alles Öffentliche frei, `/admin`, `/login`, `/set-password`, `/dashboard`, `/auth` gesperrt; der kopierte Cloudflare-Block mit den Sperren für KI-Crawler ist entfernt.
+- **Geprüft:** 37 Tests bestanden, Typprüfung unverändert 108 Altfehler, Build grün.
+- **Offen:** Die Sperre der KI-Crawler wirkt heute in Cloudflare selbst (verwaltete robots.txt und Bot-Sperre) und muss dort vom Inhaber ausgeschaltet werden; die Datei im Repository allein ändert das nicht. Die Texte der Rechtsseiten kommen weiter aus der Verwaltung und sind noch nicht eingetragen. `main` und live sind unverändert.
+
 ## 2026-11-17 — Anmeldeseite ohne Registrierung (Vorschauzweig, nicht live)
 
 - **Anlass:** Der Inhaber hat die öffentliche Registrierung im Supabase-Projekt ausgeschaltet (von außen gelesen: `disable_signup: true`). Kein Angebot der Website braucht ein selbst angelegtes Konto; Konten der Verwaltung entstehen auf Einladung (`invite-tenant-user`), das Passwort wird unter `/set-password` gesetzt.

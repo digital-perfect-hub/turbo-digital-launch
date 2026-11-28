@@ -284,7 +284,7 @@ export const COST_BAND = [
 export const COST_POINTS = [
   { title: "Preis vor dem Start", text: "Bevor ein Bild oder Video erzeugt wird, siehst du, was es kostet. Erst dein Klick startet den Auftrag." },
   { title: "Grenzen, die du setzt", text: "Ein Limit pro Bild, pro Video und pro Tag. Wird es erreicht, stoppt das Studio, statt weiter Geld auszugeben." },
-  { title: "Jede Ausgabe im Blick", text: "Was ein Auftrag gekostet hat, steht im Verlauf und im Protokoll. Was ein Tarif enthält, zeigt der Abschnitt Preise." },
+  { title: "Jede Ausgabe im Blick", text: "Was ein Auftrag gekostet hat, steht im Verlauf und im Protokoll. Tarife und Preise bekommst du mit deiner Anfrage." },
   { title: "Für Teams gemacht", text: "Workspaces, Rollen und Einladungen, wenn mehrere Personen an denselben Creatorn arbeiten." },
 ] as const;
 
