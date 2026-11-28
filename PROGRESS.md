@@ -6,12 +6,12 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
-## 2026-11-28 (Wartungsmodus) — Angemeldete Verwalter sehen die Seite trotz Wartungsmodus (Vorschauzweig, nicht live)
+## 2026-11-28 (Wartungsmodus) — Angemeldete Verwalter sehen die Seite trotz Wartungsmodus (live seit dem Abend, main = 4071b25)
 
 - **Anlass:** Der Inhaber hat den Wartungsmodus eingeschaltet und kam als angemeldeter Admin selbst nicht mehr auf die öffentliche Seite.
 - **Ursache:** Die Sperre in `App.tsx` prüfte nur die Adresse (Verwaltung, Anmeldung, Passwort setzen, Vorschau, lokaler Rechner), nie die Anmeldung.
 - **Änderung:** `src/lib/maintenance.ts`: Plattform-Admins und Personen mit einer Rolle für genau diese Site sehen die Seite weiter. Solange die Anmeldung geprüft wird, erscheint das Ladebild, damit Besucher die Seite nie kurz sehen. Besucher sehen unverändert den Wartungsbildschirm.
-- **Geprüft:** 47 Tests bestanden (fünf neue zur Regel), Typprüfung unverändert 106 Altfehler, Build grün. Im Browser nicht prüfbar, bevor es live ist: Vorschau und lokaler Rechner sind vom Wartungsmodus ausgenommen.
+- **Geprüft:** 47 Tests bestanden (fünf neue zur Regel), Typprüfung unverändert 106 Altfehler, Build grün. Nach der Veröffentlichung live (Bundle `index-C-zr9nxM.js`): ohne Anmeldung Wartungsbildschirm auf `/` und `/seo`, `/login` erreichbar; im angemeldeten Browser des Inhabers ist die Startseite zu sehen.
 - **Hinweis:** Im Wartungsmodus bekommen auch Suchmaschinen den Wartungsbildschirm, mit Status 200 und `index,follow` (am 28.11.2026 so abgerufen). Das ändert diese Korrektur nicht.
 
 ## 2026-11-28 (Dachmarke live) — Überarbeitete Website veröffentlicht
