@@ -188,7 +188,7 @@ const ForumThreadPage = () => {
         description={seoDescription}
         image={thread?.featured_image_url || undefined}
         canonical={canonicalPath}
-        noIndex={notFound}
+        noIndex
         structuredData={structuredData}
       />
       <div className="min-h-screen bg-background">

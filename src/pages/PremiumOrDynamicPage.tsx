@@ -5,9 +5,9 @@ import { PREMIUM_PAGES } from "@/components/premium-home/pages";
 import { useSiteContext } from "@/context/SiteContext";
 import { DEFAULT_SITE_ID } from "@/lib/site";
 
-// Route "/:slug": Für die Digital-Perfect-Site gibt es feste Premium-Unterseiten (Creator Studio, Leistungen,
-// Webdesign, technische SEO, KI-Sichtbarkeit, Projekte, Kontakt). Alle anderen Slugs und alle anderen Sites laufen
-// unverändert über DynamicPage.
+// Route "/:slug": Für die Digital-Perfect-Site gibt es feste Premium-Unterseiten (Creator Studio, Leistungen, Webdesign,
+// Webentwicklung, SEO, technische SEO, KI-Sichtbarkeit, KI-Automatisierung, Referenzen unter /projekte, Kontakt). Alle
+// anderen Slugs und alle anderen Sites laufen unverändert über DynamicPage.
 const PremiumOrDynamicPage = () => {
   const { slug } = useParams();
   const { activeSiteId } = useSiteContext();

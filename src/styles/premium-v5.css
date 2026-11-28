@@ -508,3 +508,52 @@ body:has(.pm) .cookie-reopen { display: none; }
 
 /* Platz für die Abschnitte unter dem Hero, bis sie aufgebaut sind (ein Augenblick nach dem ersten Bild). */
 .pv-rest-hold { min-height: 300vh; }
+
+/* ---------- Dachmarke (November 2026): Einstieg, vier Bereiche, Referenzgruppen, Bewertungen, Gründer ---------- */
+
+/* Einstieg der Dachmarke: drei längere Zeilen als beim Produkt-Einstieg, deshalb etwas kleiner gesetzt. */
+.pv-h1--brand { font-size: clamp(2.3rem, 10.2vw, 5.4rem); }
+.pv-h1--brand .pm-line--accent { font-size: 0.7em; }
+.pv-h1--brand .pm-line > span { white-space: nowrap; }
+@media (min-width: 900px) { .pv-h1--brand { font-size: clamp(3.2rem, 5.2vw, 4.9rem); } }
+@media (min-width: 900px) { .pv-quick b { width: auto; min-width: 24px; padding: 0 7px; border-radius: 99px; } }
+
+/* Vier Bereichskarten nebeneinander, sobald der Platz reicht. */
+@media (min-width: 1200px) { .pm-mods.pm-mods--four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (max-width: 1199px) { .pm-mods.pm-mods--four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Alle Leistungsseiten als Zeile von Verweisen unter den Karten. */
+.pv-servicelinks { margin-top: clamp(22px, 3vw, 34px); }
+.pv-servicelinks li { padding: 0; }
+.pv-servicelinks a { display: block; padding: 8px 14px; border-radius: 99px; color: inherit; text-decoration: none; transition: color 0.2s ease, background 0.2s ease; }
+.pv-servicelinks a:hover, .pv-servicelinks a:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+/* Referenzen: zwei Gruppen mit eigener Überschrift. */
+.pv-refs__group { max-width: 760px; margin-top: clamp(36px, 5vw, 64px); }
+.pv-refs__group:first-of-type { margin-top: 0; }
+.pv-refs__group .pm-h3 { margin-bottom: 10px; }
+.pv-refs__group + .pm-projects, .pv-refs__group + .pv-proof { margin-top: clamp(20px, 3vw, 32px); }
+@media (min-width: 1100px) { .pm-projects.pm-projects--five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } }
+.pv-refs--clients { padding-top: 0; }
+
+/* Kundenprojekt und Bewertungen nebeneinander. */
+.pv-proof { display: grid; gap: 20px; align-items: stretch; }
+.pv-proof .pm-projects { margin-top: 0; }
+@media (min-width: 640px) { .pv-proof .pm-projects { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 900px) { .pv-proof { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } .pv-proof > div { height: 100%; } }
+.pv-proof--solo { margin-top: clamp(28px, 4vw, 48px); }
+@media (min-width: 900px) { .pv-proof--solo { grid-template-columns: minmax(0, 560px); } }
+
+/* Bewertungen aus dem Google-Unternehmensprofil. */
+.pv-trust { display: flex; flex-direction: column; justify-content: center; gap: 10px; color: var(--pm-ink, #0b1222); text-decoration: none; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.pv-trust:hover, .pv-trust:focus-visible { transform: translateY(-3px); box-shadow: 0 34px 70px -44px rgba(11, 18, 34, 0.5); }
+.pv-trust__stars { display: flex; gap: 4px; color: var(--pm-orange); }
+.pv-trust strong { font: 800 clamp(1.9rem, 3.6vw, 2.8rem)/1 var(--pm-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.pv-trust > span:not(.pv-trust__stars) { max-width: 46ch; font: 400 15px/1.55 var(--pm-body); color: #4a5568; }
+.pv-trust em { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font: 600 13px/1.2 var(--pm-body); font-style: normal; color: var(--pm-orange); }
+
+/* Gründer: drei Punkte unter dem Text. */
+.pv-founder .pm-body + .pm-body { margin-top: 14px; }
+.pv-founder__points { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.pv-founder__points li { display: flex; align-items: flex-start; gap: 10px; font: 500 14.5px/1.45 var(--pm-body); color: #d5dcec; }
+.pv-founder__points svg { flex: none; margin-top: 3px; color: var(--pm-orange); }

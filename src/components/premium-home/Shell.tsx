@@ -12,7 +12,7 @@ import { isLegalPagePublishable, useLegalPage, withoutUnpublishedTerms } from "@
 import { DEFAULT_SITE_ID } from "@/lib/site";
 import { Reveal, Tilt } from "./motion";
 import { useOnScreen } from "./media";
-import { CommandPalette, INTEREST_EVENT, MobileDock, requestInterest, scrollToId, takePendingInterest, usePaletteHotkey } from "./AppShell";
+import { CommandPalette, INTEREST_EVENT, MobileDock, scrollToId, takePendingInterest, usePaletteHotkey } from "./AppShell";
 import { CREATORS, FOUNDER, HERO_TALL, INTEREST_OPTIONS, NAV_LINKS, STUDIO_URL } from "./content";
 import "@/styles/premium-home.css";
 import "@/styles/premium-v5.css";
@@ -67,6 +67,8 @@ const NavLink = ({ href, label, onClick }: { href: string; label: string; onClic
 
 // Zeichen der Einträge im mobilen Menü; der Kontakt zeigt stattdessen das Bild des Gründers.
 const MENU_ICONS: Record<string, typeof Layers> = { "/leistungen": Layers, "/projekte": FolderKanban };
+// Im mobilen Menü steht das eigene Produkt als Karte oben, die übrigen Seiten folgen in der Reihenfolge der Navigation.
+const MENU_LINKS = [...NAV_LINKS.filter((link) => link.href === "/creator-studio"), ...NAV_LINKS.filter((link) => link.href !== "/creator-studio")];
 
 const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -114,7 +116,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
           <a className="pm-nav__app" href={STUDIO_URL} rel="noopener noreferrer">
             Zur App <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <a className="pm-btn pm-btn--sm" href="#kontakt" onClick={() => requestInterest("Creator Studio: Pilotzugang")}>Pilotzugang</a>
+          <a className="pm-btn pm-btn--sm" href="#kontakt">Projekt besprechen</a>
           <button
             type="button"
             className="pm-nav__toggle"
@@ -131,10 +133,10 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
           Satz dazu, unten die beiden Wege weiter (Anfrage, App). Die Einträge fahren beim Öffnen nacheinander ein. */}
       <div id="pm-menu" className="pm-menu" hidden={!open}>
         <nav aria-label="Mobile Navigation" className="pm-menu__nav">
-          {NAV_LINKS.map((link, index) => {
+          {MENU_LINKS.map((link, index) => {
             const current = pathname === link.href;
             const order = { "--pm-i": index } as CSSProperties;
-            if (index === 0) {
+            if (link.href === "/creator-studio") {
               return (
                 <Link key={link.href} to={link.href} className={`pm-menu__feature${current ? " is-active" : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} style={order}>
                   <img className="pm-menu__bg" src={HERO_TALL.poster} alt="" loading="lazy" decoding="async" />
@@ -177,7 +179,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
 
 // Anfrageformular der Premium-Seiten. Es schreibt dieselben Felder in dieselbe Tabelle (`leads`) wie das
 // bestehende Kontaktformular, damit Admin-Bereich und Benachrichtigungen unverändert weiterlaufen.
-export const PremiumContact = ({ title = "Pilotzugang oder Projekt?", interest }: { title?: string; interest?: string }) => {
+export const PremiumContact = ({ title = "Erzähl uns, was du vorhast.", interest }: { title?: string; interest?: string }) => {
   const { activeSiteId } = useSiteContext();
   const { toast } = useToast();
   const siteId = activeSiteId || DEFAULT_SITE_ID;
@@ -252,12 +254,12 @@ export const PremiumContact = ({ title = "Pilotzugang oder Projekt?", interest }
         <Reveal className="pm-contact__lead">
           <p className="pm-kicker">Dein nächster Schritt</p>
           <h2 id="pm-contact-title" className="pm-h2">{title}</h2>
-          <p className="pm-body">Schreib kurz, worum es geht. Du bekommst eine persönliche Antwort mit einem klaren nächsten Schritt.</p>
+          <p className="pm-body">Website, Software, Sichtbarkeit, Automatisierung oder Creator Studio: Schreib kurz, worum es geht. Du bekommst eine persönliche Antwort mit einem klaren nächsten Schritt.</p>
           <ul className="pm-contact__facts">
+            <li>Du sprichst direkt mit dem Gründer, nicht mit einem Vertriebsteam.</li>
+            <li>Projekte beginnen mit einem kostenlosen Erstgespräch.</li>
             <li>Wir arbeiten für Unternehmen und Selbstständige, nicht für Privatpersonen.</li>
             <li>Creator Studio ist in der Pilotphase, der Zugang läuft auf Anfrage.</li>
-            <li>Projekte beginnen mit einem kostenlosen Erstgespräch.</li>
-            <li>Du sprichst direkt mit dem Gründer, nicht mit einem Vertriebsteam.</li>
           </ul>
         </Reveal>
         <Reveal delay={0.1}>
@@ -319,27 +321,30 @@ export const PremiumContact = ({ title = "Pilotzugang oder Projekt?", interest }
 
 const FOOTER_GROUPS = [
   {
-    title: "Creator Studio",
+    title: "Leistungen",
     links: [
-      { label: "So funktioniert es", to: "/creator-studio" },
-      { label: "Beispiele ansehen", to: "/#creator" },
-      { label: "Freie Videos", to: "/#welten" },
-      { label: "Kosten", to: "/#kosten" },
+      { label: "Webdesign", to: "/webdesign" },
+      { label: "Webentwicklung und Onlineshops", to: "/webentwicklung" },
+      { label: "SEO und Local SEO", to: "/seo" },
+      { label: "Technische SEO", to: "/technische-seo" },
+      { label: "KI-Sichtbarkeit", to: "/ki-sichtbarkeit" },
+      { label: "KI-Automatisierung", to: "/ki-automatisierung" },
+      { label: "Alle Leistungen", to: "/leistungen" },
     ],
   },
   {
-    title: "Leistungen",
+    title: "Creator Studio",
     links: [
-      { label: "Alle Leistungen", to: "/leistungen" },
-      { label: "Webdesign & Entwicklung", to: "/webdesign" },
-      { label: "Technische SEO", to: "/technische-seo" },
-      { label: "KI-Sichtbarkeit", to: "/ki-sichtbarkeit" },
+      { label: "Das Produkt", to: "/creator-studio" },
+      { label: "Beispiele ansehen", to: "/#creator" },
+      { label: "Freie Videos", to: "/#welten" },
     ],
   },
   {
     title: "Digital-Perfect",
     links: [
-      { label: "Projekte", to: "/projekte" },
+      { label: "Referenzen", to: "/projekte" },
+      { label: "Gründer", to: "/#gruender" },
       { label: "Kontakt", to: "/kontakt" },
     ],
   },
@@ -400,7 +405,7 @@ const PremiumFooter = ({ brand }: { brand: string }) => {
               {brand}
               <span className="pm-logo__dot">.</span>
             </Link>
-            <p>Creator Studio für KI-Creator, Bilder und Videos. Dazu Webdesign, SEO und KI-Sichtbarkeit aus Linz. Für Unternehmen und Selbstständige.</p>
+            <p>Webdesign, Webentwicklung, SEO und KI-Automatisierung aus Linz. Dazu eigene Software wie Creator Studio. Für Unternehmen und Selbstständige in Österreich.</p>
             <div className="pv-foot__actions">
               <a className="pm-btn pm-btn--sm" href="#kontakt">Anfrage senden</a>
               <a className="pv-foot__app" href={STUDIO_URL} rel="noopener noreferrer">

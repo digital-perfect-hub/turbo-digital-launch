@@ -1,24 +1,30 @@
 import { Suspense, lazy, startTransition, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react";
 import { FilmStage, VIDEO_TEST, useMinWidth } from "./media";
 import { Depth, Reveal, Tilt } from "./motion";
 import { OpsServices } from "./OpsSection";
 import { PricingSection, usePricing } from "./Pricing";
-import { StudioSteps } from "./StudioSteps";
 import { CreatorGallery, FreeWorlds } from "./Showcase";
 import { requestInterest } from "./AppShell";
 import { PremiumContact, PremiumShell } from "./Shell";
-import { AI_NOTE, COST_BAND, COST_POINTS, FOUNDER, HERO_TALL, HERO_WIDE, MODEL_FAMILIES, PROJECTS } from "./content";
+import { AI_NOTE, CLIENT_PROJECTS, COST_POINTS, FOUNDER, GOOGLE_PROFILE, HERO_TALL, HERO_WIDE, MODEL_FAMILIES, OWN_PLATFORMS, STUDIO_SHORT } from "./content";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
 const VideoProbe = lazy(() => import("./VideoProbe"));
 
-const QUICK = ["Creator erstellen", "Bilder und Videos machen", "Schneiden, planen, posten"] as const;
+const pad = (value: number) => String(value).padStart(2, "0");
 
-// Hero: Filme füllen den ganzen Bildschirm (am Rechner Querformat, am Telefon Hochformat), blenden ineinander über
-// und laufen endlos. Beim Scrollen zieht sich die Filmfläche wie ein Fenster zurück, der Text fährt nach oben weg.
+// Drei belegte Angaben unter dem Einstieg: Erfahrung, Bewertungen im Google-Unternehmensprofil, ein Ansprechpartner.
+const PROOF = [
+  { mark: "10", text: "Jahre Erfahrung" },
+  { mark: GOOGLE_PROFILE.rating, text: `Sterne, ${GOOGLE_PROFILE.count} Google-Bewertungen` },
+  { mark: "1", text: "Ansprechpartner" },
+] as const;
+
+// Hero: Der Einstieg spricht für die Dachmarke. Dahinter laufen die Filme aus Creator Studio, unserem eigenen Produkt (am Rechner
+// Querformat, am Telefon Hochformat). Beim Scrollen zieht sich die Filmfläche wie ein Fenster zurück, der Text fährt nach oben weg.
 const Hero = () => {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -35,30 +41,31 @@ const Hero = () => {
         <FilmStage key={wide ? "wide" : "tall"} reel={wide ? HERO_WIDE : HERO_TALL} note={AI_NOTE} />
       </motion.div>
       <motion.div className="pm-wrap pv-hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyFade }}>
-        <p className="pm-eyebrow">Creator Studio von Digital-Perfect</p>
-        <h1 id="pm-h1" className="pm-h1 pv-h1">
-          <span className="pm-line"><span>Dein eigener</span></span>
-          <span className="pm-line"><span>KI-Creator.</span></span>
-          <span className="pm-line pm-line--accent"><span>Bilder, Videos, Posts</span></span>
+        <p className="pm-eyebrow">Digital-Perfect · Webdesign, SEO und KI aus Linz</p>
+        <h1 id="pm-h1" className="pm-h1 pv-h1 pv-h1--brand">
+          <span className="pm-line"><span>Wir entwickeln.</span></span>
+          <span className="pm-line"><span>Wir automatisieren.</span></span>
+          <span className="pm-line pm-line--accent"><span>Wir schaffen Sichtbarkeit</span></span>
         </h1>
         <p className="pm-lead">
-          Erfinde eine Person und mach mit ihr so viele Bilder und Videos, wie du willst. Feste Referenzbilder halten sie von Szene zu Szene wiedererkennbar.{" "}
+          Digital-Perfect ist ein Technologieunternehmen aus Linz. Wir entwickeln Websites, Onlineshops und individuelle Software,
+          bringen Unternehmen bei Google und in KI-Antworten nach vorn und automatisieren Abläufe mit KI.{" "}
           <span className="pv-lead__more">
-            Dazu freie Videos ganz ohne Person, ein Schnittprogramm und ein Kalender für deine Beiträge. Alles in einem Werkzeug im
-            Browser.
+            Dass wir das können, zeigen unsere eigenen Produkte. Die Filme im Hintergrund stammen aus Creator Studio, unserer
+            Plattform für KI-Content.
           </span>
         </p>
         <div className="pm-cta">
-          <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Creator Studio: Pilotzugang")}>
-            Pilotzugang anfragen <ArrowRight size={18} aria-hidden="true" />
+          <a className="pm-btn" href="#kontakt">
+            Projekt besprechen <ArrowRight size={18} aria-hidden="true" />
           </a>
-          <a className="pm-btn pm-btn--ghost" href="#creator">Beispiele ansehen</a>
+          <a className="pm-btn pm-btn--ghost" href="#leistungen">Leistungen ansehen</a>
         </div>
-        <ol className="pv-quick" aria-label="So läuft es ab">
-          {QUICK.map((item, index) => (
-            <li key={item}><b>{index + 1}</b>{item}</li>
+        <ul className="pv-quick" aria-label="Kurz zu Digital-Perfect">
+          {PROOF.map((item) => (
+            <li key={item.text}><b>{item.mark}</b>{item.text}</li>
           ))}
-        </ol>
+        </ul>
       </motion.div>
     </section>
   );
@@ -84,7 +91,57 @@ const Ticker = () => (
   </div>
 );
 
-// Kosten, ruhig und hell erklärt: drei Voreinstellungen und vier einfache Zusagen.
+// Creator Studio auf der Startseite: unser eigenes Produkt, kurz vorgestellt. Die Galerie, die freien Videos und die
+// Kostenkontrolle folgen direkt darunter; die sieben Schritte der Oberfläche stehen auf der Produktseite.
+const StudioIntro = () => (
+  <>
+    <section id="creator-studio" className="pm-section pm-light" aria-labelledby="pm-studio-title">
+      <div className="pm-wrap">
+        <div className="pv-head">
+          <Reveal>
+            <p className="pm-kicker">Creator Studio · unser eigenes Produkt · in der Pilotphase</p>
+            <h2 id="pm-studio-title" className="pm-h2">Deine Vision. Dein Creator. Dein Content.</h2>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <p className="pm-body">
+              Creator Studio ist unsere Plattform für KI-Content. Du entwickelst eine KI-Figur, die in jeder Szene wiedererkennbar
+              bleibt, und produzierst mit ihr Bilder und Videos in Serie. Dazu kommen freie Videos ohne Figur, ein Schnittprogramm
+              und ein Kalender für deine Beiträge.
+            </p>
+            <div className="pm-cta">
+              <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Creator Studio: Pilotzugang")}>
+                Pilotzugang anfragen <ArrowRight size={18} aria-hidden="true" />
+              </a>
+              <Link className="pm-textlink" to="/creator-studio">Creator Studio im Detail <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+    <Ticker />
+    <section className="pm-section pv-flow" aria-labelledby="pm-studio-steps">
+      <div className="pm-wrap">
+        <Reveal>
+          <p className="pm-kicker">So arbeitest du damit</p>
+          <h2 id="pm-studio-steps" className="pm-h2">Vom ersten Bild bis zum fertigen Beitrag.</h2>
+        </Reveal>
+        <ol className="pm-flow">
+          {STUDIO_SHORT.map((step, index) => (
+            <li key={step.title}>
+              <Depth delay={index * 0.07} className="pm-flow__item">
+                <span className="pm-flow__no" aria-hidden="true">{pad(index + 1)}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </Depth>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </>
+);
+
+// Kostenkontrolle, ruhig und hell erklärt: vier einfache Zusagen, ohne Beispielbeträge.
 // Preise: Gibt das Studio eine gültige Preisliste aus, zeigt die Seite Tarife, Guthaben und Beispielpreise von dort. Sonst bleibt der
 // bisherige Abschnitt stehen, der beschreibt, wie das Studio heute abrechnet. Solange die Antwort aussteht, hält der Abschnitt nur seinen Platz.
 export const CostSection = () => {
@@ -100,23 +157,14 @@ const CurrentCost = () => (
       <div className="pm-cost__head">
         <Reveal>
           <p className="pm-kicker">Kosten im Blick</p>
-          <h2 id="pm-cost-title" className="pm-h2">Du siehst den Preis, bevor du auf Start drückst.</h2>
+          <h2 id="pm-cost-title" className="pm-h2">Du kennst den Preis, bevor etwas entsteht.</h2>
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            KI-Bilder und -Videos kosten pro Auftrag. Damit daraus keine Überraschung wird, zeigt dir das Studio jeden Betrag
-            vorher und hält sich an die Grenzen, die du festlegst.
+            KI-Bilder und -Videos werden pro Auftrag abgerechnet. Creator Studio zeigt dir den Betrag vor jedem Start und hält
+            sich an die Grenzen, die du festlegst.
           </p>
         </Reveal>
-      </div>
-      <div className="pm-cost__figures">
-        {COST_BAND.map((item, index) => (
-          <Depth key={item.label} delay={index * 0.08} className="pm-figure">
-            <p className="pm-figure__value">{item.value}</p>
-            <p className="pm-figure__label">{item.label}</p>
-            <p className="pm-figure__note">{item.note}</p>
-          </Depth>
-        ))}
       </div>
       <ul className="pm-cost__points">
         {COST_POINTS.map((point, index) => (
@@ -133,55 +181,117 @@ const CurrentCost = () => (
   </section>
 );
 
+type Project = (typeof OWN_PLATFORMS)[number] | (typeof CLIENT_PROJECTS)[number];
+
+// Eine Referenz als Karte mit Fensterrahmen. Eigene Seiten (Creator Studio) öffnen im selben Fenster, fremde in einem neuen.
+const ProjectCard = ({ project }: { project: Project }) => {
+  const internal = project.href.startsWith("/");
+  const body = (
+    <>
+      <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
+      <span className="pm-project__shot">
+        <img src={project.image} alt={`Ansicht von ${project.name}`} loading="lazy" decoding="async" />
+      </span>
+      <span className="pm-project__meta">
+        <strong>{project.name}</strong>
+        <span>{project.kind}</span>
+        <em>{internal ? "Zur Produktseite" : project.host} <ArrowUpRight size={14} aria-hidden="true" /></em>
+      </span>
+    </>
+  );
+  return (
+    <Tilt className="pv-tilt--card" max={7}>
+      {internal ? (
+        <Link className="pm-project" to={project.href}>{body}</Link>
+      ) : (
+        <a className="pm-project" href={project.href} target="_blank" rel="noopener noreferrer">{body}</a>
+      )}
+    </Tilt>
+  );
+};
+
+// Bewertungen aus dem Google-Unternehmensprofil: nur die Summe mit Datum und der Verweis auf das Profil, keine Zitate.
+export const TrustCard = () => (
+  <a className="pm-figure pv-trust" href={GOOGLE_PROFILE.url} target="_blank" rel="noopener noreferrer">
+    <span className="pv-trust__stars" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((star) => (
+        <Star key={star} size={20} fill="currentColor" strokeWidth={0} />
+      ))}
+    </span>
+    <strong>{`${GOOGLE_PROFILE.rating} von 5 Sternen`}</strong>
+    <span>{`${GOOGLE_PROFILE.count} Bewertungen im Google-Unternehmensprofil von Digital-Perfect, Stand ${GOOGLE_PROFILE.asOf}.`}</span>
+    <em>Bewertungen auf Google lesen <ArrowUpRight size={14} aria-hidden="true" /></em>
+  </a>
+);
+
+// Referenzen in zwei Gruppen: was wir selbst betreiben und was wir für Kunden umgesetzt haben. Daneben die Bewertungen.
 export const ProjectsSection = ({ more = true }: { more?: boolean }) => (
   <section id="projekte" className="pm-section pm-light" aria-labelledby="pm-projects-title">
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
-          <p className="pm-kicker">Projekte</p>
-          <h2 id="pm-projects-title" className="pm-h2">Websites, die wir gebaut haben.</h2>
+          <p className="pm-kicker">Referenzen</p>
+          <h2 id="pm-projects-title" className="pm-h2">Gebaut, betrieben, überprüfbar.</h2>
         </Reveal>
         <Reveal delay={0.08}>
-          <p className="pm-body">Vier Projekte, die online sind. Jedes kannst du selbst ansehen.</p>
-          {more ? <Link className="pm-textlink" to="/projekte">Alle Projekte im Detail <ArrowRight size={16} aria-hidden="true" /></Link> : null}
+          <p className="pm-body">Jedes dieser Projekte ist online. Die einen betreiben wir selbst, die anderen haben wir für Kunden umgesetzt.</p>
+          {more ? <Link className="pm-textlink" to="/projekte">Alle Referenzen im Detail <ArrowRight size={16} aria-hidden="true" /></Link> : null}
         </Reveal>
       </div>
-      <ul className="pm-projects">
-        {PROJECTS.map((project, index) => (
+
+      <Reveal className="pv-refs__group">
+        <h3 className="pm-h3">Eigene Plattformen</h3>
+        <p className="pm-body">Hier sind wir Entwickler und Betreiber zugleich. Diese Plattformen zeigen, was wir technisch können: Datenbanken, Rechner, redaktionelle Systeme, Bezahlung, KI.</p>
+      </Reveal>
+      <ul className="pm-projects pm-projects--five">
+        {OWN_PLATFORMS.map((project, index) => (
           <li key={project.name}>
-            <Depth delay={index * 0.07}>
-              <Tilt className="pv-tilt--card" max={7}>
-              <a className="pm-project" href={project.href} target="_blank" rel="noopener noreferrer">
-                <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
-                <span className="pm-project__shot">
-                  <img src={project.image} alt={`Startseite von ${project.name}`} loading="lazy" decoding="async" />
-                </span>
-                <span className="pm-project__meta">
-                  <strong>{project.name}</strong>
-                  <span>{project.kind}</span>
-                  <em>{project.host} <ArrowUpRight size={14} aria-hidden="true" /></em>
-                </span>
-              </a>
-              </Tilt>
+            <Depth delay={index * 0.06}>
+              <ProjectCard project={project} />
             </Depth>
           </li>
         ))}
       </ul>
+
+      <Reveal className="pv-refs__group">
+        <h3 className="pm-h3">Kundenprojekte und Bewertungen</h3>
+        <p className="pm-body">Für Kunden arbeiten wir an Websites, Shops und Sichtbarkeit. Was sie über die Zusammenarbeit sagen, steht öffentlich in unserem Google-Unternehmensprofil.</p>
+      </Reveal>
+      <div className="pv-proof">
+        <ul className="pm-projects pv-proof__list">
+          {CLIENT_PROJECTS.map((project, index) => (
+            <li key={project.name}>
+              <Depth delay={index * 0.06}>
+                <ProjectCard project={project} />
+              </Depth>
+            </li>
+          ))}
+        </ul>
+        <Depth delay={0.1}>
+          <TrustCard />
+        </Depth>
+      </div>
     </div>
   </section>
 );
 
 export const FounderSection = () => (
-  <section className="pm-section pv-founder" aria-labelledby="pm-founder-title">
+  <section id="gruender" className="pm-section pv-founder" aria-labelledby="pm-founder-title">
     <div className="pm-wrap pm-founder">
       <Depth className="pm-founder__photo">
         <img src={FOUNDER.image} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} loading="lazy" decoding="async" />
       </Depth>
       <Reveal className="pm-founder__copy" delay={0.1}>
-        <p className="pm-kicker">Wer dahintersteht</p>
+        <p className="pm-kicker">Dein Ansprechpartner</p>
         <h2 id="pm-founder-title" className="pm-h2 pm-h2--small">{FOUNDER.name}</h2>
         <p className="pm-label">{FOUNDER.role}</p>
         <p className="pm-body">{FOUNDER.text}</p>
+        <p className="pm-body">{FOUNDER.promise}</p>
+        <ul className="pv-founder__points">
+          {FOUNDER.points.map((point) => (
+            <li key={point}><Check size={15} aria-hidden="true" />{point}</li>
+          ))}
+        </ul>
       </Reveal>
     </div>
   </section>
@@ -234,18 +344,18 @@ const PremiumHome = () => {
       events.forEach((name) => window.removeEventListener(name, stop));
     };
   }, [rest]);
+  // Reihenfolge: Dachmarke, vier Bereiche, Creator Studio als eigenes Produkt, Referenzen mit Bewertungen, Gründer, Kontakt.
   return (
     <PremiumShell>
       {VIDEO_TEST ? <Suspense fallback={null}><VideoProbe /></Suspense> : null}
       <Hero />
-      <Ticker />
       {rest ? (
         <>
-          <StudioSteps />
-          <CreatorGallery />
+          <OpsServices />
+          <StudioIntro />
+          <CreatorGallery ring={false} />
           <FreeWorlds />
           <CostSection />
-          <OpsServices />
           <ProjectsSection />
           <FounderSection />
           <PremiumContact />

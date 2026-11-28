@@ -6,11 +6,20 @@ export const STUDIO_URL = "https://studio.digital-perfect.com";
 
 // hint: die Zeile unter dem Eintrag im mobilen Menü.
 export const NAV_LINKS = [
-  { label: "Creator Studio", href: "/creator-studio", hint: "Dein eigener KI-Creator: Bilder, Videos, Posts" },
-  { label: "Leistungen", href: "/leistungen", hint: "Webdesign, SEO und KI-Sichtbarkeit" },
-  { label: "Projekte", href: "/projekte", hint: "Portale, ein Magazin, ein SEO-Projekt" },
+  { label: "Leistungen", href: "/leistungen", hint: "Web, SEO, KI und Automatisierung" },
+  { label: "Creator Studio", href: "/creator-studio", hint: "Unsere Plattform für KI-Content" },
+  { label: "Referenzen", href: "/projekte", hint: "Eigene Plattformen und Kundenprojekte" },
   { label: "Kontakt", href: "/kontakt", hint: "Du sprichst direkt mit Markus" },
 ] as const;
+
+// Google-Unternehmensprofil von Digital-Perfect, abgelesen am 28.11.2026. Die Zahlen stehen mit Datum auf der Seite und
+// werden von Hand nachgezogen; einzelne Bewertungen zitiert die Seite nicht.
+export const GOOGLE_PROFILE = {
+  rating: "5,0",
+  count: 24,
+  asOf: "November 2026",
+  url: "https://www.google.com/maps?cid=10718064922531300750",
+} as const;
 
 // Modellfamilien, die Creator Studio über die Higgsfield-API anspricht (README, Auswahl).
 export const MODEL_FAMILIES = [
@@ -248,7 +257,7 @@ export const STEPS = [
     key: "bilder",
     tab: "Bilder",
     title: "Neue Bilder derselben Person",
-    text: "Schreib, was du sehen willst, zum Beispiel „im Café, beiger Mantel“. Heraus kommt ein neues Bild von genau deiner Figur. So oft du willst.",
+    text: "Schreib, was du sehen willst, zum Beispiel „im Café, beiger Mantel“. Heraus kommt ein neues Bild von genau deiner Figur, Szene für Szene.",
   },
   {
     key: "szenen",
@@ -282,29 +291,38 @@ export const STEPS = [
   },
 ] as const;
 
-// Voreinstellungen aus der Kostenkontrolle von Creator Studio, einstellbar je Workspace.
-export const COST_BAND = [
-  { value: "0,10 $", label: "Limit pro Bild", note: "Voreinstellung, einstellbar" },
-  { value: "2,00 $", label: "Limit pro Video", note: "Voreinstellung, einstellbar" },
-  { value: "10 $", label: "Tagesbudget", note: "Voreinstellung, mit Protokoll" },
+// Creator Studio auf der Startseite: vier Schritte. Die sieben Schritte der Oberfläche (STEPS) stehen auf der Produktseite.
+export const STUDIO_SHORT = [
+  { title: "Figur entwickeln", text: "Du beschreibst Alter, Aussehen und Stil. Feste Referenzbilder halten die Figur von Szene zu Szene wiedererkennbar." },
+  { title: "Bilder und Videos produzieren", text: "Neuer Ort, neues Outfit, neue Stimmung. Aus jedem Bild wird auf Wunsch ein Video, auch mit Sprecherstimme und Musik." },
+  { title: "Schneiden", text: "Clips kürzen, ordnen und mit Musik unterlegen. Der Export ist ein fertiges Video." },
+  { title: "Planen und veröffentlichen", text: "Beiträge im Kalender einplanen oder herunterladen. Du entscheidest, was wann erscheint." },
 ] as const;
 
 export const COST_POINTS = [
-  { title: "Preis vor dem Start", text: "Bevor ein Bild oder Video erzeugt wird, siehst du, was es kostet. Erst dein Klick startet den Auftrag." },
-  { title: "Grenzen, die du setzt", text: "Ein Limit pro Bild, pro Video und pro Tag. Wird es erreicht, stoppt das Studio, statt weiter Geld auszugeben." },
-  { title: "Jede Ausgabe im Blick", text: "Was ein Auftrag gekostet hat, steht im Verlauf und im Protokoll. Tarife und Preise bekommst du mit deiner Anfrage." },
-  { title: "Für Teams gemacht", text: "Workspaces, Rollen und Einladungen, wenn mehrere Personen an denselben Creatorn arbeiten." },
+  { title: "Preis vor dem Start", text: "Jeder Auftrag zeigt vorher, was er kostet. Erst deine Bestätigung startet ihn." },
+  { title: "Grenzen, die du festlegst", text: "Limits je Bild, je Video und je Tag. Ist eine Grenze erreicht, stoppt das Studio." },
+  { title: "Jede Ausgabe nachvollziehbar", text: "Verlauf und Protokoll zeigen, was welcher Auftrag gekostet hat. Tarife und Preise bekommst du mit deiner Anfrage." },
+  { title: "Für Teams gemacht", text: "Arbeitsbereiche, Rollen und Einladungen, wenn mehrere Personen an denselben Figuren arbeiten." },
 ] as const;
 
-// Die drei Service-Säulen, je mit eigener Unterseite.
+// Die vier Geschäftsbereiche von Digital-Perfect. Jede Karte führt auf die wichtigste Seite des Bereichs.
 export const PILLARS = [
-  { code: "WEB", title: "Webdesign & Entwicklung", text: "Eigenständige Websites, Shops und Plattformen. Individuell gestaltet, sauber gebaut, leicht zu pflegen.", href: "/webdesign", cta: "Webdesign ansehen" },
-  { code: "SEO", title: "Technische SEO", text: "Crawling, Indexierung, Ladezeit und Struktur. Die Grundlage, damit Google deine Inhalte überhaupt findet.", href: "/technische-seo", cta: "Technische SEO ansehen" },
-  { code: "GEO", title: "KI-Sichtbarkeit", text: "Damit ChatGPT, Perplexity und Googles KI-Antworten dein Unternehmen kennen, verstehen und nennen.", href: "/ki-sichtbarkeit", cta: "KI-Sichtbarkeit ansehen" },
+  { code: "WEB", title: "Webdesign, Webentwicklung und Software", text: "Websites, Onlineshops und Web-Anwendungen: individuell gestaltet, sauber entwickelt und so gebaut, dass du sie selbst pflegen kannst.", href: "/webdesign", cta: "Webdesign ansehen" },
+  { code: "SEO", title: "SEO, Local SEO und KI-Sichtbarkeit", text: "Wir bringen dein Unternehmen bei Google nach vorn, in deiner Region und darüber hinaus, und bereiten deine Website auf die Antworten von KI-Assistenten vor.", href: "/seo", cta: "SEO ansehen" },
+  { code: "KI", title: "KI-Automatisierung und KI-Agenten", text: "Wiederkehrende Handgriffe kosten Zeit. Wir automatisieren Abläufe mit KI und verbinden deine bestehenden Systeme über Schnittstellen.", href: "/ki-automatisierung", cta: "KI-Automatisierung ansehen" },
+  { code: "SOFT", title: "Eigene Software und Plattformen", text: "Creator Studio, Vergleichsportale, ein Magazin: Wir betreiben eigene Produkte. Was wir dort lernen, kommt jedem Kundenprojekt zugute.", href: "/creator-studio", cta: "Creator Studio ansehen" },
 ] as const;
 
-// Weitere Leistungen, die es ohne eigene Unterseite gibt.
-export const MORE_SERVICES = ["SEO & lokale Sichtbarkeit", "Technische Betreuung & Monitoring", "Automatisierung von Abläufen"] as const;
+// Alle Leistungsseiten in einer Zeile unter den vier Bereichen.
+export const SERVICE_LINKS = [
+  { label: "Webdesign", href: "/webdesign" },
+  { label: "Webentwicklung und Onlineshops", href: "/webentwicklung" },
+  { label: "SEO und Local SEO", href: "/seo" },
+  { label: "Technische SEO", href: "/technische-seo" },
+  { label: "KI-Sichtbarkeit", href: "/ki-sichtbarkeit" },
+  { label: "KI-Automatisierung", href: "/ki-automatisierung" },
+] as const;
 
 export const SERVICE_LIST = [
   { title: "Premium-Webdesign", text: "Ein Auftritt, der nach dir aussieht und nicht nach Baukasten. Gestaltet für das Handy zuerst." },
@@ -328,55 +346,87 @@ export const AUDIT_LINES = [
   { kind: "done", text: "✓ bericht: konkrete schritte, keine garantien" },
 ] as const;
 
+// Referenzen in zwei Gruppen: eigene Plattformen (wir entwickeln und betreiben sie selbst) und Kundenprojekte.
 export const PROJECTS = [
   {
-    name: "Tiertarif",
-    host: "tiertarif.com",
-    kind: "Vergleichsportal Tierversicherung",
-    image: "/references/digital-perfect-referenz-tierversicherungs-vergleich-tiertarif-com.webp",
-    href: "https://tiertarif.com",
-    text: "Ein Vergleichsportal mit eigenem Rechner, redaktionellen Inhalten und sauberer Technik für Suchmaschinen.",
+    name: "Creator Studio",
+    host: "Creator Studio",
+    kind: "Eigene Software für KI-Content",
+    own: true,
+    image: `${M}/hero-reel-wide.webp`,
+    href: "/creator-studio",
+    text: "Unsere eigene Plattform: KI-Figuren entwickeln, Bilder und Videos in Serie produzieren, schneiden und planen. Mit Arbeitsbereichen, Rollen und Kostenkontrolle.",
   },
   {
     name: "RankScout",
     host: "rank-scout.com",
     kind: "Vergleichsportal Versicherungen",
+    own: true,
     image: "/references/digital-perfect-referenz-rank-scout-vergleichsportal-fuer-versicherungen.webp",
     href: "https://rank-scout.com",
     text: "Plattform mit vielen Vergleichsseiten, die aus einer gemeinsamen Datenbasis entstehen und sich zentral pflegen lassen.",
   },
   {
+    name: "Tiertarif",
+    host: "tiertarif.com",
+    kind: "Vergleichsportal Tierversicherung",
+    own: true,
+    image: "/references/digital-perfect-referenz-tierversicherungs-vergleich-tiertarif-com.webp",
+    href: "https://tiertarif.com",
+    text: "Ein Vergleichsportal mit eigenem Rechner, redaktionellen Inhalten und sauberer Technik für Suchmaschinen.",
+  },
+  {
     name: "Pudel Schulz",
     host: "pudelschulz.de",
     kind: "Hundemagazin",
+    own: true,
     image: "/references/digital-perfect-referenz-pudelschulz-de-hundemagazin.webp",
     href: "https://pudelschulz.de",
     text: "Ein Magazin rund um den Pudel: schnelle Seiten, klare Struktur, Inhalte im Mittelpunkt.",
   },
   {
+    name: "Sternencode",
+    host: "sternencode.de",
+    kind: "Persönliche Horoskope als PDF",
+    own: true,
+    image: "/references/digital-perfect-referenz-sternencode-de-horoskope.webp",
+    href: "https://sternencode.de",
+    text: "Eine Plattform, die aus Geburtsdaten persönliche Astrologie-Reports berechnet und als PDF ausliefert, mit Bestellung und Bezahlung online.",
+  },
+  {
     name: "Kraftstamm",
     host: "kraftstamm.at",
     kind: "SEO-Projekt, Österreich",
+    own: false,
     image: "/references/digital-perfect-seo-referenz-kraftstamm-oesterreich.webp",
     href: "https://kraftstamm.at",
     text: "Technische und inhaltliche Suchmaschinenoptimierung für einen österreichischen Anbieter.",
   },
 ] as const;
 
+export const OWN_PLATFORMS = PROJECTS.filter((project) => project.own);
+export const CLIENT_PROJECTS = PROJECTS.filter((project) => !project.own);
+// Drei Bildschirmfotos für den Fächer im Kopf der Unterseiten.
+export const FAN_PROJECTS = PROJECTS.filter((project) => project.image.startsWith("/references/")).slice(0, 3);
+
 export const FOUNDER = {
   name: "Markus Schulz",
   role: "Gründer, Digital-Perfect",
   image: "/markus-schulz-gruender-ceo-digital-perfect.webp",
-  text: "Markus Schulz baut Creator Studio und betreut die Technik dahinter selbst, von der Datenbank bis zur Suchmaschine. Wer anfragt, spricht mit ihm und nicht mit einem Vertriebsteam.",
+  text: "Markus Schulz arbeitet seit rund zehn Jahren in Webdesign, Webentwicklung und SEO. Heute entwickelt er eigene Plattformen, KI-Anwendungen und individuelle Lösungen für Unternehmen. Creator Studio hat er von der Datenbank bis zur Oberfläche selbst gebaut.",
+  promise: "Wer bei Digital-Perfect anfragt, spricht mit ihm: vom ersten Gespräch über die Umsetzung bis zur Betreuung. Es gibt kein Vertriebsteam und keine wechselnden Ansprechpartner.",
+  points: ["Rund zehn Jahre Erfahrung in Webdesign, Webentwicklung und SEO", "Entwickler und Betreiber eigener Plattformen", "Dein Ansprechpartner vom Erstgespräch bis zur Betreuung"],
 };
 
 export const INTEREST_OPTIONS = [
-  "Creator Studio: Pilotzugang",
   "Webdesign oder Webentwicklung",
-  "Technische SEO",
+  "Onlineshop (Shopify, E-Commerce)",
+  "Individuelle Software",
   "SEO & lokale Sichtbarkeit",
+  "Technische SEO",
   "KI-Sichtbarkeit (GEO)",
-  "Technik & Automatisierung",
+  "KI-Automatisierung & KI-Agenten",
+  "Creator Studio: Pilotzugang",
   "Etwas anderes",
 ] as const;
 

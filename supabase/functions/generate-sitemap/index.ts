@@ -24,7 +24,7 @@ const RESERVED_ROOT_SLUGS = new Set([
 // Feste Unterseiten der Digital-Perfect-Site. Sie stehen im Code der Website (src/components/premium-home/pages.ts
 // und src/pages/PremiumOrDynamicPage.tsx), nicht in der Datenbank. Der Test src/test/sitemap-premium-pages.test.ts
 // hält diese Liste mit dem Code der Website gleich.
-const PREMIUM_STATIC_PATHS = ["creator-studio", "leistungen", "webdesign", "technische-seo", "ki-sichtbarkeit", "projekte", "kontakt"];
+const PREMIUM_STATIC_PATHS = ["creator-studio", "leistungen", "webdesign", "webentwicklung", "seo", "technische-seo", "ki-sichtbarkeit", "ki-automatisierung", "projekte", "kontakt"];
 
 // Gleiche Regel wie in src/hooks/useLegalPages.ts: Rechtsseiten mit Platzhaltertext sind für Suchmaschinen gesperrt
 // und gehören deshalb nicht in die Sitemap.

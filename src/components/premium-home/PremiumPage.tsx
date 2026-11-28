@@ -3,14 +3,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, Sparkles } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Depth, Reveal } from "./motion";
-import { AuditTerminal, DiscreetNote, PillarCards } from "./OpsSection";
+import { AuditTerminal, DiscreetNote, PillarCards, ServiceLinks } from "./OpsSection";
 import { Clip } from "./media";
 import { requestInterest } from "./AppShell";
 import { PremiumContact, PremiumShell } from "./Shell";
-import { CostSection } from "./PremiumHome";
+import { CostSection, TrustCard } from "./PremiumHome";
 import { StudioSteps } from "./StudioSteps";
 import { CreatorGallery, FreeWorlds } from "./Showcase";
-import { AI_NOTE, CREATORS, FOUNDER, PROJECTS, SHARE_IMAGE } from "./content";
+import { AI_NOTE, CLIENT_PROJECTS, CREATORS, FAN_PROJECTS, FOUNDER, OWN_PLATFORMS, SHARE_IMAGE } from "./content";
 import type { PremiumPageData } from "./pages";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -37,7 +37,7 @@ const ScenePhone = () => {
 // Drei Projekt-Screenshots als schwebender Fächer (Webdesign).
 const CardsVisual = () => (
   <div className="pm-fan" aria-hidden="true">
-    {PROJECTS.slice(0, 3).map((project, index) => (
+    {FAN_PROJECTS.map((project, index) => (
       <figure key={project.name} className={`pm-fan__card pm-fan__card--${index + 1}`}>
         <span className="pm-project__chrome"><i /><i /><i /><b>{project.host}</b></span>
         <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
@@ -180,7 +180,7 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
   ];
 
   const visual =
-    page.visual === "reel" ? <ScenePhone /> : page.visual === "terminal" ? <AuditTerminal /> : page.visual === "cards" ? <CardsVisual /> : <AnswerVisual />;
+    page.visual === "reel" ? <ScenePhone /> : page.visual === "terminal" ? <AuditTerminal /> : page.visual === "cards" ? <CardsVisual /> : page.visual === "person" ? <PersonVisual /> : <AnswerVisual />;
 
   return (
     <PremiumShell>
@@ -257,9 +257,10 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
           <div className="pm-wrap">
             <Reveal>
               <p className="pm-kicker">{page.slug === "leistungen" ? "Im Detail" : "Gehört zusammen"}</p>
-              <h2 className="pm-h2">Web, SEO und KI-Sichtbarkeit aus einer Hand.</h2>
+              <h2 className="pm-h2">Vier Bereiche. Ein Ansprechpartner.</h2>
             </Reveal>
             <PillarCards />
+            <ServiceLinks />
           </div>
         </section>
       )}
@@ -269,46 +270,82 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
   );
 };
 
-// „Projekte“: die vier Websites, die online sind, jede groß mit Bild, kurzer Beschreibung und Link.
+// „Referenzen“ (Adresse /projekte): eigene Plattformen und Kundenprojekte getrennt, jede groß mit Bild, kurzer Beschreibung und Link.
+const Cases = ({ items, offset = 0 }: { items: readonly (typeof OWN_PLATFORMS[number] | typeof CLIENT_PROJECTS[number])[]; offset?: number }) => (
+  <ol className="pv-cases">
+    {items.map((project, index) => {
+      const internal = project.href.startsWith("/");
+      const target = internal ? {} : { target: "_blank", rel: "noopener noreferrer" };
+      return (
+        <li key={project.name} className="pv-case">
+          <Depth className="pv-case__shot">
+            <a className="pm-project" href={project.href} {...target} aria-label={`${project.name} öffnen`}>
+              <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
+              <span className="pm-project__shot">
+                <img src={project.image} alt={`Ansicht von ${project.name}`} loading={index + offset === 0 ? "eager" : "lazy"} decoding="async" />
+              </span>
+            </a>
+          </Depth>
+          <Reveal className="pv-case__copy" delay={0.08}>
+            <p className="pm-kicker">{`${pad(index + offset + 1)} · ${project.kind}`}</p>
+            <h3 className="pm-h3">{project.name}</h3>
+            <p className="pm-body">{project.text}</p>
+            <a className="pm-textlink" href={project.href} {...target}>
+              {internal ? "Zur Produktseite" : `${project.host} ansehen`} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </Reveal>
+        </li>
+      );
+    })}
+  </ol>
+);
+
 export const ProjectsPage = () => (
   <PremiumShell>
     <SEO
-      title="Projekte: Websites und Portale von Digital-Perfect"
+      title="Referenzen: Plattformen & Kundenprojekte | Digital-Perfect"
       image={SHARE_IMAGE}
-      description="Ausgewählte Projekte von Digital-Perfect: Vergleichsportale, ein Magazin und ein SEO-Projekt. Alle online und zum Ansehen verlinkt."
+      description="Was Digital-Perfect gebaut hat: eigene Plattformen wie Creator Studio, Vergleichsportale und ein Magazin sowie Projekte für Kunden. Alle online."
     />
     <SubHero
-      crumb="Projekte"
-      kicker="Vier Projekte · alle online"
-      lines={["Websites, die", "online sind"]}
-      lead="Keine Entwürfe, keine Mockups. Diese vier Projekte haben wir gebaut oder betreuen sie, und du kannst jedes selbst ansehen."
+      crumb="Referenzen"
+      kicker="Referenzen · alle online"
+      lines={["Gebaut,", "betrieben,", "überprüfbar"]}
+      lead="Keine Entwürfe, keine Mockups. Die einen Plattformen betreiben wir selbst, die anderen Projekte haben wir für Kunden umgesetzt. Du kannst jedes selbst ansehen."
       visual={<CardsVisual />}
       modifier="cards"
     />
-    <section id="mehr" className="pm-section pm-light" aria-label="Projekte">
+    <section id="mehr" className="pm-section pm-light" aria-labelledby="pv-own-title">
       <div className="pm-wrap">
-        <ol className="pv-cases">
-          {PROJECTS.map((project, index) => (
-            <li key={project.name} className="pv-case">
-              <Depth className="pv-case__shot">
-                <a className="pm-project" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} öffnen`}>
-                  <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
-                  <span className="pm-project__shot">
-                    <img src={project.image} alt={`Startseite von ${project.name}`} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-                  </span>
-                </a>
-              </Depth>
-              <Reveal className="pv-case__copy" delay={0.08}>
-                <p className="pm-kicker">{`${pad(index + 1)} · ${project.kind}`}</p>
-                <h2 className="pm-h3">{project.name}</h2>
-                <p className="pm-body">{project.text}</p>
-                <a className="pm-textlink" href={project.href} target="_blank" rel="noopener noreferrer">
-                  {project.host} ansehen <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+        <div className="pv-head">
+          <Reveal>
+            <p className="pm-kicker">Eigene Plattformen</p>
+            <h2 id="pv-own-title" className="pm-h2">Was wir selbst betreiben.</h2>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <p className="pm-body">Hier sind wir Entwickler und Betreiber zugleich. Diese Plattformen zeigen, was wir technisch können: Datenbanken, Rechner, redaktionelle Systeme, Bezahlung, KI.</p>
+          </Reveal>
+        </div>
+        <Cases items={OWN_PLATFORMS} />
+      </div>
+    </section>
+    <section className="pm-section pm-light pv-refs--clients" aria-labelledby="pv-clients-title">
+      <div className="pm-wrap">
+        <div className="pv-head">
+          <Reveal>
+            <p className="pm-kicker">Kundenprojekte und Bewertungen</p>
+            <h2 id="pv-clients-title" className="pm-h2">Was wir für Kunden tun.</h2>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <p className="pm-body">Für Kunden arbeiten wir an Websites, Shops und Sichtbarkeit. Was sie über die Zusammenarbeit sagen, steht öffentlich in unserem Google-Unternehmensprofil.</p>
+          </Reveal>
+        </div>
+        <Cases items={CLIENT_PROJECTS} offset={OWN_PLATFORMS.length} />
+        <div className="pv-proof pv-proof--solo">
+          <Depth>
+            <TrustCard />
+          </Depth>
+        </div>
       </div>
     </section>
     <section className="pm-section pm-ops" aria-label="Leistungen">
@@ -316,9 +353,10 @@ export const ProjectsPage = () => (
       <div className="pm-wrap">
         <Reveal>
           <p className="pm-kicker">Was wir dafür tun</p>
-          <h2 className="pm-h2">Web, SEO und KI-Sichtbarkeit aus einer Hand.</h2>
+          <h2 className="pm-h2">Vier Bereiche. Ein Ansprechpartner.</h2>
         </Reveal>
         <PillarCards />
+        <ServiceLinks />
       </div>
     </section>
     <PremiumContact title="Dein Projekt als Nächstes?" interest="Webdesign oder Webentwicklung" />
@@ -329,15 +367,15 @@ export const ProjectsPage = () => (
 export const ContactPage = () => (
   <PremiumShell>
     <SEO
-      title="Kontakt: Anfrage an Digital-Perfect"
+      title="Kontakt: Projekt besprechen | Digital-Perfect"
       image={SHARE_IMAGE}
-      description="Schreib Digital-Perfect: Pilotzugang zu Creator Studio, Website, SEO oder KI-Sichtbarkeit. Du bekommst eine persönliche Antwort vom Gründer."
+      description="Schreib Digital-Perfect, worum es geht: Website, Software, SEO, KI-Automatisierung oder Creator Studio. Du bekommst eine persönliche Antwort."
     />
     <SubHero
       crumb="Kontakt"
       kicker="Direkt zum Gründer"
       lines={["Schreib uns.", "Wir antworten", "noch selbst"]}
-      lead="Ob Pilotzugang zu Creator Studio oder ein Projekt für dein Unternehmen: Ein paar Sätze reichen. Markus Schulz liest jede Anfrage selbst."
+      lead="Ob Website, Software, Sichtbarkeit, Automatisierung oder der Pilotzugang zu Creator Studio: Ein paar Sätze reichen. Markus Schulz liest jede Anfrage selbst."
       visual={<PersonVisual />}
       modifier="contact"
     />

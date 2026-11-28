@@ -107,7 +107,8 @@ const CARD_MOVES = {
   shown: { opacity: 1, scale: 1, x: 0, rotateY: 0 },
   leave: (direction: number) => ({ opacity: 0, scale: 1.05, x: -48 * direction, rotateY: 10 * direction }),
 };
-export const CreatorGallery = () => {
+// ring: Der Bilderring unter der Galerie steht nur noch auf der Produktseite, nicht auf der Startseite.
+export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
   const reduce = useReducedMotion();
   const [who, setWho] = useState(0);
   const [index, setIndex] = useState(0);
@@ -175,12 +176,12 @@ export const CreatorGallery = () => {
         <div className="pv-head">
           <Reveal>
             <p className="pm-kicker">Echte Beispiele aus unserem Studio</p>
-            <h2 id="pv-gal-title" className="pm-h2">Vier Creator. Jeder unverwechselbar.</h2>
+            <h2 id="pv-gal-title" className="pm-h2">Vier Figuren. Jede bleibt sie selbst.</h2>
           </Reveal>
           <Reveal delay={0.08}>
             <p className="pm-body">
-              Maria, Laura, Maya und Leon gibt es nicht. Wir haben sie in Creator Studio angelegt und seitdem immer wieder neu
-              fotografiert und gefilmt. Klick dich durch: anderer Ort, andere Kleidung, anderes Licht. Das Gesicht bleibt.
+              Maria, Laura, Maya und Leon sind KI-Figuren aus unserem eigenen Studio. Jede Szene ist aus denselben Referenzbildern
+              entstanden: anderer Ort, andere Kleidung, anderes Licht, dasselbe Gesicht.
             </p>
           </Reveal>
         </div>
@@ -297,7 +298,7 @@ export const CreatorGallery = () => {
           </div>
         </div>
       </div>
-      <SceneRing />
+      {ring ? <SceneRing /> : null}
     </section>
   );
 };
@@ -354,12 +355,12 @@ export const FreeWorlds = () => {
         <div className="pv-head">
           <Reveal>
             <p className="pm-kicker">Freie Videos ohne Creator</p>
-            <h2 id="pv-worlds-title" className="pm-h2">Ein Satz. Eine ganze Welt.</h2>
+            <h2 id="pv-worlds-title" className="pm-h2">Ein Satz genügt für eine ganze Szene.</h2>
           </Reveal>
           <Reveal delay={0.08}>
             <p className="pm-body">
-              Creator Studio kann mehr als Personen. Beschreib einen Drohnenflug, eine Landschaft oder eine Filmszene, und du
-              bekommst ein fertiges Video. Diese fünf Clips sind genau so entstanden.
+              Nicht jeder Inhalt braucht eine Figur. Beschreib eine Landschaft, ein Produkt oder eine Filmszene, und Creator
+              Studio erzeugt daraus ein Video. Diese fünf Clips sind genau so entstanden.
             </p>
           </Reveal>
         </div>

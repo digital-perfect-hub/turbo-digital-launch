@@ -41,7 +41,8 @@ const ForumPage = () => {
 
   return (
     <>
-      <SEO title={seoTitle} description={seoDescription} canonical={categorySlug ? `/forum/kategorie/${categorySlug}` : `/forum`} />
+      {/* Das Forum bleibt erreichbar, steht aber nicht im Suchindex. */}
+      <SEO title={seoTitle} description={seoDescription} canonical={categorySlug ? `/forum/kategorie/${categorySlug}` : `/forum`} noIndex />
       <div className="surface-page-shell min-h-screen">
         <Header forceSolid />
         

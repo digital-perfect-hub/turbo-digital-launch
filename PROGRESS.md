@@ -6,6 +6,17 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-11-28 (Dachmarke) — Startseite und Leistungsseiten neu ausgerichtet (Vorschauzweig, nicht live)
+
+- **Anlass:** Entscheidung des Inhabers: Digital-Perfect ist die Dachmarke, Creator Studio das eigene Vorzeigeprodukt. Vier Bereiche: Webdesign/Webentwicklung/Software, SEO/Local SEO/KI-Sichtbarkeit, KI-Automatisierung/KI-Agenten, eigene Software. Anrede bleibt beim Du. Keine pauschalen Zusagen zu Festpreisen, Code-Eigentum oder Abrechnung, keine öffentlichen Preise.
+- **Startseite:** Einstieg „Wir entwickeln. Wir automatisieren. Wir schaffen Sichtbarkeit.“ (Film bleibt), danach vier Bereiche, Creator Studio (Kurzvorstellung, KI-Modelle, vier Schritte, Galerie, freie Videos, Kostenkontrolle), Referenzen in zwei Gruppen, Gründer, Kontakt. Entfernt: Bilderring, Terminal, Branchenhinweis, Dollarbeträge (die Beträge auch auf der Produktseite).
+- **Seiten:** neu `/webentwicklung`, `/seo`, `/ki-automatisierung`; überarbeitet `/webdesign`, `/leistungen`, `/creator-studio`, `/projekte` (heißt jetzt „Referenzen“, Adresse bleibt), `/kontakt`. Sitemap-Liste in `generate-sitemap` mitgezogen (Funktion muss beim Livegang neu eingespielt werden).
+- **SEO-Sicherheit:** Laut Search Console (27.05.–26.11.2026, nur Adresse `/`) steht die Startseite für „webdesign linz“ auf Position 10,0, „webdesigner linz“ 7,6, „webdesign agentur linz“ 8,1, „seo agentur linz“ 19,5. Deshalb behält sie diese Begriffe: Titel „Webdesign, SEO & KI Agentur Linz | Digital-Perfect“, Zeile über der Überschrift und Text nennen Webdesign, SEO und Linz. `/webdesign` zielt auf „Website erstellen lassen“, `/seo` auf Betreuung und Local SEO. Die drei alten Standortseiten sind nicht angefasst.
+- **Vertrauen:** Google-Unternehmensprofil, abgelesen am 28.11.2026: 5,0 Sterne bei 24 Bewertungen. Die Seite nennt Summe und Datum und verlinkt das Profil, sie zitiert keine einzelnen Bewertungen (`GOOGLE_PROFILE` in `content.ts`, von Hand nachzuziehen). Eigene Plattformen: Creator Studio, RankScout, Tiertarif, Pudel Schulz, Sternencode; Kundenprojekt: Kraftstamm.
+- **Forum:** `/forum` und die Themen-Seiten tragen `noindex`, die Funktion bleibt.
+- **Geprüft:** 41 Tests bestanden, Typprüfung unverändert 108 Altfehler, Build grün; lokal am Rechner und bei 375 px gelesen (Startseite, drei neue Seiten, Referenzen), kein Querscrollen.
+- **Offen:** Freigabe der Vorschau; im Google-Profil steht eine andere Telefonnummer als im Impressum; weitere Kundenprojekte nur mit Zustimmung der Kunden.
+
 ## 2026-11-28 (Livegang) — Neue Website ist öffentlich
 
 - **Freigabe:** GO des Inhabers am 28.11.2026.

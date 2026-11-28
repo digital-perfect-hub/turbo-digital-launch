@@ -48,14 +48,17 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
     return [
       { id: "home", group: "Seiten", label: "Startseite", hint: "Überblick", icon: Home, run: () => navigate("/") },
       { id: "studio", group: "Seiten", label: "Creator Studio", hint: "KI-Creator, Bilder, Videos, Planung", icon: Sparkles, run: () => navigate("/creator-studio") },
-      { id: "web", group: "Seiten", label: "Webdesign & Entwicklung", hint: "Websites, Shops, Plattformen", icon: LayoutTemplate, run: () => navigate("/webdesign") },
+      { id: "web", group: "Seiten", label: "Webdesign", hint: "Websites für Unternehmen", icon: LayoutTemplate, run: () => navigate("/webdesign") },
+      { id: "dev", group: "Seiten", label: "Webentwicklung und Onlineshops", hint: "Web-Anwendungen, Shops, Software", icon: LayoutTemplate, run: () => navigate("/webentwicklung") },
+      { id: "seo-betreuung", group: "Seiten", label: "SEO und Local SEO", hint: "Betreuung, lokale Sichtbarkeit", icon: Gauge, run: () => navigate("/seo") },
+      { id: "ki", group: "Seiten", label: "KI-Automatisierung", hint: "Abläufe, KI-Agenten, Schnittstellen", icon: Bot, run: () => navigate("/ki-automatisierung") },
       { id: "seo", group: "Seiten", label: "Technische SEO", hint: "Crawling, Indexierung, Ladezeit", icon: Gauge, run: () => navigate("/technische-seo") },
       { id: "geo", group: "Seiten", label: "KI-Sichtbarkeit (GEO)", hint: "ChatGPT, Perplexity, Google AI", icon: Bot, run: () => navigate("/ki-sichtbarkeit") },
       { id: "leistungen", group: "Seiten", label: "Leistungen", hint: "Alles im Überblick", icon: Layers, run: () => navigate("/leistungen") },
-      { id: "projekte", group: "Seiten", label: "Projekte", hint: "Websites, die wir gebaut haben", icon: FolderKanban, run: () => navigate("/projekte") },
+      { id: "projekte", group: "Seiten", label: "Referenzen", hint: "Eigene Plattformen und Kundenprojekte", icon: FolderKanban, run: () => navigate("/projekte") },
       { id: "kontakt", group: "Seiten", label: "Kontakt", hint: "Anfrage senden", icon: Send, run: () => navigate("/kontakt") },
       { id: "pilot", group: "Aktionen", label: "Pilotzugang anfragen", hint: "Creator Studio testen", icon: Send, run: contact("Creator Studio: Pilotzugang") },
-      { id: "projekt", group: "Aktionen", label: "Projekt anfragen", hint: "Website, Shop, SEO, KI-Sichtbarkeit", icon: Send, run: contact("Webdesign oder Webentwicklung") },
+      { id: "projekt", group: "Aktionen", label: "Projekt besprechen", hint: "Website, Shop, Software, SEO, KI", icon: Send, run: contact("Webdesign oder Webentwicklung") },
       { id: "app", group: "Aktionen", label: "Creator Studio öffnen", hint: "studio.digital-perfect.com", icon: ArrowUpRight, run: () => window.open(STUDIO_URL, "_blank", "noopener,noreferrer") },
     ];
   }, [navigate]);
@@ -177,7 +180,7 @@ const DOCK = [
   { to: "/", label: "Start", icon: Home },
   { to: "/creator-studio", label: "Studio", icon: Sparkles },
   { to: "/leistungen", label: "Leistungen", icon: Layers },
-  { to: "/projekte", label: "Projekte", icon: FolderKanban },
+  { to: "/projekte", label: "Referenzen", icon: FolderKanban },
 ] as const;
 
 // Telefon: Tab-Leiste unten, sobald der Seitenkopf verlassen ist. Am Kontaktformular verschwindet sie wieder.

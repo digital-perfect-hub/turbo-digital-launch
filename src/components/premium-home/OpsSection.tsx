@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, Bot, Gauge, LayoutTemplate, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Bot, Gauge, Layers, LayoutTemplate, Lock, ShieldCheck } from "lucide-react";
 import { Decrypt, Depth, Reveal, useInViewOnce } from "./motion";
 import { requestInterest } from "./AppShell";
-import { AUDIT_LINES, DISCREET_NOTE, MORE_SERVICES, PILLARS } from "./content";
+import { AUDIT_LINES, DISCREET_NOTE, PILLARS, SERVICE_LINKS } from "./content";
 
-// Dienstleistungsteil (Webdesign, technische SEO, KI-Sichtbarkeit) als dunkle Konsole mit Terminal und drei Säulen.
-// Ehrlich bleiben: keine Garantien, keine Rechtsberatung, kein Zahlungsdienstleister.
+// Die vier Geschäftsbereiche als dunkle Fläche mit Karten. Das Terminal mit dem Beispiel-Audit und der Hinweis auf
+// anspruchsvolle Branchen stehen nur noch auf Unterseiten. Ehrlich bleiben: keine Garantien, keine Rechtsberatung.
 
-const PILLAR_ICONS = { WEB: LayoutTemplate, SEO: Gauge, GEO: Bot } as const;
+const PILLAR_ICONS = { WEB: LayoutTemplate, SEO: Gauge, KI: Bot, SOFT: Layers } as const;
 
 // Terminal, das beim ersten Sichtbarwerden Zeile für Zeile tippt.
 export const AuditTerminal = () => {
@@ -43,7 +43,7 @@ export const AuditTerminal = () => {
 };
 
 export const PillarCards = () => (
-  <ul className="pm-mods">
+  <ul className="pm-mods pm-mods--four">
     {PILLARS.map((pillar, index) => {
       const Icon = PILLAR_ICONS[pillar.code];
       return (
@@ -65,6 +65,17 @@ export const PillarCards = () => (
   </ul>
 );
 
+// Alle Leistungsseiten als Zeile von Verweisen, damit jede Seite von der Startseite und von jeder Unterseite aus erreichbar ist.
+export const ServiceLinks = () => (
+  <ul className="pm-ops__more pv-servicelinks" aria-label="Alle Leistungsseiten">
+    {SERVICE_LINKS.map((item) => (
+      <li key={item.href}>
+        <Link to={item.href}>{item.label}</Link>
+      </li>
+    ))}
+  </ul>
+);
+
 export const DiscreetNote = () => (
   <Reveal className="pm-discreet">
     <ShieldCheck size={20} aria-hidden="true" />
@@ -76,33 +87,27 @@ export const OpsServices = () => (
   <section id="leistungen" className="pm-section pm-ops" aria-labelledby="pm-services-title">
     <div className="pm-ops__bg" aria-hidden="true" />
     <div className="pm-wrap">
-      <div className="pm-ops__head">
-        <Reveal className="pm-ops__lead">
-          <p className="pm-kicker">Unsere Leistungen für Unternehmen</p>
-          <Decrypt as="h2" className="pm-h2" text="Gefunden werden. Von Menschen, Google und KI." />
+      <div className="pv-head">
+        <Reveal>
+          <p className="pm-kicker">Was wir für Unternehmen tun</p>
+          <Decrypt as="h2" className="pm-h2" text="Vier Bereiche. Ein Ansprechpartner." />
+        </Reveal>
+        <Reveal delay={0.08}>
           <p className="pm-body">
-            Digital-Perfect ist auch Agentur. Wir gestalten und bauen Websites, die schnell laden, bei Google gefunden werden und
-            in den Antworten von ChatGPT, Perplexity und Googles KI auftauchen können. Du bekommst klare Schritte und ehrliche Zahlen
-            statt großer Versprechen.
+            Webdesign und SEO aus Linz sind unser Handwerk seit rund zehn Jahren. Dazu kommen individuelle Software und
+            KI-Automatisierung. Du kannst jeden Bereich einzeln beauftragen; am meisten bringt es, wenn Technik, Sichtbarkeit
+            und Abläufe zusammen gedacht werden.
           </p>
-          <ul className="pm-ops__more">
-            {MORE_SERVICES.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
           <div className="pm-cta">
             <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Webdesign oder Webentwicklung")}>
-              Projekt anfragen <ArrowRight size={18} aria-hidden="true" />
+              Projekt besprechen <ArrowRight size={18} aria-hidden="true" />
             </a>
             <Link className="pm-btn pm-btn--ghost" to="/leistungen">Alle Leistungen</Link>
           </div>
         </Reveal>
-        <Depth delay={0.1}>
-          <AuditTerminal />
-        </Depth>
       </div>
       <PillarCards />
-      <DiscreetNote />
+      <ServiceLinks />
     </div>
   </section>
 );
