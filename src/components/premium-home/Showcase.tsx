@@ -35,7 +35,7 @@ const RingCard = ({ item, angle, live }: { item: RingItem; angle: number; live: 
   useAutoPlay(video, attached && live, attached, true);
   return (
     <span className="pv-ring__card" style={{ "--pv-ring-a": `${angle.toFixed(3)}deg` } as CSSProperties}>
-      <img src={item.thumb} alt="" width={240} height={427} loading="lazy" decoding="async" />
+      <img loading="lazy" src={item.thumb} alt="" width={240} height={427} decoding="async" />
       <span className="pv-ring__media" ref={host} />
       <span className="pv-ring__name">{item.name}</span>
     </span>
@@ -201,7 +201,7 @@ export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
               className={`pv-who${position === who ? " is-active" : ""}`}
               onClick={() => pickCreator(position)}
             >
-              <img src={item.avatar} alt="" width={96} height={96} loading="lazy" decoding="async" />
+              <img loading="lazy" src={item.avatar} alt="" width={96} height={96} decoding="async" />
               <span>
                 <strong>{item.name}</strong>
                 <em>{item.line}</em>
@@ -216,10 +216,10 @@ export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
               {/* Der Stapel steht im Raum: Die nächsten Szenen liegen wirklich hinter der Karte und verschieben sich beim Neigen gegen sie. */}
               <Tilt className="pv-gal__deck" max={10}>
               <span className="pv-gal__ghost pv-gal__ghost--2" aria-hidden="true">
-                <img src={scenes[(index + 2) % total].poster} alt="" loading="lazy" decoding="async" />
+                <img loading="lazy" src={scenes[(index + 2) % total].poster} alt="" decoding="async" />
               </span>
               <span className="pv-gal__ghost pv-gal__ghost--1" aria-hidden="true">
-                <img src={scenes[(index + 1) % total].poster} alt="" loading="lazy" decoding="async" />
+                <img loading="lazy" src={scenes[(index + 1) % total].poster} alt="" decoding="async" />
               </span>
               <AnimatePresence mode="popLayout" initial={false} custom={direction}>
                 <motion.figure
@@ -242,7 +242,7 @@ export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
                   {current.kind === "video" ? (
                     <Clip src={current.src} poster={current.poster} label={`${creator.name}: ${current.title}`} loop={!auto} onEnded={auto ? endedOn(`${creator.id}:${current.id}`) : undefined} />
                   ) : (
-                    <div className="pv-clip"><img src={current.src} alt={`${creator.name}: ${current.title}`} loading="lazy" decoding="async" draggable={false} /></div>
+                    <div className="pv-clip"><img loading="lazy" src={current.src} alt={`${creator.name}: ${current.title}`} decoding="async" draggable={false} /></div>
                   )}
                   <figcaption>
                     <span>{current.kind === "video" ? <FilmIcon size={12} aria-hidden="true" /> : <ImageIcon size={12} aria-hidden="true" />}{current.kind === "video" ? "Video" : "Bild"}</span>
@@ -282,7 +282,7 @@ export const CreatorGallery = ({ ring = true }: { ring?: boolean }) => {
                         aria-label={`${item.title} (${item.kind === "video" ? "Video" : "Bild"})`}
                         onClick={() => pickScene(position)}
                       >
-                        <img src={item.thumb} alt="" width={160} height={284} loading="lazy" decoding="async" />
+                        <img loading="lazy" src={item.thumb} alt="" width={160} height={284} decoding="async" />
                         {item.kind === "video" ? <i aria-hidden="true"><FilmIcon size={11} /></i> : null}
                       </button>
                     </li>
@@ -402,7 +402,7 @@ export const FreeWorlds = () => {
                     setActive(index);
                   }}
                 >
-                  <img src={item.thumb} alt="" width={320} height={180} loading="lazy" decoding="async" />
+                  <img loading="lazy" src={item.thumb} alt="" width={320} height={180} decoding="async" />
                   <span>{item.title}</span>
                 </button>
               </li>

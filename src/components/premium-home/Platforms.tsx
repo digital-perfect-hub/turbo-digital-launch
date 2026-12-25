@@ -19,7 +19,7 @@ export const Pane = ({ host, src, srcSet, sizes, light, className }: { host: str
     <span className="pv-sys__back" />
     <span className="pv-sys__face">
       <span className="pv-sys__bar"><i /><i /><i /><b>{host}</b></span>
-      <span className="pv-sys__shot"><img src={src} srcSet={srcSet} sizes={sizes} alt="" width={1280} height={800} loading="lazy" decoding="async" draggable={false} /></span>
+      <span className="pv-sys__shot"><img loading="lazy" src={src} srcSet={srcSet} sizes={sizes} alt="" width={1280} height={800} decoding="async" draggable={false} /></span>
       <span className="pv-sys__light" />
     </span>
   </span>
@@ -70,7 +70,7 @@ export const Platforms = memo(({ docking, panelRef }: { docking: boolean; panelR
         <div className="pv-pan__bg" aria-hidden="true">
           <picture>
             <source media="(min-width: 900px)" srcSet={STAGE_VIEWS.space} />
-            <img src={STAGE_VIEWS.spaceSmall} alt="" loading="lazy" decoding="async" />
+            <img loading="lazy" src={STAGE_VIEWS.spaceSmall} alt="" decoding="async" />
           </picture>
         </div>
         <Reveal className="pv-pan__text">
@@ -115,7 +115,7 @@ export const Platforms = memo(({ docking, panelRef }: { docking: boolean; panelR
           const project = projectOf(card.name);
           const inner = (
             <>
-              <span className="pv-mini__scene" aria-hidden="true"><img src={card.scene} alt="" width={880} height={548} loading="lazy" decoding="async" /></span>
+              <span className="pv-mini__scene" aria-hidden="true"><img loading="lazy" src={card.scene} alt="" width={880} height={548} decoding="async" /></span>
               <span className="pv-mini__room" aria-hidden="true">
                 <Pane className="pv-piece--mini" host={project.host} {...both(card.id)} sizes="280px" light={card.light} />
               </span>

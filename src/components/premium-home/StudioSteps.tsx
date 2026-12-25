@@ -33,7 +33,7 @@ const DemoCreator = () => (
   <Window title="Creator">
     <div className="pv-d-creator">
       <figure className="pv-d-creator__face">
-        <img src={studio.poster} alt="" loading="lazy" decoding="async" />
+        <img loading="lazy" src={studio.poster} alt="" decoding="async" />
         <figcaption>Hauptbild</figcaption>
       </figure>
       <div className="pv-d-creator__form">
@@ -60,7 +60,7 @@ const DemoImages = () => (
     <div className="pv-d-prompt"><span>Was soll zu sehen sein?</span><p>im Café am Fenster, beiger Mantel, Morgenlicht</p></div>
     <ul className="pv-d-grid">
       {[cafe, studio, gipfel, altstadt].map((item) => (
-        <li key={item.id}><img src={item.poster} alt="" loading="lazy" decoding="async" /><span>{item.title}</span></li>
+        <li key={item.id}><img loading="lazy" src={item.poster} alt="" decoding="async" /><span>{item.title}</span></li>
       ))}
     </ul>
     <p className="pv-d-foot"><Check size={13} aria-hidden="true" /> Vier Bilder, eine Person</p>
@@ -78,7 +78,7 @@ const DemoScenes = () => (
     <ol className="pv-d-scenes">
       {SCENE_ROWS.map((row, index) => (
         <li key={row.item.id}>
-          <img src={row.item.thumb} alt="" loading="lazy" decoding="async" />
+          <img loading="lazy" src={row.item.thumb} alt="" decoding="async" />
           <div>
             <b>{`Szene ${index + 1} · ${row.item.title}`}</b>
             <span>{row.what}</span>
@@ -97,7 +97,7 @@ const DemoScenes = () => (
 const DemoVideo = () => (
   <Window title="Creator-Video">
     <div className="pv-d-i2v">
-      <figure><img src={cafe.poster} alt="" loading="lazy" decoding="async" /><figcaption>Bild</figcaption></figure>
+      <figure><img loading="lazy" src={cafe.poster} alt="" decoding="async" /><figcaption>Bild</figcaption></figure>
       <ArrowRight size={22} aria-hidden="true" />
       <figure><Clip src={cafe.src} poster={cafe.poster} label="Maria Noelle im Café, als Video" /><figcaption>Video · 6 s</figcaption></figure>
     </div>
@@ -157,7 +157,7 @@ const DemoPost = () => (
             <b>{day}</b>
             {post ? (
               <span>
-                <img src={post.thumb} alt="" loading="lazy" decoding="async" />
+                <img loading="lazy" src={post.thumb} alt="" decoding="async" />
                 <em>{post.time}</em>
                 <i>{post.where}</i>
               </span>

@@ -122,7 +122,7 @@ const ClientProject = ({ project }: { project: (typeof CLIENT_PROJECTS)[number] 
     <a className="pm-project pv-client" href={project.href} target="_blank" rel="noopener noreferrer">
       <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
       <span className="pm-project__shot">
-        <img src={project.image} alt={`Ansicht von ${project.name}`} loading="lazy" decoding="async" />
+        <img loading="lazy" src={project.image} alt={`Ansicht von ${project.name}`} decoding="async" />
       </span>
       <span className="pm-project__meta">
         <strong>{project.name}</strong>
@@ -238,7 +238,7 @@ export const FounderSection = () => (
   <section id="gruender" className="pm-section pv-founder" aria-labelledby="pm-founder-title">
     <div className="pm-wrap pm-founder">
       <Depth className="pm-founder__photo">
-        <img src={FOUNDER.image} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} loading="lazy" decoding="async" />
+        <img loading="lazy" src={FOUNDER.image} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} decoding="async" />
       </Depth>
       <Reveal className="pm-founder__copy" delay={0.1}>
         <p className="pm-kicker">Dein Ansprechpartner</p>

@@ -207,8 +207,8 @@ export const HeroSystems = ({ films, wide, lift, dock, front: chapter, open, mov
 /** Telefon und zwei Themenkarten von RankScout, vor dem Fenster. Plätze im Stylesheet, je nachdem, wo die Gruppe steht. */
 export const RankScoutPieces = () => (
   <>
-    <span className="pv-piece pv-piece--tile pv-piece--net"><img src={STAGE_VIEWS.internet} alt="" width={444} height={392} loading="lazy" decoding="async" draggable={false} /></span>
-    <span className="pv-piece pv-piece--tel"><img src={STAGE_VIEWS.phone} alt="" width={400} height={866} loading="lazy" decoding="async" draggable={false} /></span>
-    <span className="pv-piece pv-piece--tile pv-piece--ins"><img src={STAGE_VIEWS.insurance} alt="" width={444} height={392} loading="lazy" decoding="async" draggable={false} /></span>
+    <span className="pv-piece pv-piece--tile pv-piece--net"><img loading="lazy" src={STAGE_VIEWS.internet} alt="" width={444} height={392} decoding="async" draggable={false} /></span>
+    <span className="pv-piece pv-piece--tel"><img loading="lazy" src={STAGE_VIEWS.phone} alt="" width={400} height={866} decoding="async" draggable={false} /></span>
+    <span className="pv-piece pv-piece--tile pv-piece--ins"><img loading="lazy" src={STAGE_VIEWS.insurance} alt="" width={444} height={392} decoding="async" draggable={false} /></span>
   </>
 );

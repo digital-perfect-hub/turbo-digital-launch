@@ -139,13 +139,13 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
             if (link.href === "/creator-studio") {
               return (
                 <Link key={link.href} to={link.href} className={`pm-menu__feature${current ? " is-active" : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} style={order}>
-                  <img className="pm-menu__bg" src={MENU_POSTER} alt="" loading="lazy" decoding="async" />
+                  <img loading="lazy" className="pm-menu__bg" src={MENU_POSTER} alt="" decoding="async" />
                   <span className="pm-menu__kicker">Unser Produkt</span>
                   <strong>{link.label}</strong>
                   <span className="pm-menu__hint">{link.hint}</span>
                   <span className="pm-menu__faces">
                     {CREATORS.map((creator) => (
-                      <img key={creator.id} src={creator.avatar} alt="" width={30} height={30} loading="lazy" decoding="async" />
+                      <img loading="lazy" key={creator.id} src={creator.avatar} alt="" width={30} height={30} decoding="async" />
                     ))}
                     <em>Vier KI-Figuren aus dem Studio</em>
                   </span>
@@ -157,7 +157,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
             return (
               <Link key={link.href} to={link.href} className={`pm-menu__row${current ? " is-active" : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} style={order}>
                 <span className="pm-menu__icon" aria-hidden="true">
-                  {Icon ? <Icon size={20} strokeWidth={1.7} /> : <img src={FOUNDER.image} alt="" width={46} height={46} loading="lazy" decoding="async" />}
+                  {Icon ? <Icon size={20} strokeWidth={1.7} /> : <img loading="lazy" src={FOUNDER.image} alt="" width={46} height={46} decoding="async" />}
                 </span>
                 <span className="pm-menu__text">
                   <strong>{link.label}</strong>
