@@ -105,7 +105,7 @@
 @media (min-width: 900px) {
   /* --hud: Breite der Abspielleiste, --edge: Abstand zum rechten Rand. Leiste, Fenster und Text richten sich danach. */
   .pv-hero { --hud: min(43vw, 620px); --edge: max(var(--pm-gutter), calc((100% - 1320px) / 2)); --hero: max(720px, var(--vh)); }
-  .pv-hero, #dp-app-boot { --shade: linear-gradient(90deg, rgba(7, 11, 21, 0.93) 0%, rgba(7, 11, 21, 0.72) 30%, rgba(7, 11, 21, 0.14) 58%, rgba(7, 11, 21, 0.1) 100%), linear-gradient(180deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0) 22%, rgba(7, 11, 21, 0) 58%, rgba(7, 11, 21, 0.92) 100%); }
+  .pv-hero, #dp-app-boot { --shade: linear-gradient(90deg, rgba(7, 11, 21, 0.93) 0%, rgba(7, 11, 21, 0.78) 30%, rgba(7, 11, 21, 0.6) 47%, rgba(7, 11, 21, 0.14) 62%, rgba(7, 11, 21, 0.1) 100%), linear-gradient(180deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0) 22%, rgba(7, 11, 21, 0) 58%, rgba(7, 11, 21, 0.92) 100%); }
   /* Helle Szenen (Wasserfall, Polarlicht) werden hinter dem Text zusätzlich abgedunkelt, siehe `deep` in content.ts. */
   .pv-stage__media::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0.66) 40%, transparent 64%); opacity: var(--deep, 0); transition: opacity 0.9s ease-in-out; }
   .pv-stage__hud { top: auto; bottom: 50px; left: auto; right: var(--edge); width: var(--hud); align-items: end; gap: 14px 16px; }
