@@ -76,15 +76,19 @@
 .pm.pv-boot { position: absolute; inset: 0; min-height: 0; background: none; }
 .pv-boot .pv-hero { background: none; }
 .pv-boot .pm-cta { visibility: hidden; }
+/* Im Ladebild lädt nur die Schrift der Überschrift. Absatz und kleine Zeile stehen bis zur Übergabe in gleich breiten Ersatzschriften,
+   damit das Skript am Telefon die Leitung für sich hat. Inter holt HeroSystems.tsx, sobald das Skript läuft. */
+@font-face { font-family: "Mono Ersatz"; src: local("Consolas"); size-adjust: 109.1%; }
+.pv-boot { --pm-mono: "Mono Ersatz", Menlo, "Roboto Mono", monospace; --pm-body: "Inter Ersatz", system-ui, sans-serif; }
 /* Etwas weiterer Schatten als auf der Seite: Der Browser zählt denselben Absatz dort sonst als neues, größeres Element. */
-.pv-boot .pv-hero .pm-lead { text-shadow: 0 1px 24px rgba(7, 11, 21, 0.8); }
+.pv-boot .pv-hero .pm-lead { font-family: var(--pm-body); text-shadow: 0 1px 24px rgba(7, 11, 21, 0.8); }
 .pv-h1 .pm-line > span { animation-delay: var(--rise, 0s); }
 .pv-h1 .pm-line:nth-child(2) > span { animation-delay: calc(0.12s + var(--rise, 0s)); }
 .pv-h1 .pm-line:nth-child(3) > span { animation-delay: calc(0.24s + var(--rise, 0s)); }
 /* Am Telefon steht eine kürzere Fassung, der volle Text ab 640 px. Auf niedrigen Bildschirmen weicht der Absatz den Fenstern. */
 .pv-more { display: none; }
 .pv-word { white-space: nowrap; }
-.pv-hero .pm-lead { max-width: 52ch; max-height: clamp(0px, calc((var(--vh) - 740px) * 100), 14em); overflow: hidden; font-family: Inter, "Inter Ersatz", system-ui, sans-serif; font-size: 15.5px; line-height: 1.5; text-wrap: balance; color: #e3e8f3; text-shadow: 0 1px 18px rgba(7, 11, 21, 0.8); }
+.pv-hero .pm-lead { max-width: 32.8em; max-height: clamp(0px, calc((var(--vh) - 740px) * 100), 14em); overflow: hidden; font-family: Inter, "Inter Ersatz", system-ui, sans-serif; font-size: 15.5px; line-height: 1.5; text-wrap: balance; color: #e3e8f3; text-shadow: 0 1px 18px rgba(7, 11, 21, 0.8); }
 .pv-hero .pm-cta { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); gap: 10px; margin-top: 16px; }
 .pv-hero .pm-btn { min-height: 50px; padding: 0 10px; font-size: 14.5px; white-space: nowrap; }
 .pv-hero .pm-btn > svg { display: none; }

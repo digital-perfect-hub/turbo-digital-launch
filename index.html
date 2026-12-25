@@ -51,11 +51,13 @@
           #070b15;
       }
 
+      /* Eine Systemschrift, sonst lädt schon der leere Ladekreis die Textschrift und nimmt dem Skript die Leitung weg. */
       html.dp-boot-home #dp-app-boot::after {
         width: 30px;
         height: 30px;
         border-width: 2px;
         box-shadow: none;
+        font-family: system-ui, sans-serif;
       }
 
       body.dp-app-ready #dp-app-boot {

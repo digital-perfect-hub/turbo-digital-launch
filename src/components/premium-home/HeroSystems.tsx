@@ -33,6 +33,7 @@ const PASSING = 950;
 // Am langsamen Telefon liegt dazwischen gut eine Sekunde. Die Kennung setzt index.html, andere Adressen laden nichts.
 if (typeof document !== "undefined" && document.documentElement.classList.contains("dp-boot-home")) {
   new Image().src = window.matchMedia("(min-width: 900px)").matches ? HERO_WIDE.films[0].shot : HERO_TALL.films[0].shotSmall;
+  void document.fonts?.load("16px Inter");
 }
 
 const style = (place: Place, film: Film, order: number) =>
