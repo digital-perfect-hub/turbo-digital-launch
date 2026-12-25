@@ -13,7 +13,7 @@ import { DEFAULT_SITE_ID } from "@/lib/site";
 import { Reveal, Tilt } from "./motion";
 import { useOnScreen } from "./media";
 import { CommandPalette, INTEREST_EVENT, MobileDock, scrollToId, takePendingInterest, usePaletteHotkey } from "./AppShell";
-import { CREATORS, FOUNDER, HERO_TALL, INTEREST_OPTIONS, NAV_LINKS, STUDIO_URL } from "./content";
+import { CREATORS, FOUNDER, INTEREST_OPTIONS, MENU_POSTER, NAV_LINKS, STUDIO_URL } from "./content";
 import "@/styles/premium-home.css";
 import "@/styles/premium-v5.css";
 
@@ -139,7 +139,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
             if (link.href === "/creator-studio") {
               return (
                 <Link key={link.href} to={link.href} className={`pm-menu__feature${current ? " is-active" : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} style={order}>
-                  <img className="pm-menu__bg" src={HERO_TALL.poster} alt="" loading="lazy" decoding="async" />
+                  <img className="pm-menu__bg" src={MENU_POSTER} alt="" loading="lazy" decoding="async" />
                   <span className="pm-menu__kicker">Unser Produkt</span>
                   <strong>{link.label}</strong>
                   <span className="pm-menu__hint">{link.hint}</span>

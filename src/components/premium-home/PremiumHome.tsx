@@ -2,6 +2,8 @@ import { Suspense, lazy, startTransition, useEffect, useRef, useState } from "re
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react";
+import { HeroCopy } from "./HeroCopy";
+import { HeroSystems } from "./HeroSystems";
 import { FilmStage, VIDEO_TEST, useMinWidth } from "./media";
 import { Depth, Reveal, Tilt } from "./motion";
 import { OpsServices } from "./OpsSection";
@@ -14,22 +16,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSiteContext } from "@/context/SiteContext";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_ID } from "@/lib/site";
-import { AI_NOTE, CLIENT_PROJECTS, COST_POINTS, FOUNDER, GOOGLE_PROFILE, HERO_TALL, HERO_WIDE, MODEL_FAMILIES, OWN_PLATFORMS, STUDIO_SHORT } from "./content";
+import { CLIENT_PROJECTS, COST_POINTS, FOUNDER, GOOGLE_PROFILE, HERO_NOTE, HERO_TALL, HERO_WIDE, MODEL_FAMILIES, OWN_PLATFORMS, STUDIO_SHORT } from "./content";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
 const VideoProbe = lazy(() => import("./VideoProbe"));
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-// Drei belegte Angaben unter dem Einstieg: Erfahrung, Bewertungen im Google-Unternehmensprofil, ein Ansprechpartner.
-const PROOF = [
-  { mark: "10", text: "Jahre Erfahrung" },
-  { mark: GOOGLE_PROFILE.rating, text: `Sterne, ${GOOGLE_PROFILE.count} Google-Bewertungen` },
-  { mark: "1", text: "Ansprechpartner" },
-] as const;
-
-// Hero: Der Einstieg spricht für die Dachmarke. Dahinter laufen die Filme aus Creator Studio, unserem eigenen Produkt (am Rechner
-// Querformat, am Telefon Hochformat). Beim Scrollen zieht sich die Filmfläche wie ein Fenster zurück, der Text fährt nach oben weg.
+// Hero: Der Einstieg spricht für die Dachmarke. Dahinter läuft ein Film aus Creator Studio (am Rechner Querformat, am Telefon
+// Hochformat), davor stehen unsere eigenen Plattformen als Fenster im Raum, je Kapitel eine vorn. Beim Scrollen zieht sich die
+// Filmfläche wie ein Fenster zurück, die Plattformen steigen etwas schneller, der Text fährt nach oben weg.
 const Hero = () => {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -38,38 +34,25 @@ const Hero = () => {
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
   const radius = useTransform(scrollYProgress, [0, 0.6], [0, 40]);
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
-  const copyFade = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
+  // Als Funktion, nicht als Wertepaare: Dafür nimmt framer-motion eine Zeitleiste des Browsers und misst sie über die ganze Seite
+  // statt über den Einstieg, weil dessen Element beim Aufbau noch fehlt. Der Text blieb dadurch in Chrome fast voll sichtbar.
+  // Auf niedrigen Bildschirmen ist der Einstieg höher als das Fenster: Dort beginnt das Ausblenden erst, wenn der Text ganz zu sehen war.
+  const copyFade = useTransform(scrollYProgress, (progress) => {
+    const below = ref.current ? Math.max(0, 1 - window.innerHeight / ref.current.offsetHeight) : 0;
+    return 1 - Math.min(1, Math.max(0, progress - below) / 0.65);
+  });
+  const lift = useTransform(scrollYProgress, [0, 1], [0, -130]);
+  const reel = wide ? HERO_WIDE : HERO_TALL;
 
   return (
     <section ref={ref} className="pv-hero" aria-labelledby="pm-h1">
       <motion.div className="pv-hero__film" style={reduce ? undefined : { scale, borderRadius: radius }}>
-        <FilmStage key={wide ? "wide" : "tall"} reel={wide ? HERO_WIDE : HERO_TALL} note={AI_NOTE} />
+        <FilmStage key={wide ? "wide" : "tall"} reel={reel} note={HERO_NOTE}>
+          {(stage) => <HeroSystems films={reel.films} wide={wide} lift={reduce ? undefined : lift} {...stage} />}
+        </FilmStage>
       </motion.div>
       <motion.div className="pm-wrap pv-hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyFade }}>
-        <p className="pm-eyebrow">Digital-Perfect · Webdesign, SEO und KI aus Linz</p>
-        <h1 id="pm-h1" className="pm-h1 pv-h1 pv-h1--brand">
-          <span className="pm-line"><span>Wir entwickeln.</span></span>
-          <span className="pm-line"><span>Wir automatisieren.</span></span>
-          <span className="pm-line pm-line--accent"><span>Wir schaffen Sichtbarkeit</span></span>
-        </h1>
-        <p className="pm-lead">
-          Digital-Perfect ist ein Technologieunternehmen aus Linz. Wir entwickeln Websites, Onlineshops und individuelle Software,
-          sorgen für Sichtbarkeit bei Google und in KI-Antworten und automatisieren Abläufe mit KI.{" "}
-          <span className="pv-lead__more">
-            Die Filme im Hintergrund stammen aus Creator Studio, unserer eigenen Plattform für KI-Content.
-          </span>
-        </p>
-        <div className="pm-cta">
-          <a className="pm-btn" href="#kontakt">
-            Projekt besprechen <ArrowRight size={18} aria-hidden="true" />
-          </a>
-          <a className="pm-btn pm-btn--ghost" href="#leistungen">Leistungen ansehen</a>
-        </div>
-        <ul className="pv-quick" aria-label="Kurz zu Digital-Perfect">
-          {PROOF.map((item) => (
-            <li key={item.text}><b>{item.mark}</b>{item.text}</li>
-          ))}
-        </ul>
+        <HeroCopy />
       </motion.div>
     </section>
   );

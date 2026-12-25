@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import type { Reel } from "./content";
@@ -314,21 +314,45 @@ export const useOnScreen = <T extends Element>(threshold = 0.2, rootMargin = "0p
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
+/** Kapitel des Films zu dieser Abspielzeit; ab `wrap` gehört das Bild schon wieder dem ersten. */
+const chapterAt = (reel: Reel, time: number) => {
+  if (time >= reel.wrap) return 0;
+  let index = 0;
+  for (let position = 1; position < reel.films.length; position += 1) if (time >= reel.films[position].cue) index = position;
+  return index;
+};
+
+// Die Fenster brauchen länger als die Überblendung im Film; sie gehen deshalb um diese Zeit früher los.
+const AHEAD = 0.5;
+
+/** Was die Bühne an Elemente weitergibt, die mit dem Film spielen (die Fenster im Hero). */
+export type StageState = {
+  /** Kapitel, das vorn steht: wechselt kurz vor der Mitte der Überblendung. */
+  front: number;
+  /** Bewegung ist erwünscht, und die Bühne ist im Bild. */
+  moving: boolean;
+  /** Der Film läuft oder ist schon einmal gelaufen. */
+  started: boolean;
+};
+
 /**
- * Filmbühne im Hero: ein durchgehender Film, in dem die einzelnen Filme schon ineinander überblenden (siehe Reel in
- * content.ts). Es gibt nur ein Video-Element und keinen Wechsel zwischen Dateien; welcher Film gerade zu sehen ist, liest
+ * Filmbühne im Hero: ein durchgehender Film, in dem die einzelnen Kapitel schon ineinander überblenden (siehe Reel in
+ * content.ts). Es gibt nur ein Video-Element und keinen Wechsel zwischen Dateien; welches Kapitel gerade zu sehen ist, liest
  * die Anzeige aus der Abspielzeit. Die Auswahl springt im Film an die Stelle. Bei reduzierter Bewegung oder Datenspar-Modus
  * bleibt das erste Bild stehen; lehnt der Browser den Start ab, fährt das Standbild langsam, und die erste Berührung
- * startet den Film. Abspielen, Pause und die Szenenwahl sind immer bedienbar.
+ * startet den Film. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
+ * Abspielleiste und bekommt den Stand der Bühne.
  */
-export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
+export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; children?: (state: StageState) => ReactNode }) => {
   const films = reel.films;
   const total = films.length;
   const { wanted, playing, toggle } = useMediaSwitch();
   const choice = useMediaChoice();
+  const roomy = useMinWidth(900);
   // Der Hero steht beim Laden oben im Bild: Der Film startet sofort und wartet nicht auf die erste Messung.
   const [rootRef, visible] = useOnScreen<HTMLDivElement>(0.1, "0px", true);
   const [active, setActive] = useState(0);
+  const [front, setFront] = useState(0);
   const [started, setStarted] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<Array<HTMLElement | null>>([]);
@@ -349,13 +373,17 @@ export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
     if (!running) return;
     let frame = 0;
     let shown = -1;
+    let ahead = -1;
     const tick = () => {
       const node = video.current;
-      if (node) {
+      // Wartet die Auswahl noch auf die Metadaten, steht die Abspielzeit auf null: Das gewählte Kapitel bleibt solange stehen.
+      if (node && jump.current === null) {
         const time = node.currentTime;
-        let index = 0;
-        if (time < reel.wrap) {
-          for (let position = 1; position < total; position += 1) if (time >= films[position].cue) index = position;
+        const index = chapterAt(reel, time);
+        const next = chapterAt(reel, time + AHEAD);
+        if (next !== ahead) {
+          ahead = next;
+          setFront(next);
         }
         if (index !== shown) {
           shown = index;
@@ -390,6 +418,7 @@ export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
     if (node && node.readyState > 0) seek(node, time);
     else jump.current = time;
     setActive(index);
+    setFront(index);
     bars.current.forEach((bar, position) => {
       if (bar) bar.style.transform = position < index ? "scaleX(1)" : "scaleX(0)";
     });
@@ -399,8 +428,8 @@ export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
   const label = playing ? "Filme anhalten" : "Filme abspielen";
 
   return (
-    <div className={`pv-stage${blocked ? " is-blocked" : ""}${started ? " is-live" : ""}`} ref={rootRef} role="group" aria-roledescription="Filmfolge" aria-label="Beispiele aus Creator Studio">
-      <div className="pv-stage__media" aria-hidden="true">
+    <div className={`pv-stage${blocked ? " is-blocked" : ""}${started ? " is-live" : ""}`} ref={rootRef} role="group" aria-roledescription="Filmfolge" aria-label="Eigene Plattformen von Digital-Perfect">
+      <div className="pv-stage__media" aria-hidden="true" style={{ "--deep": films[front].deep ?? 0 } as CSSProperties}>
         <img className="pv-stage__poster" src={reel.poster} alt="" decoding="async" {...({ fetchpriority: "high" } as Record<string, string>)} />
         <video
           ref={video}
@@ -420,11 +449,12 @@ export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
           tabIndex={-1}
         />
       </div>
+      {children?.({ front, moving: running, started })}
       <div className="pv-stage__hud">
         <div className="pv-stage__now" aria-live="off">
-          <span className="pv-stage__tag">{current.tag}</span>
+          <span className="pv-stage__tag">Eigene Plattform</span>
           <strong>{current.title}</strong>
-          <span className="pv-stage__who">{current.who}</span>
+          <span className="pv-stage__who">{current.short && !roomy ? current.short : current.what}</span>
         </div>
         <ol className="pv-stage__list">
           {films.map((item, index) => (
@@ -432,12 +462,12 @@ export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
               <button
                 type="button"
                 className={`pv-stage__pick${index === active ? " is-active" : ""}`}
-                aria-label={`Film ${index + 1} von ${total}: ${item.title} (${item.who})`}
+                aria-label={`Kapitel ${index + 1} von ${total}: ${item.title}, ${item.what}`}
                 aria-current={index === active ? "true" : undefined}
                 onClick={() => pick(index)}
               >
                 <span className="pv-stage__bar"><i ref={(node) => { bars.current[index] = node; }} /></span>
-                <span className="pv-stage__label">{item.who === "Ohne Creator" ? item.title.split(" ")[0] : item.who.split(" ")[0]}</span>
+                <span className="pv-stage__label">{item.title}</span>
               </button>
             </li>
           ))}
@@ -447,7 +477,7 @@ export const FilmStage = ({ reel, note }: { reel: Reel; note: string }) => {
         </button>
       </div>
       <p className="pv-stage__note">{note}</p>
-      <p className="pm-sr" aria-live="polite">{`${current.title}, ${current.who}. ${note}`}</p>
+      <p className="pm-sr" aria-live="polite">{`${current.title}, ${current.what}`}</p>
     </div>
   );
 };

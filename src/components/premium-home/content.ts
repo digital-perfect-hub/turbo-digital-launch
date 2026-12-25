@@ -48,16 +48,25 @@ const V = `${mediaOrigin(import.meta.env.VITE_MEDIA_ORIGIN)}${M}`;
 
 export const AI_NOTE = "KI-generiert in Creator Studio. Maria, Laura, Maya und Leon sind fiktive KI-Figuren.";
 
+/** Ein Kapitel des Hero: eine eigene Plattform, ihr Fenster im Raum und die Stelle im Film, an der sie vorn steht. */
 export type Film = {
   id: string;
-  /** „Creator“ oder „Freies Video“ */
-  tag: string;
-  /** Name der Figur oder „Ohne Creator“ */
-  who: string;
   title: string;
-  /** Ab dieser Sekunde des durchgehenden Films gehört die Anzeige diesem Film (Mitte der Überblendung). */
+  /** Was die Plattform ist; `short` ist die Fassung für schmale Bildschirme. */
+  what: string;
+  short?: string;
+  /** Steht in der Leiste des Fensters. */
+  host: string;
+  /** Echte Ansicht der Plattform (1280 × 800, am Telefon 720 × 450). */
+  shot: string;
+  shotSmall: string;
+  /** Licht aus dem Film auf dem Fenster: warme und kalte Farbe als „R, G, B“. */
+  light: readonly [string, string];
+  /** Helle Szene: So stark (0 bis 1) wird der Film am Rechner hinter dem Text zusätzlich abgedunkelt. */
+  deep?: number;
+  /** Ab dieser Sekunde des durchgehenden Films gehört die Anzeige diesem Kapitel (Mitte der Überblendung). */
   cue: number;
-  /** Sprungziel bei der Auswahl: erste Sekunde, in der nur noch dieser Film zu sehen ist (dort liegt ein Schlüsselbild). */
+  /** Sprungziel bei der Auswahl: erste Sekunde, in der nur noch dieses Kapitel zu sehen ist (dort liegt ein Schlüsselbild). */
   start: number;
 };
 
@@ -65,47 +74,59 @@ export type Film = {
  * Die Hero-Filme liegen je Format als EIN durchgehender Film vor, die Überblendungen sind eingerechnet. Ein Video-Element,
  * ein Abruf, kein Wechsel zwischen Dateien: Telefone laden ein Video erst, wenn es läuft, ein zweiter Film ließ sich dort
  * nicht verlässlich vorbereiten. Der Film endet mit der Überblendung zurück auf seinen Anfang, die Schleife hat keinen Sprung.
- * Erzeugt mit dem Skript reel.sh (ffmpeg, xfade); die Zeiten unten folgen aus den Bildzahlen dort.
+ * Erzeugt mit scripts/hero-reel.sh (ffmpeg, xfade); die Zeiten unten gibt das Skript aus. Beide Formate haben dieselben Zeiten.
  */
 export type Reel = {
   src: string;
   /** Erstes Bild des Films, deckungsgleich mit dem Start. */
   poster: string;
   duration: number;
-  /** Ab hier blendet der Film auf den Anfang zurück: Die Anzeige springt auf den ersten Film. */
+  /** Ab hier blendet der Film auf den Anfang zurück: Die Anzeige springt auf das erste Kapitel. */
   wrap: number;
-  films: Film[];
+  films: readonly Film[];
 };
 
-// Hero am Rechner: fünf Filme im Querformat (1600 × 900, zusammen 34,6 s).
-export const HERO_WIDE: Reel = {
-  src: `${V}/hero-reel-wide.mp4`,
-  poster: `${M}/hero-reel-wide.webp`,
-  duration: 34.583,
-  wrap: 34.208,
-  films: [
-    { id: "hero-maria-see", tag: "Creator", who: "Maria Noelle", title: "Abend am Bergsee", cue: 0, start: 0 },
-    { id: "world-vulkan", tag: "Freies Video", who: "Ohne Creator", title: "Vulkan in der Dämmerung", cue: 6.542, start: 6.959 },
-    { id: "hero-laura-neon", tag: "Creator", who: "Laura Bellame", title: "Neonnacht in der Stadt", cue: 13.458, start: 13.834 },
-    { id: "world-alpen", tag: "Freies Video", who: "Ohne Creator", title: "Alpen im Morgenlicht", cue: 20.375, start: 20.75 },
-    { id: "hero-maria-loft", tag: "Creator", who: "Maria Noelle", title: "Nacht im Loft", cue: 27.292, start: 27.709 },
-  ],
+// Die Ansichten der vier Portale sind Aufnahmen ihrer Startseiten vom 25.12.2026. Das Fenster von Creator Studio zeigt die
+// echte Oberfläche der App (Fassung 8b7bb3d) mit unseren vier KI-Figuren.
+const shots = (id: string) => ({ shot: `${M}/system-${id}.webp`, shotSmall: `${M}/system-${id}-720.webp` });
+
+// Hero: eigene Plattformen in fester Reihenfolge, RankScout zuerst, dann TierTarif. Creator Studio hat das längste Kapitel:
+// drei Szenen mit KI-Figuren füllen dort die ganze Bühne.
+const CHAPTERS: readonly Film[] = [
+  { id: "rank-scout", title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", ...shots("rank-scout"), light: ["255, 118, 40", "80, 110, 190"], cue: 0, start: 0 },
+  { id: "tiertarif", title: "TierTarif", what: "Portal für Tierversicherungen", short: "Tierversicherungen", host: "tiertarif.com", ...shots("tiertarif"), light: ["255, 212, 160", "120, 165, 190"], cue: 6.542, start: 6.958 },
+  { id: "creator-studio", title: "Creator Studio", what: "Software für KI-Content", short: "KI-Content", host: "Creator Studio", ...shots("creator-studio"), light: ["255, 190, 130", "70, 92, 160"], cue: 12.292, start: 12.708 },
+  { id: "pudel-schulz", title: "Pudel Schulz", what: "Hundemagazin", host: "pudelschulz.de", ...shots("pudel-schulz"), light: ["236, 226, 190", "110, 140, 96"], deep: 0.7, cue: 24.292, start: 24.708 },
+  { id: "sternencode", title: "Sternencode", what: "Horoskope als PDF", short: "Horoskope", host: "sternencode.de", ...shots("sternencode"), light: ["120, 240, 180", "150, 104, 240"], deep: 1, cue: 28.792, start: 29.208 },
+];
+
+/** Das Kapitel, in dem der Film die ganze Bühne füllt und die Fenster zur Seite treten. */
+export const FILM_CHAPTER = CHAPTERS.findIndex((chapter) => chapter.id === "creator-studio");
+
+const reel = (format: "wide" | "tall"): Reel => ({
+  src: `${V}/hero-film-${format}.mp4`,
+  poster: `${M}/hero-film-${format}.webp`,
+  duration: 33.667,
+  wrap: 33.292,
+  films: CHAPTERS,
+});
+
+export const HERO_WIDE = reel("wide"); // Rechner, 1600 × 900
+export const HERO_TALL = reel("tall"); // Telefon, 720 × 1280
+
+export const HERO_NOTE = "Filme KI-generiert in Creator Studio, die Figuren sind fiktiv. Fenster: Ansichten unserer Plattformen.";
+
+/** Kleine Filmkarte vor den Fenstern: ein Clip aus Creator Studio, am Telefon in der Fassung aus dem Bilderring. */
+export const HERO_CARD = {
+  who: "KI-Figur Maria Noelle",
+  short: "KI-Figur Maria",
+  poster: `${M}/maria-cafe-thumb.webp`,
+  wide: `${V}/maria-cafe-card.mp4`,
+  tall: `${V}/maria-cafe-ring.mp4`,
 };
 
-// Hero am Telefon: dieselbe Idee im Hochformat (720 × 1280, zusammen 30,3 s).
-export const HERO_TALL: Reel = {
-  src: `${V}/hero-reel-tall.mp4`,
-  poster: `${M}/hero-reel-tall.webp`,
-  duration: 30.333,
-  wrap: 29.958,
-  films: [
-    { id: "maria-cafe", tag: "Creator", who: "Maria Noelle", title: "Cappuccino am Fenster", cue: 0, start: 0 },
-    { id: "world-vulkan-tall", tag: "Freies Video", who: "Ohne Creator", title: "Vulkan in der Dämmerung", cue: 5.125, start: 5.5 },
-    { id: "laura-strand", tag: "Creator", who: "Laura Bellame", title: "Abend am Strand", cue: 12.042, start: 12.459 },
-    { id: "world-alpen-tall", tag: "Freies Video", who: "Ohne Creator", title: "Alpen im Morgenlicht", cue: 17.542, start: 17.959 },
-    { id: "maria-gipfel", tag: "Creator", who: "Maria Noelle", title: "Morgen über den Wolken", cue: 24.458, start: 24.834 },
-  ],
-};
+/** Bild hinter dem Eintrag „Creator Studio“ im mobilen Menü. */
+export const MENU_POSTER = `${M}/hero-reel-tall.webp`;
 
 export type Scene = {
   id: string;

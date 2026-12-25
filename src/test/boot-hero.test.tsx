@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { HeroCopy } from "@/components/premium-home/HeroCopy";
+import { HERO_TALL, HERO_WIDE } from "@/components/premium-home/content";
+
+const index = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+
+// Der Text im Ladebild ist im Skript als Liste von Zeichenketten hinterlegt.
+const bootMarkup = () => {
+  const list = index.match(/var copy = (\[[\s\S]*?\])\.join\(""\)/)?.[1];
+  if (!list) throw new Error("Text des Ladebilds in index.html nicht gefunden");
+  return (new Function(`return ${list}`)() as string[]).join("");
+};
+
+const inside = (markup: string) => {
+  const root = document.createElement("div");
+  root.innerHTML = markup;
+  root.querySelectorAll("svg").forEach((icon) => icon.remove());
+  const copy = root.querySelector(".pv-hero__copy") ?? root;
+  return [...copy.querySelectorAll("*")].map((node) => ({
+    className: node.className,
+    text: (node.textContent ?? "").replace(/\s+/g, " ").trim(),
+  }));
+};
+
+describe("Ladebild der Startseite", () => {
+  it("zeigt denselben Text mit denselben Klassen wie der Einstieg der Seite", () => {
+    expect(inside(bootMarkup())).toEqual(inside(renderToStaticMarkup(<HeroCopy />)));
+  });
+
+  it("enthält keine zweite Hauptüberschrift und keine Verweise, die noch nicht funktionieren", () => {
+    expect(bootMarkup()).not.toMatch(/<h1|<a\s/);
+  });
+
+  it("holt dieselben Standbilder wie der Hero-Film", () => {
+    const names = [...index.matchAll(/"(hero-film-[a-z]+)"/g)].map((match) => `${match[1]}.webp`);
+    expect(names).toHaveLength(2);
+    expect(HERO_WIDE.poster.endsWith(names[0])).toBe(true);
+    expect(HERO_TALL.poster.endsWith(names[1])).toBe(true);
+  });
+});

@@ -14,8 +14,8 @@ describe("Medienadresse der Videos", () => {
   });
 
   it("lässt ohne Einstellung Videos und Bilder bei der Seite selbst", () => {
-    expect(HERO_TALL.src).toBe("/media/studio/hero-reel-tall.mp4");
-    expect(HERO_WIDE.src).toBe("/media/studio/hero-reel-wide.mp4");
+    expect(HERO_TALL.src).toBe("/media/studio/hero-film-tall.mp4");
+    expect(HERO_WIDE.src).toBe("/media/studio/hero-film-wide.mp4");
     expect(HERO_TALL.poster.startsWith("/media/studio/")).toBe(true);
   });
 });
