@@ -31,8 +31,9 @@
 .pv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--pm-line-strong); border-radius: 999px; font: 500 11px/1.2 var(--pm-mono); letter-spacing: 0.02em; color: var(--pm-text); white-space: nowrap; }
 
 /* ───── Hero mit Filmbühne ───── */
-/* Ersatz, bis Inter geladen ist, auf dieselbe Breite gebracht: Der Absatz bricht gleich um, und die Überschrift darüber bleibt stehen. */
+/* Ersatz, bis die Schriften geladen sind, auf dieselbe Breite gebracht: Der Absatz bricht gleich um, die Überschrift wird nicht abgeschnitten. */
 @font-face { font-family: "Inter Ersatz"; src: local("Arial"), local("Roboto"); size-adjust: 107%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; }
+@font-face { font-family: "Big Shoulders Ersatz"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 66%; ascent-override: 148%; descent-override: 32%; line-gap-override: 0%; }
 /* --vh ist die Höhe des Bildschirms mit ausgeklappten Leisten: Sie ändert sich beim Scrollen am Telefon nicht. --hero ist die Höhe des
    Einstiegs, --text die des Textblocks unten: Danach richten sich am Telefon der Verlauf und die Größe der Fenster. */
 .pv-hero, #dp-app-boot {
@@ -638,7 +639,7 @@ body:has(.pm) .cookie-reopen { display: none; }
 /* ---------- Dachmarke (November 2026): Einstieg, vier Bereiche, Referenzgruppen, Bewertungen, Gründer ---------- */
 
 /* Einstieg der Dachmarke: drei längere Zeilen als beim Produkt-Einstieg, deshalb etwas kleiner gesetzt. */
-.pv-h1--brand { margin-bottom: 12px; font-size: clamp(2.15rem, 11.5vw, 5.4rem); line-height: 0.9; }
+.pv-h1--brand { margin-bottom: 12px; font-family: "Big Shoulders Display", "Big Shoulders Ersatz", "Arial Narrow", Impact, sans-serif; font-size: clamp(2.15rem, 11.5vw, 5.4rem); line-height: 0.9; }
 .pv-h1--brand .pm-line--accent { font-size: 0.6em; }
 .pv-h1--brand .pm-line > span { white-space: nowrap; }
 @media (min-width: 900px) { .pv-h1--brand { margin-bottom: 20px; font-size: clamp(3.2rem, 5.76vw, 5.4rem); } }
