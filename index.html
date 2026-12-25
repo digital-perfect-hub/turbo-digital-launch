@@ -133,9 +133,14 @@
           var closed = rows.some(function (row) {
             return row.key === "is_maintenance_mode" && /^(true|1|yes|on)$/i.test(String(row.value).trim());
           });
-          var boot = document.getElementById("dp-app-boot");
-          if (!boot || document.body.classList.contains("dp-app-ready") || (closed && host === "digital-perfect.com")) return;
-          boot.innerHTML = copy;
+          if (closed && host === "digital-perfect.com") return;
+          // Erst das Bild, ein Bild später der Text: Gemeinsam käme beides am langsamen Telefon gut 0,2 Sekunden später.
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              var boot = document.getElementById("dp-app-boot");
+              if (boot && !document.body.classList.contains("dp-app-ready")) boot.innerHTML = copy;
+            });
+          });
         }).catch(function () {});
       })();
     </script>
