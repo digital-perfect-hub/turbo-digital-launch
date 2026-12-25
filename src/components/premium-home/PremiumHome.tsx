@@ -257,15 +257,15 @@ export const FounderSection = () => (
 );
 
 // Erst der Hero, dann der Rest. Die ganze Seite auf einmal aufzubauen hält ein Telefon über eine Sekunde lang fest, und so lange
-// startet auch der Film nicht. Der Rest folgt gleich nach dem ersten Bild als unterbrechbare Arbeit, in drei Schritten, damit
-// dazwischen Platz für den Film und die erste Berührung ist. Bis dahin hält ein Platzhalter die Höhe, damit die Fußzeile nicht
-// unter dem Hero aufblitzt.
+// startet auch der Film nicht. Der Rest folgt gleich nach dem ersten Bild als unterbrechbare Arbeit in zwei Teilen: Der erste ist
+// groß genug, dass der Film loslaufen kann, bevor er eingesetzt wird, und kürzer als alles auf einmal. Bis dahin hält ein
+// Platzhalter die Höhe, damit die Fußzeile nicht unter dem Hero aufblitzt.
 const PremiumHome = () => {
-  // 0: nur der Einstieg, 1: dazu Projektbühne und Leistungen, 2: dazu Creator Studio, 3: die ganze Seite
+  // 0: nur der Einstieg, 1: dazu alles bis zur Creator-Galerie, 2: die ganze Seite
   const [step, setStep] = useState(0);
-  const rest = step === 3;
+  const rest = step === 2;
   useEffect(() => {
-    if (step === 3) return;
+    if (step === 2) return;
     let timer = 0;
     const frame = window.requestAnimationFrame(() => {
       timer = window.setTimeout(() => startTransition(() => setStep(step + 1)), 0);
@@ -312,9 +312,9 @@ const PremiumHome = () => {
     <PremiumShell>
       {VIDEO_TEST ? <Suspense fallback={null}><VideoProbe /></Suspense> : null}
       <HeroAndPlatforms rest={step > 0} />
-      {step > 0 ? <Services /> : null}
-      {step > 1 ? (
+      {step > 0 ? (
         <>
+          <Services />
           <StudioIntro />
           <StudioSteps />
           <CreatorGallery ring={false} />
