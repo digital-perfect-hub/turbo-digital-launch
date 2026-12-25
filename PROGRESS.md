@@ -6,6 +6,17 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-12-25 (Phase 02, Hero) — Eigene Plattformen als Fenster im Hero-Film (Vorschauzweig, nicht live)
+
+- **Freigabe:** Variante 1 „Systeme im Film“ aus Phase 01b, vom Inhaber freigegeben. Umfang nur der Einstieg der Startseite, `main` bleibt auf `4071b25`.
+- **Änderung:** Der Film hat fünf Kapitel, je eines für eine eigene Plattform (RankScout, TierTarif, Creator Studio, Pudel Schulz, Sternencode). Davor stehen deren echte Ansichten als Fenster im Raum (`HeroSystems.tsx`, CSS-Perspektive, keine neue Abhängigkeit). Im Kapitel von Creator Studio füllen drei Szenen mit KI-Figuren die Bühne, die Fenster treten zur Seite. Texte, Zeiten und Bilder stehen in `content.ts`; der Film entsteht mit `scripts/hero-reel.sh` aus vorhandenen Clips.
+- **Derselbe Text an zwei Stellen:** `HeroCopy.tsx` und das Ladebild in `index.html`. Wer den Einstieg ändert, ändert beide; `src/test/boot-hero.test.tsx` vergleicht sie.
+- **Ladebild:** Dort lädt nur die Schrift der Überschrift, der Rest steht in gleich breiten Ersatzschriften. Mit den beiden anderen Schriften kam das Skript der Seite im Labor am langsamen Telefon rund 0,4 s später an.
+- **Fallstrick framer-motion:** `useTransform` mit Wertepaaren für `opacity` nutzt in Chrome eine Zeitleiste des Browsers. Fehlt das Zielelement beim Aufbau, misst sie über die ganze Seite. Der Hero-Text blendete deshalb beim Scrollen kaum aus (auch in der Live-Fassung). Behoben mit einer Funktion statt Wertepaaren.
+- **Geprüft:** 47 Funktionsprüfungen auf der Vorschau (Kapitel, Pause, Tastatur, Maus, Scrollen, gesperrter Autostart, reduzierte Bewegung, Datensparmodus), elf Bildschirmgrößen, 50 Tests, Typprüfung unverändert 106 Altfehler, Build grün. Seitenkopf, H1, alle H2 und die zehn übrigen Abschnitte der Startseite sind gleich geblieben. Ladezeit auf der Vorschau, Median, langsames Telefon: größter Inhalt 4,03 auf 2,18 s, Film läuft 5,75 auf 5,21 s, bedienbar unverändert 3,92 s.
+- **Vorschau:** Die Vorschau-App steht auf `6defb03`, vorher auf `dc029c4` (Weg zurück).
+- **Offen:** Durchsicht und Freigabe; Test auf einem echten Telefon; der Übergang der Fenster in die Projektbühne gehört zum nächsten Abschnitt; das Fenster von Creator Studio zeigt die Oberfläche der Fassung `8b7bb3d`, lokal dargestellt, und lässt sich durch eine Aufnahme aus der App ersetzen; der Einwilligungshinweis verdeckt am Telefon beim ersten Besuch den Hero-Text (bestand schon vorher). Die alten `hero-reel-*`-Dateien bleiben: Das mobile Menü nutzt das Standbild, zwischengespeicherte Seiten die Filme.
+
 ## 2026-11-28 (Wartungsmodus) — Angemeldete Verwalter sehen die Seite trotz Wartungsmodus (live seit dem Abend, main = 4071b25)
 
 - **Anlass:** Der Inhaber hat den Wartungsmodus eingeschaltet und kam als angemeldeter Admin selbst nicht mehr auf die öffentliche Seite.
