@@ -325,10 +325,21 @@ const chapterAt = (reel: Reel, time: number) => {
 // Die Fenster brauchen länger als die Überblendung im Film; sie gehen deshalb um diese Zeit früher los.
 const AHEAD = 0.5;
 
+/** Kapitel, dessen Landschaft zu dieser Abspielzeit frei zu sehen sein soll (siehe `open` in content.ts), sonst -1. */
+const openAt = (reel: Reel, time: number, again: boolean) =>
+  reel.films.findIndex(({ cue, open }) => {
+    if (!open) return false;
+    // Das erste Kapitel hat seinen freien Blick erst ab der zweiten Runde: Beim Laden sollen die Fenster gleich da sein.
+    if (cue === 0) return time >= reel.wrap - open[0] || (again && time < open[1]);
+    return time >= cue - open[0] && time < cue + open[1];
+  });
+
 /** Was die Bühne an Elemente weitergibt, die mit dem Film spielen (die Fenster im Hero). */
 export type StageState = {
   /** Kapitel, das vorn steht: wechselt kurz vor der Mitte der Überblendung. */
   front: number;
+  /** Freier Blick auf den Film: Gerade soll kein Fenster davor stehen. */
+  open: boolean;
   /** Bewegung ist erwünscht, und die Bühne ist im Bild. */
   moving: boolean;
   /** Der Film läuft oder ist schon einmal gelaufen. */
@@ -341,9 +352,9 @@ export type StageState = {
  * die Anzeige aus der Abspielzeit. Die Auswahl springt im Film an die Stelle. Bei reduzierter Bewegung oder Datenspar-Modus
  * bleibt das erste Bild stehen; lehnt der Browser den Start ab, fährt das Standbild langsam, und die erste Berührung
  * startet den Film. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
- * Abspielleiste und bekommt den Stand der Bühne.
+ * Abspielleiste und bekommt den Stand der Bühne; `onStage` meldet ihn an Elemente, die außerhalb der Bühne liegen.
  */
-export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; children?: (state: StageState) => ReactNode }) => {
+export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note: string; onStage?: (state: StageState) => void; children?: (state: StageState) => ReactNode }) => {
   const films = reel.films;
   const total = films.length;
   const { wanted, playing, toggle } = useMediaSwitch();
@@ -353,10 +364,14 @@ export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; 
   const [rootRef, visible] = useOnScreen<HTMLDivElement>(0.1, "0px", true);
   const [active, setActive] = useState(0);
   const [front, setFront] = useState(0);
+  const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
+  const reduce = useReducedMotion();
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<Array<HTMLElement | null>>([]);
   const jump = useRef<number | null>(null);
+  // Wer ein Kapitel anwählt, will dessen Fenster sehen: Dort entfällt der freie Blick.
+  const chosen = useRef(-1);
 
   // Einmal gewollt, bleibt der Film geladen, auch wenn pausiert wird.
   const [armed, setArmed] = useState(wanted);
@@ -374,6 +389,9 @@ export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; 
     let frame = 0;
     let shown = -1;
     let ahead = -1;
+    let free = false;
+    let last = 0;
+    let again = false;
     const tick = () => {
       const node = video.current;
       // Wartet die Auswahl noch auf die Metadaten, steht die Abspielzeit auf null: Das gewählte Kapitel bleibt solange stehen.
@@ -384,6 +402,14 @@ export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; 
         if (next !== ahead) {
           ahead = next;
           setFront(next);
+        }
+        if (time < last - 5) again = true;
+        last = time;
+        if (chosen.current >= 0 && index !== chosen.current && next !== chosen.current) chosen.current = -1;
+        const view = reduce ? -1 : openAt(reel, time, again);
+        if ((view >= 0 && view !== chosen.current) !== free) {
+          free = !free;
+          setOpen(free);
         }
         if (index !== shown) {
           shown = index;
@@ -400,8 +426,15 @@ export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; 
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [running, reel, films, total]);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      setOpen(false);
+    };
+  }, [running, reel, films, total, reduce]);
+
+  useEffect(() => {
+    onStage?.({ front, open, moving: running, started });
+  }, [onStage, front, open, running, started]);
 
   const seek = (node: HTMLVideoElement, time: number) => {
     try {
@@ -417,6 +450,8 @@ export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; 
     const time = films[index].start;
     if (node && node.readyState > 0) seek(node, time);
     else jump.current = time;
+    chosen.current = index;
+    setOpen(false);
     setActive(index);
     setFront(index);
     bars.current.forEach((bar, position) => {
@@ -449,7 +484,7 @@ export const FilmStage = ({ reel, note, children }: { reel: Reel; note: string; 
           tabIndex={-1}
         />
       </div>
-      {children?.({ front, moving: running, started })}
+      {children?.({ front, open, moving: running, started })}
       <div className="pv-stage__hud">
         <div className="pv-stage__now" aria-live="off">
           <span className="pv-stage__tag">Eigene Plattform</span>

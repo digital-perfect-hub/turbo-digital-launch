@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Baut die Hero-Filme der Premium-Startseite: je Format EIN durchgehender Film, in dem sieben Szenen ineinander überblenden
+# Baut die Hero-Filme der Premium-Startseite: je Format EIN durchgehender Film, dessen Szenen ineinander überblenden
 # (18 Bilder = 0,75 s bei 24 Bildern pro Sekunde). Der Film beginnt 0,75 s nach dem Anfang der ersten Szene und endet mit
 # der Überblendung zurück auf deren erste 0,75 s: Das letzte Bild ist das erste, die Schleife hat keinen Sprung.
 # Dazu das erste Bild als Standbild und sehr kleine Fassungen (240 x 426) der Creator-Clips für Bilderring und Filmkarte.
 #
-# Reihenfolge der Kapitel: RankScout (Vulkan), TierTarif (Alpen), Creator Studio (drei Creator-Szenen), Pudel Schulz
-# (Wasserfall), Sternencode (Polarlicht).
+# Rechner: RankScout (Drohnenflug über den Vulkan), TierTarif (Flug durch die Alpen), Creator Studio (drei Creator-Szenen),
+# Pudel Schulz (Wasserfall), Sternencode (Polarlicht). Am Telefon beginnt der Film mit Creator Studio: Maria lacht, danach
+# folgen Drohnenflug, Alpen, Wasserfall und Polarlicht.
+#
+# Wer den Film neu schneidet, gibt ihm einen neuen Dateinamen: Zwischengespeicherte Seiten rechnen noch mit den alten Zeiten.
 #
 # Das Skript gibt je Szene die Zeiten aus, die in src/components/premium-home/content.ts stehen (HERO_WIDE, HERO_TALL: cue,
 # start, wrap, duration). Wer Szenen tauscht oder ihre Länge ändert, trägt sie dort neu ein.
@@ -29,6 +32,7 @@ secs() { awk -v frames="$1" 'BEGIN { printf "%.6f", frames / 24 }'; }
 short() { awk -v frames="$1" 'BEGIN { printf "%.3f", frames / 24 }'; }
 
 # reel <Name> <Breite:Höhe> <Level> <CRF> <Höchstrate> <Szene>...   Szene = "<Original> <Bilder> [Ausschnitt B:H:X:Y]"
+# X darf wandern: 520+2*n rückt den Ausschnitt je Bild um zwei Pixel weiter (gerade Schritte, sonst ruckelt die Fahrt).
 reel() {
   local name="$1" size="$2" level="$3" crf="$4" rate="$5"
   shift 5
@@ -60,13 +64,14 @@ reel() {
   "$FF" -v error -y -ss "$SKIP" -i "$SRC/$first.mp4" -vf "${firstcrop:+crop=$firstcrop,}scale=$size:flags=lanczos,$NORM,select=eq(n\,$FADE)" -frames:v 1 -c:v libwebp -quality 74 "$OUT/$name.webp"
 }
 
-# Hochformat fürs Telefon: Vulkan, Alpen, Maria im Café, Laura am Strand, Maria am Gipfel, Wasserfall, Polarlicht
-reel hero-film-tall 720:1280 3.1 "${CRF_TALL:-32}" 1300 \
-  "f1 184 810:1440:875:0" "f2 156 810:1440:875:0" "vm3 114" "vl3 114" "vm5 114" "f3 126 810:1440:875:0" "f4 126 810:1440:1480:0" &
+# Hochformat fürs Telefon: Maria lacht im Studio, Drohnenflug über den Vulkan, Flug durch die Alpen (der Ausschnitt wandert vom
+# beleuchteten Gipfel zum Bergsee), Wasserfall, Polarlicht
+reel hero-film-hoch 720:1280 3.1 "${CRF_TALL:-32}" 1300 \
+  "vm4 150" "f1 184 810:1440:875:0" "f2 184 810:1440:520+2*n:0" "f3 126 810:1440:875:0" "f4 126 810:1440:1480:0" &
 
 # Querformat für den Rechner: Vulkan, Alpen, Maria im Loft, Laura in der Neonnacht, Maria am Bergsee, Wasserfall, Polarlicht
-reel hero-film-wide 1600:900 4.0 "${CRF_WIDE:-31}" 2200 \
-  "f1 184" "f2 156" "vm2 114" "vl1 114" "vm1 114" "f3 126" "f4 126" &
+reel hero-film-quer 1600:900 4.0 "${CRF_WIDE:-31}" 2200 \
+  "f1 184" "f2 184" "vm2 108" "vl1 108" "vm1 108" "f3 120" "f4 120" &
 wait
 
 # Bilderring und Filmkarte: dieselben Creator-Clips sehr klein, damit mehrere zugleich laufen können, ohne ein Telefon zu belasten.

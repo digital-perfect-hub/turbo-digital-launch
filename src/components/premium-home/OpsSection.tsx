@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, Bot, Gauge, Layers, LayoutTemplate, Lock } from "lucide-react";
-import { Decrypt, Depth, Reveal, useInViewOnce } from "./motion";
-import { requestInterest } from "./AppShell";
+import { Depth, useInViewOnce } from "./motion";
 import { AUDIT_LINES, PILLARS, SERVICE_LINKS } from "./content";
 
-// Die vier Geschäftsbereiche als dunkle Fläche mit Karten. Das Terminal mit dem Beispiel-Audit steht nur noch auf der Seite
-// „Technische SEO“. Ehrlich bleiben: keine Garantien, keine Rechtsberatung.
+// Bausteine für Leistungen: das Terminal mit dem Beispiel-Audit, die vier Bereiche als Karten (Unterseiten) und die Verweise auf alle
+// Leistungsseiten. Der Leistungsbereich der Startseite steht in Services.tsx. Ehrlich bleiben: keine Garantien, keine Rechtsberatung.
 
 const PILLAR_ICONS = { WEB: LayoutTemplate, SEO: Gauge, KI: Bot, SOFT: Layers } as const;
 
@@ -74,33 +73,4 @@ export const ServiceLinks = () => (
       </li>
     ))}
   </ul>
-);
-
-export const OpsServices = () => (
-  <section id="leistungen" className="pm-section pm-ops" aria-labelledby="pm-services-title">
-    <div className="pm-ops__bg" aria-hidden="true" />
-    <div className="pm-wrap">
-      <div className="pv-head">
-        <Reveal>
-          <p className="pm-kicker">Leistungen für Unternehmen</p>
-          <Decrypt as="h2" className="pm-h2" text="Vier Bereiche. Ein Ansprechpartner." />
-        </Reveal>
-        <Reveal delay={0.08}>
-          <p className="pm-body">
-            Webdesign und SEO aus Linz, seit rund zehn Jahren. Dazu individuelle Software und KI-Automatisierung. Jeder
-            Bereich lässt sich einzeln beauftragen; den größten Nutzen bringen Technik, Sichtbarkeit und Abläufe, wenn sie
-            gemeinsam geplant werden.
-          </p>
-          <div className="pm-cta">
-            <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Webdesign oder Webentwicklung")}>
-              Projekt besprechen <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <Link className="pm-btn pm-btn--ghost" to="/leistungen">Alle Leistungen</Link>
-          </div>
-        </Reveal>
-      </div>
-      <PillarCards />
-      <ServiceLinks />
-    </div>
-  </section>
 );

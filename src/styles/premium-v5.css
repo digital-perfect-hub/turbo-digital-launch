@@ -36,13 +36,13 @@
 @font-face { font-family: "Big Shoulders Ersatz"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 66%; ascent-override: 148%; descent-override: 32%; line-gap-override: 0%; }
 /* --vh ist die Höhe des Bildschirms mit ausgeklappten Leisten: Sie ändert sich beim Scrollen am Telefon nicht. --hero ist die Höhe des
    Einstiegs, --text die des Textblocks unten: Danach richten sich am Telefon der Verlauf und die Größe der Fenster. */
-.pv-hero, #dp-app-boot {
+.pv-flight, .pv-hero, #dp-app-boot {
   --vh: 100vh; --hero: max(660px, var(--vh)); --text: calc(302px + clamp(0px, calc((var(--vh) - 740px) * 100), 82px));
   /* Verlauf über dem Film. Das Ladebild (index.html) legt denselben über das Standbild: Beim Wechsel springt die Helligkeit nicht. */
-  --shade: linear-gradient(180deg, rgba(7, 11, 21, 0.72) 0, rgba(7, 11, 21, 0.06) 168px, transparent 250px), linear-gradient(0deg, #070b15 0, rgba(7, 11, 21, 0.94) calc(var(--text) - 96px), rgba(7, 11, 21, 0.8) calc(var(--text) - 28px), rgba(7, 11, 21, 0.4) calc(var(--text) + 44px), rgba(7, 11, 21, 0.1) calc(var(--text) + 136px), rgba(7, 11, 21, 0.05) 100%);
+  --shade: linear-gradient(180deg, rgba(7, 11, 21, 0.8) 0, rgba(7, 11, 21, 0.56) 96px, rgba(7, 11, 21, 0.1) 176px, transparent 250px), linear-gradient(0deg, #070b15 0, rgba(7, 11, 21, 0.94) calc(var(--text) - 96px), rgba(7, 11, 21, 0.8) calc(var(--text) - 28px), rgba(7, 11, 21, 0.4) calc(var(--text) + 44px), rgba(7, 11, 21, 0.1) calc(var(--text) + 136px), rgba(7, 11, 21, 0.05) 100%);
 }
 .pv-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: var(--hero); overflow: clip; background: #070b15; }
-@supports (height: 100svh) { .pv-hero, #dp-app-boot { --vh: 100svh; } }
+@supports (height: 100svh) { .pv-flight, .pv-hero, #dp-app-boot { --vh: 100svh; } }
 .pv-hero__film { position: absolute; inset: 0; z-index: 0; overflow: hidden; transform-origin: 50% 70%; will-change: transform; }
 .pv-stage, .pv-stage__media { position: absolute; inset: 0; }
 .pv-stage__poster, .pv-stage__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -97,7 +97,7 @@
 @media (max-width: 379px) { .pv-stage__now { gap: 8px; padding-right: 10px; font-size: 11px; } .pv-stage__tag { padding-inline: 7px; letter-spacing: 0.03em; } }
 @media (max-width: 339px) { .pv-hero { --hero: max(620px, var(--vh)); } .pv-stage__who { display: none; } .pv-hero .pm-eyebrow::before { display: none; } }
 @media (min-width: 640px) {
-  .pv-hero, #dp-app-boot { --text: calc(400px + clamp(0px, calc((var(--vh) - 900px) * 100), 156px)); }
+  .pv-flight, .pv-hero, #dp-app-boot { --text: calc(400px + clamp(0px, calc((var(--vh) - 900px) * 100), 156px)); }
   .pv-hero .pm-lead { max-height: clamp(0px, calc((var(--vh) - 900px) * 100), 14em); }
   .pv-more { display: inline; }
   .pv-less { display: none; }
@@ -108,7 +108,7 @@
 }
 @media (min-width: 900px) {
   /* --hud: Breite der Abspielleiste, --edge: Abstand zum rechten Rand. Leiste, Fenster und Text richten sich danach. */
-  .pv-hero { --hud: min(43vw, 620px); --edge: max(var(--pm-gutter), calc((100% - 1320px) / 2)); --hero: max(720px, var(--vh)); }
+  .pv-flight, .pv-hero { --hud: min(43vw, 620px); --edge: max(var(--pm-gutter), calc((100% - 1320px) / 2)); --hero: max(720px, var(--vh)); }
   .pv-hero, #dp-app-boot { --shade: linear-gradient(90deg, rgba(7, 11, 21, 0.93) 0%, rgba(7, 11, 21, 0.78) 30%, rgba(7, 11, 21, 0.6) 47%, rgba(7, 11, 21, 0.14) 62%, rgba(7, 11, 21, 0.1) 100%), linear-gradient(180deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0) 22%, rgba(7, 11, 21, 0) 58%, rgba(7, 11, 21, 0.92) 100%); }
   /* Helle Szenen (Wasserfall, Polarlicht) werden hinter dem Text zusätzlich abgedunkelt, siehe `deep` in content.ts. */
   .pv-stage__media::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0.66) 40%, transparent 64%); opacity: var(--deep, 0); transition: opacity 0.9s ease-in-out; }
@@ -153,7 +153,7 @@
   position: absolute; z-index: 4; top: calc(154px - 150 * var(--u)); left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); height: calc(844 * var(--u));
   perspective: calc(var(--depth) * var(--u)); perspective-origin: 42% 34%; pointer-events: none;
 }
-.pv-sys__look, .pv-sys__sway { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 44% 30%; }
+.pv-sys__look, .pv-sys__dock, .pv-sys__sway { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 44% 30%; }
 .pv-sys__look { transform: rotateX(var(--look-x, 0deg)) rotateY(var(--look-y, 0deg)); transition: transform 0.9s var(--pm-ease); }
 .pv-sys__sway { animation: pv-sys-sway 9s ease-in-out infinite alternate; animation-play-state: paused; }
 .pv-sys.is-moving .pv-sys__sway { animation-play-state: running; }
@@ -165,7 +165,8 @@
 body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state: paused; }
 /* Wieder hinten angestellt: Der Platz wechselt ungesehen, das Fenster blendet dort ein. */
 .pv-sys__win.is-returning { transition: opacity 0.7s ease-out; }
-@media (max-width: 899px) { .pv-sys.is-aside .pv-sys__win { --lift: clamp(0px, calc(844px - var(--vh)), 42px); } }
+/* Im Kapitel von Creator Studio sitzen die Fenster knapp über dem Text, bei jeder Höhe des Bildschirms: 372 ist ihr Platz im Entwurf. */
+@media (max-width: 899px) { .pv-sys.is-aside .pv-sys__win { --lift: calc(168px + 222 * var(--u) - (var(--hero) - var(--text) - 84 * var(--u))); } }
 .pv-sys__glow, .pv-sys__back { display: none; }
 .pv-sys__face { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(214, 224, 255, 0.26); border-radius: calc(var(--round) * var(--u)); background: #0a1020; box-shadow: 0 calc(34 * var(--u)) calc(50 * var(--u)) calc(-22 * var(--u)) rgba(0, 0, 0, 0.9); }
 .pv-sys__bar { flex: none; display: flex; align-items: center; gap: calc(var(--bar) * 0.21 * var(--u)); height: calc(var(--bar) * var(--u)); padding: 0 calc(var(--bar) * 0.4 * var(--u)); border-bottom: 1px solid rgba(214, 224, 255, 0.12); background: linear-gradient(180deg, #141f3a, #0c1427); }
@@ -181,7 +182,7 @@ body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state:
 /* Filmkarte: ein Clip aus Creator Studio vor den Fenstern. In seinem eigenen Kapitel sinkt sie weg. */
 .pv-sys__card { --cw: 92; --ch: 163; --cx: 262; --cy: 262; --cz: 130; --sink: 0; --lift: clamp(0px, calc(844px - var(--vh)), 52px); position: absolute; left: 0; top: 0; width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); visibility: hidden; transform-origin: 0 0; transform: translate3d(calc(var(--cx) * var(--u)), calc((var(--cy) + var(--sink)) * var(--u) - var(--lift)), calc(var(--cz) * var(--u))) rotateX(2deg) rotateY(-15deg); transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.7s ease-in-out; will-change: transform, opacity; }
 .pv-sys__card.is-in { visibility: visible; animation: pv-sys-rise 1.4s 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-.pv-sys.is-aside .pv-sys__card { --sink: 160; opacity: 0; }
+:is(.pv-sys.is-aside, .pv-sys.is-clear) .pv-sys__card { --cx: 372; --sink: 14; opacity: 0; }
 .pv-sys__cardface { position: absolute; inset: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: calc(14 * var(--u)); background: #0b1222; box-shadow: 0 calc(30 * var(--u)) calc(40 * var(--u)) calc(-17 * var(--u)) rgba(0, 0, 0, 0.95); }
 .pv-sys__film { position: absolute; inset: 0; }
 .pv-sys__film > img, .pv-sys__film > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -194,13 +195,20 @@ body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state:
 @media (min-width: 640px) and (max-width: 899px) {
   .pv-sys { --u: max(0.7px, min(calc(100vw / 390), calc((var(--hero) - var(--text) - 156px) / 242))); }
   .pv-sys__card { --cy: 214; --lift: 0px; }
-  .pv-sys.is-aside .pv-sys__win { --lift: calc(62 * var(--u)); }
+  .pv-sys.is-aside .pv-sys__win { --lift: calc(168px + 234 * var(--u) - (var(--hero) - var(--text) - 84 * var(--u))); }
 }
 @media (max-width: 899px) and (max-height: 500px), (min-width: 640px) and (max-width: 899px) and (max-height: 730px) { .pv-sys { display: none; } }
 
 @media (min-width: 900px) {
   .pv-sys { --u: clamp(0.62px, min(calc(100vw / 1440), calc(var(--vh) / 900), calc((var(--hero) - 216px) / 652)), 1.5px); --w: 590; --h: 402; --bar: 34; --round: 14; --depth: 1500; top: auto; bottom: max(0px, calc(138px - 133 * var(--u))); left: calc(100% - var(--edge) - var(--hud) - 752 * var(--u)); width: calc(1440 * var(--u)); height: calc(900 * var(--u)); perspective-origin: 46% 44%; }
   .pv-sys__look, .pv-sys__sway { transform-origin: 72% 44%; }
+  /* Beim Scrollen wandert das vordere Fenster in die Projektbühne: Es verschiebt sich und wächst von seiner linken oberen Ecke aus. */
+  .pv-sys__from { position: absolute; left: calc(752 * var(--u)); top: calc(200 * var(--u)); width: calc(590 * var(--u)); height: 0; }
+  .pv-sys__dock { transform-origin: calc(752 * var(--u)) calc(200 * var(--u)); }
+  .pv-sys__turned { opacity: 0; transition: opacity 0.7s ease-in-out; }
+  .pv-sys.is-docked .pv-sys__turned { opacity: 1; }
+  /* Angekommen: Der Browser zeichnet das Fenster in seiner neuen Größe scharf nach. */
+  .pv-sys.is-landed .pv-sys__win { will-change: auto; }
   .pv-sys__win { transform-style: preserve-3d; }
   .pv-sys__face { box-shadow: none; }
   /* Rückseite: gibt dem Fenster eine Kante und wirft den Schatten. */
@@ -209,6 +217,7 @@ body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state:
   .pv-sys__glow { display: block; position: absolute; inset: -24% -22%; background: radial-gradient(34% 44% at 34% 48%, rgba(var(--warm), 0.6), transparent 100%), radial-gradient(34% 44% at 66% 54%, rgba(var(--cool), 0.3), transparent 100%); opacity: 0; transform: translateZ(calc(-70 * var(--u))); transition: opacity 0.9s ease-in-out; }
   .pv-sys__win.is-front .pv-sys__glow { opacity: 1; }
   .pv-sys__card { --cw: 160; --ch: 284; --cx: 1132; --cy: 420; --cz: 215; --lift: 0px; }
+  :is(.pv-sys.is-aside, .pv-sys.is-clear) .pv-sys__card { --cx: 1310; --sink: 20; }
   .pv-sys__cardface { border-radius: calc(16 * var(--u)); box-shadow: 0 calc(60 * var(--u)) calc(80 * var(--u)) calc(-34 * var(--u)) rgba(0, 0, 0, 0.95), 0 calc(20 * var(--u)) calc(40 * var(--u)) calc(-16 * var(--u)) rgba(0, 0, 0, 0.7); }
   .pv-sys__name { padding: calc(40 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); font-size: calc(12.5 * var(--u)); }
   .pv-sys__name small { margin-bottom: calc(3 * var(--u)); font-size: calc(9.5 * var(--u)); letter-spacing: 0.06em; }
@@ -228,7 +237,7 @@ body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state:
 /* ───── Schritte mit Studio-Fenster ───── */
 .pv-steps__grid { display: grid; gap: 22px; }
 .pv-steps__grid > * { min-width: 0; }
-.pv-steps__list { display: flex; gap: 8px; margin: 0 calc(var(--pm-gutter) * -1); padding: 2px var(--pm-gutter) 6px; overflow-x: auto; list-style: none; scrollbar-width: none; scroll-snap-type: x proximity; }
+.pv-steps__list { display: flex; gap: 8px; margin: 0 calc(var(--pm-gutter) * -1); padding: 2px var(--pm-gutter) 6px; overflow-x: auto; list-style: none; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pm-gutter); }
 .pv-steps__list::-webkit-scrollbar { display: none; }
 .pv-steps__list li { flex: none; scroll-snap-align: start; }
 .pv-step { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; overflow: hidden; border: 1px solid var(--pm-line-strong); border-radius: 999px; background: rgba(255, 255, 255, 0.7); color: var(--pm-text); font: inherit; text-align: left; cursor: pointer; transition: background 0.25s, border-color 0.25s, box-shadow 0.25s; }
@@ -238,7 +247,9 @@ body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state:
 .pv-step.is-active { border-color: #0b1222; background: #0b1222; color: #fff; box-shadow: 0 16px 34px -18px rgba(11, 18, 34, 0.7); }
 .pv-step.is-active .pv-step__no { background: #ff6b2c; color: #070b15; }
 .pv-step__timer { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: #ff6b2c; transform-origin: left; animation: pm-grow 6s linear both; }
-.pv-steps__current { margin-top: 20px; }
+/* Untereinander fällt der Schatten des Fensters kürzer aus, sonst liegt die kleine Zeile darunter im Dunkeln. */
+@media (max-width: 959px) { .pv-steps__demo .pv-win { box-shadow: 0 18px 30px -18px rgba(11, 18, 34, 0.55); } }
+.pv-steps__current { margin-top: 30px; }
 .pv-steps__count { margin-bottom: 8px; font: 500 11px/1.4 var(--pm-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--pm-orange); }
 .pv-steps__current h3 { margin-bottom: 8px; font: 700 1.3rem/1.25 var(--pm-body); }
 .pv-steps__current p:last-child { font-size: 15.5px; line-height: 1.65; color: var(--pm-muted); }
@@ -660,11 +671,6 @@ body:has(.pm) .cookie-reopen { display: none; }
 .pv-servicelinks a:hover, .pv-servicelinks a:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); }
 
 /* Referenzen: zwei Gruppen mit eigener Überschrift. */
-.pv-refs__group { max-width: 760px; margin-top: clamp(36px, 5vw, 64px); }
-.pv-refs__group:first-of-type { margin-top: 0; }
-.pv-refs__group .pm-h3 { margin-bottom: 10px; }
-.pv-refs__group + .pm-projects, .pv-refs__group + .pv-proof { margin-top: clamp(20px, 3vw, 32px); }
-@media (min-width: 1100px) { .pm-projects.pm-projects--five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } }
 .pv-refs--clients { padding-top: 0; }
 
 /* Kundenprojekt und Bewertungen nebeneinander. */

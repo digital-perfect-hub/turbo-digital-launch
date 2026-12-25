@@ -46,7 +46,7 @@ const GLYPHS = "▓▒░#$%&*/<>{}[]01ABCDEFXZ";
 
 // Überschrift, die sich beim ersten Sichtbarwerden von links nach rechts "entschlüsselt".
 // Screenreader lesen immer den fertigen Text; bei reduzierter Bewegung steht er sofort da.
-export const Decrypt = ({ text, className, as: Tag = "span" }: { text: string; className?: string; as?: "span" | "h2" | "h3" }) => {
+export const Decrypt = ({ text, id, className, as: Tag = "span" }: { text: string; id?: string; className?: string; as?: "span" | "h2" | "h3" }) => {
   const reduce = useReducedMotion();
   const [ref, seen] = useInViewOnce<HTMLSpanElement>("0px 0px -18% 0px");
   const [shown, setShown] = useState(reduce ? text : "");
@@ -78,7 +78,7 @@ export const Decrypt = ({ text, className, as: Tag = "span" }: { text: string; c
   }, [seen, reduce, text]);
 
   return (
-    <Tag className={className}>
+    <Tag id={id} className={className}>
       <span className="pm-sr">{text}</span>
       {/* Der unsichtbare Endtext hält die Größe fest, der laufende Text liegt darüber: kein Springen im Layout. */}
       <span ref={ref} aria-hidden="true" className="pm-dc">

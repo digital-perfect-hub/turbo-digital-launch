@@ -102,7 +102,7 @@
           };
         }
         if (location.pathname !== "/" || /[?&]design=classic/.test(location.search)) return;
-        var poster = "/media/studio/" + (window.matchMedia("(min-width: 900px)").matches ? "hero-film-wide" : "hero-film-tall") + ".webp";
+        var poster = "/media/studio/" + (window.matchMedia("(min-width: 900px)").matches ? "hero-film-quer" : "hero-film-hoch") + ".webp";
         var link = document.createElement("link");
         link.rel = "preload";
         link.as = "image";

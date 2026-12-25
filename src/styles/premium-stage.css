@@ -1,0 +1,293 @@
+/*
+ * Startseite unter dem Einstieg: Projektbühne, Leistungen mit Belegen, KI-Ablauf und Kundenarbeit.
+ * Baut auf premium-home.css und premium-v5.css auf. Die Fenster benutzen die Teile des Hero (.pv-sys__back, __face, __bar,
+ * __shot, __light): Dort steht, wie ein Fenster aussieht, hier stehen Größe und Platz.
+ */
+
+/* ───── Vom Einstieg zur Projektbühne ─────
+   Am Rechner stehen die Fenster in einem Raum, der beim Scrollen im Bild bleibt (sticky). Sein Weg endet an der Unterkante der
+   Fläche von RankScout; die Höhe des Wegs setzt Hero.tsx. --p ist eine Einheit der Projektbühne (Entwurf: 1360 breit, Telefon 370). */
+.pv-flight { position: relative; overflow-x: clip; --p: min(1.5px, calc((100vw - 20px) / 370)); }
+.pv-flight__track { position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: var(--hero); pointer-events: none; }
+.pv-flight__room { position: sticky; top: 0; height: var(--hero); }
+
+/* ───── Bauteil im Raum: Fenster, Telefon, Karte ───── */
+.pv-piece { --dy: 0; --dz: 0; --rx: 4deg; --ry: -15deg; position: absolute; left: 0; top: 0; display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); transform-origin: 0 0; transform: translate3d(calc(var(--x) * var(--u)), calc((var(--y) + var(--dy)) * var(--u)), calc((var(--z) + var(--dz)) * var(--u))) rotateX(var(--rx)) rotateY(var(--ry)); }
+.pv-piece--win { --bar: 24; --round: 12; --warm: 255, 190, 130; transform-style: preserve-3d; }
+.pv-piece--win .pv-sys__shot img { height: 100%; object-fit: cover; object-position: top; }
+.pv-piece--tel { overflow: hidden; border: calc(5 * var(--u)) solid #0a0f1d; border-radius: calc(20 * var(--u)); outline: 1px solid rgba(214, 224, 255, 0.4); background: #0a0f1d; box-shadow: 0 calc(26 * var(--u)) calc(34 * var(--u)) calc(-20 * var(--u)) rgba(0, 0, 0, 0.9), 0 calc(10 * var(--u)) calc(24 * var(--u)) calc(-12 * var(--u)) rgba(0, 0, 0, 0.6); }
+.pv-piece--tile { overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: calc(16 * var(--u)); background: #0b1222; box-shadow: 0 calc(26 * var(--u)) calc(34 * var(--u)) calc(-20 * var(--u)) #000, 0 calc(10 * var(--u)) calc(22 * var(--u)) calc(-10 * var(--u)) rgba(0, 0, 0, 0.7); }
+.pv-piece--tel img, .pv-piece--tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* ───── Projektbühne ───── */
+.pv-plat { position: relative; padding-block: clamp(64px, 8.6vw, 124px) clamp(72px, 9vw, 136px); scroll-margin-top: 24px; }
+.pv-plat__head { margin-bottom: clamp(28px, 3.6vw, 52px); }
+.pv-plat__head .pm-h2 { max-width: none; margin-bottom: 16px; line-height: 1.02; }
+.pv-plat__head .pm-textlink { margin-top: 14px; }
+
+.pv-pan { position: relative; width: calc(100% - 20px); max-width: 620px; margin-inline: auto; border-radius: 28px; }
+.pv-pan__bg { position: absolute; inset: 0; overflow: hidden; border: 1px solid var(--pm-line-strong); border-radius: inherit; background: #05070f; }
+.pv-pan__bg img { position: absolute; left: 0; bottom: 0; width: 100%; height: 74%; object-fit: cover; object-position: 50% 0; }
+.pv-pan__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #05070f 0, #05070f 26%, rgba(5, 7, 15, 0.82) 40%, rgba(5, 7, 15, 0.05) 62%, rgba(5, 7, 15, 0.7) 100%); }
+.pv-pan__text { position: relative; padding: 28px 22px 0; }
+.pv-pan__tag { display: inline-block; margin: 0; padding: 7px 12px; border-radius: 99px; background: var(--pm-orange); color: #070b15; font: 600 11px/1 var(--pm-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.pv-pan__text h3 { margin: 14px 0 12px; font: 800 clamp(3.4rem, 17vw, 5.4rem)/0.92 var(--pm-display); letter-spacing: -0.005em; text-transform: uppercase; color: var(--pm-text); }
+.pv-pan__text > p:not(.pv-pan__tag) { max-width: 46ch; font: 400 16px/1.55 var(--pm-body); color: #dbe2f0; }
+.pv-pan__areas { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.pv-pan__areas li { padding: 8px 12px; border: 1px solid rgba(214, 224, 255, 0.32); border-radius: 99px; background: rgba(7, 11, 21, 0.42); font: 500 13px/1 var(--pm-body); color: #eef2fa; }
+.pv-pan__links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 20px; }
+.pv-pan__site { display: inline-flex; align-items: center; gap: 6px; padding-block: 8px; font: 600 15.5px/1 var(--pm-body); color: var(--pm-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.pv-pan__site:hover { color: var(--pm-orange-hi); }
+
+/* Raum in der Fläche. Die Teile kommen beim Scrollen aus der Tiefe, --come läuft dabei von 0 bis 1. */
+.pv-pan__stage { --u: var(--p); --come: 1; position: relative; width: calc(370 * var(--p)); height: calc(404 * var(--p)); margin-inline: auto; perspective: calc(900 * var(--u)); perspective-origin: 54% 30%; pointer-events: none; }
+.pv-pan__stage .pv-piece { --far: 1; --dz: calc((var(--come) - 1) * 620 * var(--far)); --dy: calc((1 - var(--come)) * 130 * var(--far)); opacity: clamp(0, calc(var(--come) * 3.4 - var(--far) * 0.9), 1); }
+.pv-piece--rank { --w: 312; --h: 218; --x: 46; --y: 26; --z: -20; --ry: -16deg; --rx: 5deg; }
+.pv-piece--net { --w: 124; --h: 110; --x: 232; --y: 216; --z: 40; --ry: -16deg; --rx: 5deg; --far: 1.2; }
+.pv-piece--tel { --w: 104; --h: 224; --x: 20; --y: 150; --z: 60; --ry: -10deg; --rx: 3deg; --far: 1.45; }
+.pv-piece--ins { --w: 126; --h: 112; --x: 138; --y: 268; --z: 84; --ry: -14deg; --rx: 4deg; --far: 1.7; }
+
+.pv-pan--tier { --pm-text: #0b1222; --pm-muted: #47526a; --pm-line-strong: rgba(11, 18, 34, 0.22); margin-top: 60px; display: flex; flex-direction: column-reverse; }
+.pv-pan--tier .pv-pan__bg { border-color: rgba(255, 255, 255, 0.7); background: radial-gradient(70% 60% at 22% 74%, #f9dcc3 0, transparent 72%), linear-gradient(118deg, #fbe9dc 0, #fdf6ef 46%, #f6e7da 100%); }
+.pv-pan--tier .pv-pan__bg::after { content: none; }
+.pv-pan--tier .pv-pan__stage { height: calc(300 * var(--p)); }
+.pv-pan--tier .pv-pan__text > p:not(.pv-pan__tag) { color: #37415a; }
+.pv-pan--tier .pv-pan__areas li { border-color: rgba(11, 18, 34, 0.22); background: rgba(255, 255, 255, 0.7); color: #0b1222; }
+.pv-pan--tier .pm-btn { color: #fff; background: #0b1222; border-color: #0b1222; box-shadow: 0 16px 34px -18px rgba(11, 18, 34, 0.7); }
+.pv-pan--tier .pm-btn:hover { background: #18233d; border-color: #18233d; }
+.pv-pan--tier .pv-sys__back, .pv-pan--tier .pv-sys__face { box-shadow: 0 calc(38 * var(--u)) calc(50 * var(--u)) calc(-20 * var(--u)) rgba(92, 52, 24, 0.55), 0 calc(12 * var(--u)) calc(24 * var(--u)) calc(-10 * var(--u)) rgba(92, 52, 24, 0.4); }
+.pv-pan--tier .pv-sys__light { background: linear-gradient(205deg, rgba(255, 255, 255, 0.2), transparent 26%); }
+.pv-piece--tier { --w: 300; --h: 208; --x: 16; --y: 36; --z: -20; --ry: 15deg; --rx: 5deg; }
+.pv-piece--dog { --w: 192; --h: 140; --x: 164; --y: 170; --z: 50; --ry: 13deg; --rx: 4deg; --far: 1.4; --bar: 18; --round: 9; }
+
+/* Die drei übrigen Plattformen: jede vor der Szene, in der sie auch im Hero steht. */
+.pv-row { display: flex; gap: 12px; margin: 54px 0 0; padding: 6px 10px 18px; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scroll-padding-inline: 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pv-row::-webkit-scrollbar { display: none; }
+.pv-row > li { flex: 0 0 min(300px, 78vw); scroll-snap-align: start; }
+.pv-row .pv-tilt--card { --pv-tilt-radius: 26px; }
+.pv-mini { position: relative; display: block; height: 312px; overflow: hidden; border: 1px solid var(--pm-line-strong); border-radius: 26px; background: #0c1428; color: var(--pm-text); text-decoration: none; transition: border-color 0.3s; }
+.pv-mini:hover, .pv-mini:focus-visible { border-color: rgba(255, 140, 66, 0.75); }
+.pv-mini__scene { position: absolute; inset: 0 0 74px; }
+.pv-mini__scene img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--pm-ease); }
+.pv-mini__scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0c1428 0, rgba(12, 20, 40, 0.5) 24%, transparent 52%); }
+.pv-mini:hover .pv-mini__scene img { transform: scale(1.05); }
+.pv-mini__room { --u: 1px; position: absolute; inset: 0; perspective: 900px; perspective-origin: 60% 30%; }
+.pv-piece--mini { --w: 178; --h: 124; --x: 18; --y: 96; --z: 10; --ry: 16deg; --rx: 5deg; --bar: 18; --round: 9; transition: transform 0.7s var(--pm-ease); }
+.pv-mini:hover .pv-piece--mini, .pv-mini:focus-visible .pv-piece--mini { --z: 60; --ry: 8deg; --rx: 3deg; }
+.pv-mini__text { position: absolute; left: 20px; right: 70px; bottom: 20px; display: grid; gap: 5px; }
+.pv-mini__text strong { font: 800 1.9rem/1 var(--pm-display); text-transform: uppercase; }
+.pv-mini__text span { font: 400 14.5px/1.35 var(--pm-body); color: #bcc6db; }
+.pv-mini__go { position: absolute; right: 18px; bottom: 22px; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255, 255, 255, 0.36); border-radius: 50%; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+.pv-mini:hover .pv-mini__go, .pv-mini:focus-visible .pv-mini__go { background: var(--pm-orange); border-color: var(--pm-orange); color: #070b15; }
+
+@media (min-width: 640px) {
+  .pv-pan { max-width: calc(100% - 2 * var(--pm-gutter) + 40px); }
+  .pv-pan__text { padding: 40px 40px 0; }
+  .pv-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.7vw, 24px); max-width: calc(100% - 2 * var(--pm-gutter) + 40px); margin-inline: auto; padding: 0; overflow: visible; }
+}
+
+@media (min-width: 900px) {
+  .pv-flight { --p: min(1.15px, calc((100vw - 2 * var(--pm-gutter) + 40px) / 1360), max(1px, calc((var(--vh) - 90px) / 660))); }
+  .pv-plat__head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 20px 56px; align-items: end; }
+  .pv-plat__head .pm-h2 { margin-bottom: 0; font-size: clamp(2.6rem, calc(76 * var(--p)), 5.6rem); }
+  /* Rechts neben der Überschrift läuft das Fenster von RankScout vorbei. */
+  .is-docking .pv-plat__head { display: block; }
+  .is-docking .pv-plat__head > * { max-width: calc(548 * var(--p)); }
+  .is-docking .pv-plat__head .pm-h2 { margin-bottom: 18px; }
+
+  .pv-pan { display: flex; align-items: center; width: calc(1360 * var(--p)); min-height: max(540px, calc(660 * var(--p))); border-radius: calc(40 * var(--p)); }
+  .pv-pan__bg img { inset: 0; width: 100%; height: 100%; object-position: 50% 20%; }
+  .pv-pan__bg::after { background: linear-gradient(90deg, rgba(5, 7, 15, 0.96) 0, rgba(5, 7, 15, 0.82) 32%, rgba(5, 7, 15, 0.14) 62%, rgba(5, 7, 15, 0.24) 100%), linear-gradient(0deg, rgba(5, 7, 15, 0.92) 0, transparent 40%); }
+  .pv-pan__text { z-index: 1; width: calc(446 * var(--p)); margin-left: calc(64 * var(--p)); padding: 40px 0; }
+  .pv-pan__text h3 { margin: 20px 0 16px; font-size: calc(104 * var(--p)); }
+  .pv-pan__text > p:not(.pv-pan__tag) { font-size: clamp(16px, calc(18 * var(--p)), 19.5px); line-height: 1.6; }
+  .pv-pan__areas { gap: 8px; margin-top: 22px; }
+  .pv-pan__areas li { padding: 9px 14px; font-size: 14px; }
+  .pv-pan__links { margin-top: 28px; }
+  .pv-pan__stage { position: absolute; left: 0; top: calc(50% - 330 * var(--p)); width: calc(1360 * var(--p)); height: calc(660 * var(--p)); perspective: calc(1700 * var(--u)); perspective-origin: 60% 40%; }
+  .pv-pan__stage .pv-piece--win { --bar: 38; --round: 16; }
+  .pv-pan__stage .pv-piece--tel { border-width: calc(7 * var(--u)); border-radius: calc(32 * var(--u)); }
+  .pv-pan__stage .pv-piece--tile { border-radius: calc(22 * var(--u)); }
+  .pv-pan__stage .pv-piece--rank { --w: 710; --h: 474; --x: 590; --y: 74; --z: -20; --ry: -17deg; --rx: 6deg; }
+  .pv-pan__stage .pv-piece--net { --w: 222; --h: 196; --x: 1110; --y: 446; --z: 40; --ry: -17deg; --rx: 6deg; }
+  .pv-pan__stage .pv-piece--tel { --w: 182; --h: 393; --x: 548; --y: 292; --z: 110; --ry: -12deg; --rx: 3deg; }
+  .pv-pan__stage .pv-piece--ins { --w: 222; --h: 196; --x: 838; --y: 486; --z: 140; --ry: -15deg; --rx: 5deg; }
+  /* Hier landet das Fenster aus dem Hero (gemessen in Hero.tsx). */
+  .pv-pan__dock { position: absolute; left: calc(590 * var(--p)); top: calc(74 * var(--p)); width: calc(710 * var(--p)); height: 0; }
+
+  /* Über dem Raum der Fenster, damit deren Schatten nicht auf die helle Fläche fällt. */
+  .pv-pan--tier { z-index: 4; flex-direction: row; margin-top: calc(132 * var(--p)); min-height: max(500px, calc(560 * var(--p))); }
+  .pv-pan--tier .pv-pan__text { margin-left: auto; margin-right: calc(70 * var(--p)); width: calc(430 * var(--p)); }
+  .pv-pan--tier .pv-pan__stage { top: calc(50% - 280 * var(--p)); height: calc(560 * var(--p)); perspective-origin: 34% 40%; }
+  .pv-pan__stage .pv-piece--tier { --w: 700; --h: 474; --x: 40; --y: 40; --z: -20; --ry: 17deg; --rx: 6deg; }
+  .pv-pan__stage .pv-piece--dog { --w: 404; --h: 290; --x: 424; --y: 290; --z: 90; --ry: 14deg; --rx: 5deg; --bar: 30; --round: 14; }
+
+  .pv-row { margin-top: calc(84 * var(--p)); width: calc(1360 * var(--p)); }
+  .pv-mini { height: calc(348 * var(--p)); min-height: 300px; }
+  .pv-mini__room { --u: var(--p); perspective: calc(1100 * var(--p)); }
+  .pv-piece--mini { --w: 252; --h: 172; --x: 24; --y: 92; --bar: 22; --round: 11; }
+}
+
+/* Teile neben dem Fenster von RankScout, wenn es aus dem Hero angeflogen kommt: Plätze im Raum des Hero. */
+.pv-sys .pv-piece { opacity: 0; --dy: 80; --dz: -300; transition: transform 0.7s ease-in, opacity 0.35s ease-in; }
+.pv-sys .pv-piece--net { --w: 184; --h: 163; --x: 1184; --y: 509; --z: 82; --ry: -17deg; --rx: 5deg; }
+.pv-sys .pv-piece--tel { --w: 151; --h: 326; --x: 717; --y: 382; --z: 138; --ry: -12deg; --rx: 3deg; border-radius: calc(27 * var(--u)); border-width: calc(6 * var(--u)); }
+.pv-sys .pv-piece--ins { --w: 184; --h: 163; --x: 958; --y: 542; --z: 165; --ry: -15deg; --rx: 4deg; }
+.pv-sys .pv-piece--tile { border-radius: calc(18 * var(--u)); }
+.pv-sys.is-docked .pv-piece { opacity: 1; --dy: 0; --dz: 0; transition: transform 1.1s var(--after, 0s) cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s var(--after, 0s) ease-out; }
+.pv-sys.is-docked .pv-piece--tel { --after: 0.1s; }
+.pv-sys.is-docked .pv-piece--ins { --after: 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-piece--mini, .pv-mini__scene img { transition: none; }
+}
+
+/* ───── Leistungen: vier Bereiche mit Beleg ───── */
+.pv-serv { --p: min(1.5px, calc((100vw - 20px) / 370)); --f: var(--p); }
+.pv-fields { display: grid; gap: 12px; width: calc(100% - 20px); max-width: 620px; margin: 0 auto; padding: 0; list-style: none; perspective: 1600px; }
+.pv-fields > li > div { height: 100%; }
+.pv-field { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; height: 100%; min-height: calc(216 * var(--f)); padding: 22px 20px; overflow: hidden; border: 1px solid var(--pm-line-strong); border-radius: 28px; background: linear-gradient(150deg, #13203f, #0c1428 62%); color: var(--pm-text); text-decoration: none; transition: border-color 0.3s; }
+.pv-field:hover, .pv-field:focus-visible { border-color: rgba(255, 140, 66, 0.7); }
+.pv-field h3 { width: calc(202 * var(--f)); font: 800 calc(27.5 * var(--f))/0.98 var(--pm-display); text-transform: uppercase; }
+.pv-field p { width: 49%; margin: 10px 0 14px; font: 400 15px/1.5 var(--pm-body); color: #cbd4e6; }
+.pv-field__proof { display: none; }
+.pv-field__go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; font: 600 15px/1.3 var(--pm-body); color: var(--pm-orange-hi); }
+.pv-field__go svg { transition: transform 0.3s var(--pm-ease); }
+.pv-field:hover .pv-field__go svg { transform: translateX(4px); }
+/* Raum am rechten Rand der Karte. --f ist eine Einheit darin. */
+.pv-field__room { --u: var(--f); position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: calc(168 * var(--f)); perspective: calc(900 * var(--f)); perspective-origin: 20% 45%; pointer-events: none; }
+.pv-field__room .pv-piece { transition: transform 0.8s var(--pm-ease); }
+.pv-piece--front { --w: 226; --h: 156; --x: 9; --y: 64; --z: 24; --ry: -15deg; --rx: 4deg; --bar: 20; --round: 10; }
+.pv-piece--rear { --w: 214; --h: 150; --x: 36; --y: 18; --z: -50; --ry: -15deg; --rx: 4deg; --bar: 20; --round: 10; }
+.pv-piece--chip { --w: 114; --h: 46; --ry: -12deg; --rx: 3deg; display: grid; align-content: center; gap: calc(4 * var(--u)); padding: 0 calc(12 * var(--u)); border: 1px solid rgba(214, 224, 255, 0.24); border-radius: calc(12 * var(--u)); background: linear-gradient(160deg, #24345f, #141f3c); box-shadow: 0 calc(22 * var(--u)) calc(30 * var(--u)) calc(-14 * var(--u)) rgba(0, 0, 0, 0.9); font: 700 calc(11 * var(--u)) / 1.15 var(--pm-body); color: #fff; }
+.pv-piece--chip small { font: 500 calc(9 * var(--u)) / 1 var(--pm-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #b4c0da; }
+.pv-piece--chip.is-you { border-color: var(--pm-orange); background: linear-gradient(160deg, #50301f, #2c1c18); }
+.pv-piece--chip.is-you small { color: #ffc3a2; }
+.pv-piece--chip:nth-child(1) { --x: 34; --y: 12; --z: 0; }
+.pv-piece--chip:nth-child(2) { --x: 48; --y: 60; --z: 10; }
+.pv-piece--chip:nth-child(3) { --x: 18; --y: 108; --z: 34; }
+.pv-piece--chip:nth-child(4) { --x: 44; --y: 160; --z: 6; }
+.pv-piece--term { --w: 250; --h: 190; --x: 8; --y: 26; --z: 6; --ry: -14deg; --rx: 3deg; height: auto; }
+.pv-piece--term .pm-term { border-radius: calc(12 * var(--u)); box-shadow: 0 calc(40 * var(--u)) calc(50 * var(--u)) calc(-24 * var(--u)) #000; }
+.pv-piece--term .pm-term__body { gap: calc(6 * var(--u)); min-height: calc(150 * var(--u)); padding: calc(13 * var(--u)); overflow: hidden; font-size: calc(8.4 * var(--u)); }
+.pv-piece--term .pm-term__bar { padding: calc(8 * var(--u)) calc(11 * var(--u)); font-size: calc(8 * var(--u)); }
+.pv-piece--term .pm-term__bar i { width: calc(6 * var(--u)); height: calc(6 * var(--u)); }
+.pv-piece--term .pm-term__bar b, .pv-piece--term .pm-term__note { display: none; }
+.pv-piece--term .pm-term__cursor { width: calc(6 * var(--u)); height: calc(10 * var(--u)); }
+@media (hover: hover) {
+  .pv-field:hover .pv-piece--front, .pv-field:focus-visible .pv-piece--front { --dz: 34; --ry: -10deg; }
+  .pv-field:hover .pv-piece--rear, .pv-field:focus-visible .pv-piece--rear { --dy: -8; --ry: -11deg; }
+  .pv-field:hover .pv-piece--chip, .pv-field:focus-visible .pv-piece--chip { --dz: 20; --ry: -6deg; }
+  .pv-field:hover .pv-piece--term, .pv-field:focus-visible .pv-piece--term { --dz: 26; --ry: -9deg; }
+}
+.pv-serv .pv-servicelinks { margin-top: 24px; }
+
+/* ───── KI-Ablauf zum Ausprobieren ───── */
+.pv-run { position: relative; width: calc(100% - 20px); max-width: 620px; margin: clamp(48px, 6vw, 80px) auto 0; padding: 28px 20px 24px; border: 1px solid var(--pm-line-strong); border-radius: 28px; background: radial-gradient(70% 46% at 50% 100%, rgba(56, 104, 255, 0.3), transparent 74%), linear-gradient(160deg, #0c1a33, #080e1d 60%); }
+.pv-run__head h3 { font: 800 clamp(2.1rem, 9vw, 2.7rem)/0.98 var(--pm-display); text-transform: uppercase; }
+.pv-run__head p { max-width: 46ch; margin-top: 12px; font: 400 16px/1.55 var(--pm-body); color: #cbd4e6; }
+.pv-run__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pv-run__tabs button { min-height: 44px; padding: 0 18px; border: 1px solid rgba(214, 224, 255, 0.36); border-radius: 99px; background: transparent; color: var(--pm-text); font: 600 14.5px/1 var(--pm-body); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.pv-run__tabs button:hover { border-color: var(--pm-orange-hi); }
+.pv-run__tabs button[aria-pressed="true"] { border-color: var(--pm-orange); background: var(--pm-orange); color: #070b15; }
+/* Am Telefon läuft die Linie links nach unten, am Rechner waagrecht unter den Stationen. --at ist die Mitte der laufenden Station. */
+.pv-run__track { position: relative; margin-top: 24px; }
+.pv-run__list { display: grid; grid-auto-rows: 1fr; gap: 10px; margin: 0; padding: 0 0 0 42px; list-style: none; }
+.pv-run__stop { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-height: 116px; padding: 14px 16px; border: 1px solid rgba(214, 224, 255, 0.24); border-radius: 18px; background: linear-gradient(160deg, #1d2c54, #121c38); transition: transform 0.7s var(--pm-ease), opacity 0.5s, border-color 0.4s, background 0.4s; }
+.pv-run__stop small { font: 500 11px/1.3 var(--pm-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #b4c0da; }
+.pv-run__stop strong { font: 700 16.5px/1.25 var(--pm-body); color: #fff; }
+.pv-run__stop p { font: 400 14.5px/1.45 var(--pm-body); color: #cbd4e6; }
+.pv-run__stop.is-next { opacity: 0.74; }
+.pv-run__stop.is-now { border-color: rgba(255, 140, 66, 0.9); }
+.pv-run__stop.is-now.is-you { background: linear-gradient(160deg, #4a2c1e, #241a1d); }
+.pv-run__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-run__tags span { padding: 5px 10px; border-radius: 99px; background: rgba(120, 152, 255, 0.24); font: 500 12.5px/1.2 var(--pm-body); color: #e8edfa; }
+.pv-run__ok { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 4px; padding: 0 20px; border: 1px solid var(--pm-orange); border-radius: 6px; background: var(--pm-orange); color: #070b15; font: 700 15px/1 var(--pm-body); cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.pv-run__ok:hover { background: var(--pm-orange-hi); border-color: var(--pm-orange-hi); }
+.pv-run__ok[aria-disabled="true"] { border-color: rgba(214, 224, 255, 0.4); background: transparent; color: #fff; cursor: default; }
+.pv-run__stop.is-done .pv-run__ok { border-color: rgba(111, 211, 160, 0.6); color: var(--pm-ok); }
+.pv-run__line { position: absolute; left: 12px; top: 8px; bottom: 8px; width: 4px; border-radius: 4px; background: rgba(214, 224, 255, 0.2); }
+.pv-run__line i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #b8420e, var(--pm-orange)); transform: scaleY(var(--at)); transform-origin: 0 0; transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.pv-run__line b { position: absolute; left: 50%; top: calc(var(--at) * 100%); width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 5px solid #ff7a3d; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255, 107, 44, 0.25); transition: top 0.9s cubic-bezier(0.65, 0, 0.35, 1), left 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.pv-run__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; min-height: 44px; margin-top: 18px; }
+.pv-run__foot p { font: 400 12px/1.4 var(--pm-mono); color: #a9b5cd; }
+.pv-run__foot button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--pm-orange-hi); font: 600 14.5px/1 var(--pm-body); cursor: pointer; visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
+.pv-run__foot button.is-on { visibility: visible; opacity: 1; transition: opacity 0.4s; }
+.pv-run__foot button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 640px) {
+  .pv-serv { --f: 1.25px; }
+  .pv-fields, .pv-run { max-width: calc(100% - 2 * var(--pm-gutter) + 40px); }
+  .pv-field { min-height: 300px; padding: 32px; }
+  .pv-field h3 { width: 47%; font-size: 2.5rem; }
+  .pv-field p { width: 42%; margin-top: 14px; font-size: 17px; }
+  .pv-field__proof { display: block; margin-top: auto; padding-bottom: 10px; font: 400 12.5px/1.45 var(--pm-mono); color: #a9b5cd; }
+  .pv-field__proof + .pv-field__go { margin-top: 0; }
+  .pv-field__room { width: 48%; }
+  .pv-field__room .pv-piece--win { --w: 300; --h: 206; }
+  .pv-piece--front { --y: 70; }
+  .pv-run { padding: 36px 32px 28px; }
+}
+@media (min-width: 1100px) {
+  .pv-serv { --p: min(1.15px, calc((100vw - 2 * var(--pm-gutter) + 40px) / 1360)); --f: var(--p); }
+  .pv-fields, .pv-run { width: calc(1360 * var(--p)); max-width: none; }
+  .pv-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(24 * var(--p)); }
+  .pv-field { min-height: calc(380 * var(--p)); padding: calc(34 * var(--p)); border-radius: calc(32 * var(--p)); }
+  .pv-field h3 { width: calc(330 * var(--p)); font-size: calc(43 * var(--p)); }
+  .pv-field p { width: calc(284 * var(--p)); margin-top: 12px; font-size: clamp(15px, calc(16.5 * var(--p)), 18.5px); }
+  .pv-field__proof { max-width: calc(280 * var(--p)); }
+  .pv-field__room { width: calc(340 * var(--p)); perspective: calc(1400 * var(--p)); }
+  .pv-field__room .pv-piece--win { --bar: 28; --round: 13; }
+  .pv-field__room .pv-piece--front { --w: 446; --h: 306; --x: 10; --y: 132; --z: 40; }
+  .pv-field__room .pv-piece--rear { --w: 420; --h: 286; --x: 70; --y: 28; --z: -70; }
+  .pv-piece--chip { --w: 196; --h: 74; padding: 0 calc(16 * var(--u)); gap: calc(7 * var(--u)); font-size: calc(15 * var(--u)); border-radius: calc(16 * var(--u)); }
+  .pv-piece--chip small { font-size: calc(10.5 * var(--u)); }
+  .pv-piece--chip:nth-child(1) { --x: 46; --y: 26; --z: 0; }
+  .pv-piece--chip:nth-child(2) { --x: 118; --y: 108; --z: 20; }
+  .pv-piece--chip:nth-child(3) { --x: 20; --y: 190; --z: 56; }
+  .pv-piece--chip:nth-child(4) { --x: 108; --y: 274; --z: 10; }
+  .pv-piece--term { --w: 470; --x: 2; --y: 36; --z: 10; }
+  .pv-piece--term .pm-term__body { gap: calc(11 * var(--u)); min-height: calc(272 * var(--u)); padding: calc(20 * var(--u)) calc(18 * var(--u)); font-size: calc(12.6 * var(--u)); }
+  .pv-piece--term .pm-term__bar { padding: calc(12 * var(--u)) calc(16 * var(--u)); font-size: calc(11 * var(--u)); }
+  .pv-piece--term .pm-term__bar i { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
+  .pv-piece--term .pm-term__cursor { width: calc(8 * var(--u)); height: calc(15 * var(--u)); }
+
+  .pv-run { padding: calc(44 * var(--p)) calc(48 * var(--p)) calc(28 * var(--p)); border-radius: calc(40 * var(--p)); }
+  .pv-run__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .pv-run__head h3 { font-size: calc(58 * var(--p)); }
+  .pv-run__tabs { flex: none; margin: 0; }
+  .pv-run__track { margin-top: calc(40 * var(--p)); padding-bottom: calc(46 * var(--p)); perspective: calc(1500 * var(--p)); perspective-origin: 50% 40%; }
+  .pv-run__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(20 * var(--p)); padding: 0; transform-style: preserve-3d; }
+  .pv-run__stop { --turn: 0deg; --near: 0px; justify-content: flex-start; gap: 9px; min-height: calc(196 * var(--p)); padding: calc(20 * var(--p)) calc(20 * var(--p)) calc(22 * var(--p)); border-radius: calc(20 * var(--p)); box-shadow: 0 calc(38 * var(--p)) calc(46 * var(--p)) calc(-26 * var(--p)) rgba(0, 0, 0, 0.85); transform: rotateY(var(--turn)) translateZ(var(--near)); }
+  .pv-run__stop:nth-child(1) { --turn: 12deg; }
+  .pv-run__stop:nth-child(2) { --turn: 6deg; }
+  .pv-run__stop:nth-child(4) { --turn: -6deg; }
+  .pv-run__stop:nth-child(5) { --turn: -12deg; }
+  .pv-run__stop.is-now { --near: calc(46 * var(--p)); --turn: 0deg; }
+  .pv-run__stop strong { font-size: clamp(16px, calc(18 * var(--p)), 20px); }
+  .pv-run__line { left: 0; right: 0; top: auto; bottom: calc(14 * var(--p)); width: auto; height: 4px; }
+  .pv-run__line i { background: linear-gradient(90deg, #b8420e, var(--pm-orange)); transform: scaleX(var(--at)); }
+  .pv-run__line b { left: calc(var(--at) * 100%); top: 50%; }
+}
+
+/* ───── Kundenarbeit: Projekt breit, daneben die Bewertungen ───── */
+.pv-clients { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pv-clients > li > div { height: 100%; }
+.pv-client { height: 100%; border-radius: 18px; }
+.pv-tilt--card:has(.pv-client) { --pv-tilt-radius: 18px; }
+.pv-client .pv-client__text { margin-top: 8px; font-size: 15px; line-height: 1.55; color: #37415a; }
+.pv-client em { margin-top: 12px; }
+@media (min-width: 640px) {
+  .pv-client { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1.15fr) minmax(0, 1fr); }
+  .pv-client .pm-project__chrome { grid-column: 1 / -1; }
+  .pv-client .pm-project__shot { aspect-ratio: auto; min-height: 270px; border: 0; }
+  .pv-client .pm-project__shot img { position: absolute; inset: 0; }
+  .pv-client .pm-project__shot { position: relative; }
+  .pv-client .pm-project__meta { align-content: center; padding: 26px 28px; }
+  .pv-client .pm-project__meta strong { font-size: 2.1rem; }
+}
+@media (min-width: 900px) { .pv-proof--wide { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 14px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-field__room .pv-piece, .pv-field__go svg, .pv-run__stop, .pv-run__line i, .pv-run__line b { transition: none; }
+}

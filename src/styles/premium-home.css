@@ -602,7 +602,7 @@ body:has(.pm), body:has(.pm) #root { overflow-x: clip; }
 .pm { --pm-blue: #3868ff; --pm-line: rgba(190, 208, 255, 0.11); --pm-line-strong: rgba(190, 208, 255, 0.22); }
 
 /* Helle Fläche: kühles Weiß, dunkle Schrift, weiße Karten. Orange wird dunkler gesetzt, damit kleine Schrift lesbar bleibt. */
-.pm-light { --pm-text: #0b1222; --pm-muted: #505c75; --pm-line: rgba(11, 18, 34, 0.09); --pm-line-strong: rgba(11, 18, 34, 0.16); --pm-orange: #d9480f; --pm-orange-hi: #b93c0b; background: #f4f6fb; color: var(--pm-text); }
+.pm-light { --pm-text: #0b1222; --pm-muted: #505c75; --pm-line: rgba(11, 18, 34, 0.09); --pm-line-strong: rgba(11, 18, 34, 0.16); --pm-orange: #c2410c; --pm-orange-hi: #a9370a; background: #f4f6fb; color: var(--pm-text); }
 .pm-light::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 40% at 100% 0%, rgba(56, 104, 255, 0.08), transparent 70%), radial-gradient(40% 40% at 0% 100%, rgba(255, 107, 44, 0.05), transparent 70%); }
 .pm-light > * { position: relative; }
 .pm-light :is(h1, h2, h3) { color: var(--pm-text); }

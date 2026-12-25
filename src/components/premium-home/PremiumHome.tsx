@@ -1,14 +1,13 @@
-import { Suspense, lazy, startTransition, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, startTransition, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react";
-import { HeroCopy } from "./HeroCopy";
-import { HeroSystems } from "./HeroSystems";
-import { FilmStage, VIDEO_TEST, useMinWidth } from "./media";
+import { HeroAndPlatforms } from "./Hero";
+import { VIDEO_TEST } from "./media";
 import { Depth, Reveal, Tilt } from "./motion";
-import { OpsServices } from "./OpsSection";
 import { PRICING_RELEASED, PricingSection, usePricing } from "./Pricing";
+import { Services } from "./Services";
 import { CreatorGallery, FreeWorlds } from "./Showcase";
+import { StudioSteps } from "./StudioSteps";
 import { requestInterest } from "./AppShell";
 import { PremiumContact, PremiumShell } from "./Shell";
 import { useQuery } from "@tanstack/react-query";
@@ -16,47 +15,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSiteContext } from "@/context/SiteContext";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_ID } from "@/lib/site";
-import { CLIENT_PROJECTS, COST_POINTS, FOUNDER, GOOGLE_PROFILE, HERO_NOTE, HERO_TALL, HERO_WIDE, MODEL_FAMILIES, OWN_PLATFORMS, STUDIO_SHORT } from "./content";
+import { CLIENT_PROJECTS, COST_POINTS, FOUNDER, GOOGLE_PROFILE, MODEL_FAMILIES } from "./content";
+import "@/styles/premium-stage.css";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
 const VideoProbe = lazy(() => import("./VideoProbe"));
-
-const pad = (value: number) => String(value).padStart(2, "0");
-
-// Hero: Der Einstieg spricht für die Dachmarke. Dahinter läuft ein Film aus Creator Studio (am Rechner Querformat, am Telefon
-// Hochformat), davor stehen unsere eigenen Plattformen als Fenster im Raum, je Kapitel eine vorn. Beim Scrollen zieht sich die
-// Filmfläche wie ein Fenster zurück, die Plattformen steigen etwas schneller, der Text fährt nach oben weg.
-const Hero = () => {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const wide = useMinWidth(900);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
-  const radius = useTransform(scrollYProgress, [0, 0.6], [0, 40]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
-  // Als Funktion, nicht als Wertepaare: Dafür nimmt framer-motion eine Zeitleiste des Browsers und misst sie über die ganze Seite
-  // statt über den Einstieg, weil dessen Element beim Aufbau noch fehlt. Der Text blieb dadurch in Chrome fast voll sichtbar.
-  // Auf niedrigen Bildschirmen ist der Einstieg höher als das Fenster: Dort beginnt das Ausblenden erst, wenn der Text ganz zu sehen war.
-  const copyFade = useTransform(scrollYProgress, (progress) => {
-    const below = ref.current ? Math.max(0, 1 - window.innerHeight / ref.current.offsetHeight) : 0;
-    return 1 - Math.min(1, Math.max(0, progress - below) / 0.65);
-  });
-  const lift = useTransform(scrollYProgress, [0, 1], [0, -130]);
-  const reel = wide ? HERO_WIDE : HERO_TALL;
-
-  return (
-    <section ref={ref} className="pv-hero" aria-labelledby="pm-h1">
-      <motion.div className="pv-hero__film" style={reduce ? undefined : { scale, borderRadius: radius }}>
-        <FilmStage key={wide ? "wide" : "tall"} reel={reel} note={HERO_NOTE}>
-          {(stage) => <HeroSystems films={reel.films} wide={wide} lift={reduce ? undefined : lift} {...stage} />}
-        </FilmStage>
-      </motion.div>
-      <motion.div className="pm-wrap pv-hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyFade }}>
-        <HeroCopy />
-      </motion.div>
-    </section>
-  );
-};
 
 const Ticker = () => (
   <div className="pm-ticker" role="group" aria-label="Über die Higgsfield-API angebundene Modelle">
@@ -78,8 +41,8 @@ const Ticker = () => (
   </div>
 );
 
-// Creator Studio auf der Startseite: unser eigenes Produkt, kurz vorgestellt. Die Galerie, die freien Videos und die
-// Kostenkontrolle folgen direkt darunter; die sieben Schritte der Oberfläche stehen auf der Produktseite.
+// Creator Studio auf der Startseite: unser eigenes Produkt, kurz vorgestellt. Direkt darunter folgen die sieben Schritte der
+// Oberfläche zum Durchklicken, die Galerie und die freien Videos. Die Kostenkontrolle steht auf der Produktseite.
 const StudioIntro = () => (
   <>
     <section id="creator-studio" className="pm-section pm-light" aria-labelledby="pm-studio-title">
@@ -106,25 +69,6 @@ const StudioIntro = () => (
       </div>
     </section>
     <Ticker />
-    <section className="pm-section pv-flow" aria-labelledby="pm-studio-steps">
-      <div className="pm-wrap">
-        <Reveal>
-          <p className="pm-kicker">So arbeitest du damit</p>
-          <h2 id="pm-studio-steps" className="pm-h2">Vom ersten Bild bis zum fertigen Beitrag.</h2>
-        </Reveal>
-        <ol className="pm-flow">
-          {STUDIO_SHORT.map((step, index) => (
-            <li key={step.title}>
-              <Depth delay={index * 0.07} className="pm-flow__item">
-                <span className="pm-flow__no" aria-hidden="true">{pad(index + 1)}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </Depth>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
   </>
 );
 
@@ -172,13 +116,10 @@ const CurrentCost = () => (
   </section>
 );
 
-type Project = (typeof OWN_PLATFORMS)[number] | (typeof CLIENT_PROJECTS)[number];
-
-// Eine Referenz als Karte mit Fensterrahmen. Eigene Seiten (Creator Studio) öffnen im selben Fenster, fremde in einem neuen.
-const ProjectCard = ({ project }: { project: Project }) => {
-  const internal = project.href.startsWith("/");
-  const body = (
-    <>
+// Ein Kundenprojekt als breite Karte mit Fensterrahmen, öffnet in einem neuen Fenster.
+const ClientProject = ({ project }: { project: (typeof CLIENT_PROJECTS)[number] }) => (
+  <Tilt className="pv-tilt--card" max={4}>
+    <a className="pm-project pv-client" href={project.href} target="_blank" rel="noopener noreferrer">
       <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
       <span className="pm-project__shot">
         <img src={project.image} alt={`Ansicht von ${project.name}`} loading="lazy" decoding="async" />
@@ -186,20 +127,12 @@ const ProjectCard = ({ project }: { project: Project }) => {
       <span className="pm-project__meta">
         <strong>{project.name}</strong>
         <span>{project.kind}</span>
-        <em>{internal ? "Zur Produktseite" : project.host} <ArrowUpRight size={14} aria-hidden="true" /></em>
+        <span className="pv-client__text">{project.text}</span>
+        <em>{project.host} <ArrowUpRight size={14} aria-hidden="true" /></em>
       </span>
-    </>
-  );
-  return (
-    <Tilt className="pv-tilt--card" max={7}>
-      {internal ? (
-        <Link className="pm-project" to={project.href}>{body}</Link>
-      ) : (
-        <a className="pm-project" href={project.href} target="_blank" rel="noopener noreferrer">{body}</a>
-      )}
-    </Tilt>
-  );
-};
+    </a>
+  </Tilt>
+);
 
 // Bewertungen aus dem Google-Unternehmensprofil: nur die Summe mit Datum und der Verweis auf das Profil, keine Zitate.
 export const TrustCard = () => (
@@ -215,7 +148,7 @@ export const TrustCard = () => (
   </a>
 );
 
-export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, Rechner, redaktionelle Systeme, Zahlungsabwicklung und KI.";
+export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, redaktionelle Systeme, Zahlungsabwicklung und KI.";
 export const CLIENTS_TEXT = "Für Kunden arbeiten wir an Websites, Onlineshops und Sichtbarkeit. Ihre Rückmeldungen stehen hier und öffentlich in unserem Google-Unternehmensprofil.";
 
 type Voice = { name: string; role: string; text: string };
@@ -269,45 +202,25 @@ export const ClientVoices = () => {
   );
 };
 
-// Referenzen in zwei Gruppen: was wir selbst betreiben und was wir für Kunden umgesetzt haben. Daneben die Bewertungen.
-export const ProjectsSection = ({ more = true }: { more?: boolean }) => (
-  <section id="projekte" className="pm-section pm-light" aria-labelledby="pm-projects-title">
+// Kundenarbeit für sich, getrennt von den eigenen Plattformen (Projektbühne): Projekt, Bewertungen, Kundenstimmen.
+const ClientsSection = () => (
+  <section id="kunden" className="pm-section pm-light" aria-labelledby="pm-clients-title">
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
           <p className="pm-kicker">Referenzen</p>
-          <h2 id="pm-projects-title" className="pm-h2">Gebaut, betrieben, überprüfbar.</h2>
+          <h2 id="pm-clients-title" className="pm-h2">Kundenprojekte und Kundenstimmen.</h2>
         </Reveal>
         <Reveal delay={0.08}>
-          <p className="pm-body">Alle Projekte sind online und einsehbar. Einen Teil betreiben wir selbst, den anderen haben wir für Kunden umgesetzt.</p>
-          {more ? <Link className="pm-textlink" to="/projekte">Alle Referenzen im Detail <ArrowRight size={16} aria-hidden="true" /></Link> : null}
+          <p className="pm-body">{CLIENTS_TEXT}</p>
         </Reveal>
       </div>
-
-      <Reveal className="pv-refs__group">
-        <h3 className="pm-h3">Eigene Plattformen</h3>
-        <p className="pm-body">{OWN_PLATFORMS_TEXT}</p>
-      </Reveal>
-      <ul className="pm-projects pm-projects--five">
-        {OWN_PLATFORMS.map((project, index) => (
-          <li key={project.name}>
-            <Depth delay={index * 0.06}>
-              <ProjectCard project={project} />
-            </Depth>
-          </li>
-        ))}
-      </ul>
-
-      <Reveal className="pv-refs__group">
-        <h3 className="pm-h3">Kundenprojekte und Kundenstimmen</h3>
-        <p className="pm-body">{CLIENTS_TEXT}</p>
-      </Reveal>
-      <div className="pv-proof">
-        <ul className="pm-projects pv-proof__list">
+      <div className="pv-proof pv-proof--wide">
+        <ul className="pv-clients">
           {CLIENT_PROJECTS.map((project, index) => (
             <li key={project.name}>
               <Depth delay={index * 0.06}>
-                <ProjectCard project={project} />
+                <ClientProject project={project} />
               </Depth>
             </li>
           ))}
@@ -390,19 +303,19 @@ const PremiumHome = () => {
       events.forEach((name) => window.removeEventListener(name, stop));
     };
   }, [rest]);
-  // Reihenfolge: Dachmarke, vier Bereiche, Creator Studio als eigenes Produkt, Referenzen mit Bewertungen, Gründer, Kontakt.
+  // Reihenfolge: Dachmarke mit eigenen Plattformen, vier Bereiche mit KI-Ablauf, Creator Studio, Kundenarbeit, Gründer, Kontakt.
   return (
     <PremiumShell>
       {VIDEO_TEST ? <Suspense fallback={null}><VideoProbe /></Suspense> : null}
-      <Hero />
+      <HeroAndPlatforms rest={rest} />
       {rest ? (
         <>
-          <OpsServices />
+          <Services />
           <StudioIntro />
+          <StudioSteps />
           <CreatorGallery ring={false} />
           <FreeWorlds />
-          <CostSection />
-          <ProjectsSection />
+          <ClientsSection />
           <FounderSection />
           <PremiumContact />
         </>
