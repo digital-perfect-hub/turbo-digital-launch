@@ -325,6 +325,10 @@ const chapterAt = (reel: Reel, time: number) => {
 // Die Fenster brauchen länger als die Überblendung im Film; sie gehen deshalb um diese Zeit früher los.
 const AHEAD = 0.5;
 
+// Der Film hat 24 Bilder pro Sekunde. Die Abspielzeit bei jedem Bild des Bildschirms abzufragen bringt nichts und hält ein Telefon
+// dauernd beschäftigt.
+const TICK = 33;
+
 /** Kapitel, dessen Landschaft zu dieser Abspielzeit frei zu sehen sein soll (siehe `open` in content.ts), sonst -1. */
 const openAt = (reel: Reel, time: number, again: boolean) =>
   reel.films.findIndex(({ cue, open }) => {
@@ -392,6 +396,7 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
     let free = false;
     let last = 0;
     let again = false;
+    let timer = 0;
     const tick = () => {
       const node = video.current;
       // Wartet die Auswahl noch auf die Metadaten, steht die Abspielzeit auf null: Das gewählte Kapitel bleibt solange stehen.
@@ -423,10 +428,13 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
         const to = index + 1 < total ? films[index + 1].cue : reel.wrap;
         if (bar) bar.style.transform = `scaleX(${time >= reel.wrap ? 0 : clamp01((time - from) / (to - from))})`;
       }
-      frame = window.requestAnimationFrame(tick);
+      timer = window.setTimeout(() => {
+        frame = window.requestAnimationFrame(tick);
+      }, TICK);
     };
     frame = window.requestAnimationFrame(tick);
     return () => {
+      window.clearTimeout(timer);
       window.cancelAnimationFrame(frame);
       setOpen(false);
     };

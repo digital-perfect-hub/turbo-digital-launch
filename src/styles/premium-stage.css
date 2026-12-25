@@ -157,6 +157,8 @@
 /* Raum am rechten Rand der Karte. --f ist eine Einheit darin. */
 .pv-field__room { --u: var(--f); position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: calc(168 * var(--f)); perspective: calc(900 * var(--f)); perspective-origin: 20% 45%; pointer-events: none; }
 .pv-field__room .pv-piece { transition: transform 0.8s var(--pm-ease); }
+/* Die Ansichten rechnet der Browser erst durch, wenn sie in die Nähe des Bildschirms kommen. Die Größe des Raums hängt nicht davon ab. */
+.pv-field__room { content-visibility: auto; }
 .pv-piece--front { --w: 226; --h: 156; --x: 9; --y: 64; --z: 24; --ry: -15deg; --rx: 4deg; --bar: 20; --round: 10; }
 .pv-piece--rear { --w: 214; --h: 150; --x: 36; --y: 18; --z: -50; --ry: -15deg; --rx: 4deg; --bar: 20; --round: 10; }
 .pv-piece--chip { --w: 114; --h: 46; --ry: -12deg; --rx: 3deg; display: grid; align-content: center; gap: calc(4 * var(--u)); padding: 0 calc(12 * var(--u)); border: 1px solid rgba(214, 224, 255, 0.24); border-radius: calc(12 * var(--u)); background: linear-gradient(160deg, #24345f, #141f3c); box-shadow: 0 calc(22 * var(--u)) calc(30 * var(--u)) calc(-14 * var(--u)) rgba(0, 0, 0, 0.9); font: 700 calc(11 * var(--u)) / 1.15 var(--pm-body); color: #fff; }

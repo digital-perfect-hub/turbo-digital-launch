@@ -257,20 +257,24 @@ export const FounderSection = () => (
 );
 
 // Erst der Hero, dann der Rest. Die ganze Seite auf einmal aufzubauen hält ein Telefon über eine Sekunde lang fest, und so lange
-// startet auch der Film nicht. Der Rest folgt gleich nach dem ersten Bild als unterbrechbare Arbeit; bis dahin hält ein Platzhalter
-// die Höhe, damit die Fußzeile nicht unter dem Hero aufblitzt.
+// startet auch der Film nicht. Der Rest folgt gleich nach dem ersten Bild als unterbrechbare Arbeit, in drei Schritten, damit
+// dazwischen Platz für den Film und die erste Berührung ist. Bis dahin hält ein Platzhalter die Höhe, damit die Fußzeile nicht
+// unter dem Hero aufblitzt.
 const PremiumHome = () => {
-  const [rest, setRest] = useState(false);
+  // 0: nur der Einstieg, 1: dazu Projektbühne und Leistungen, 2: dazu Creator Studio, 3: die ganze Seite
+  const [step, setStep] = useState(0);
+  const rest = step === 3;
   useEffect(() => {
+    if (step === 3) return;
     let timer = 0;
     const frame = window.requestAnimationFrame(() => {
-      timer = window.setTimeout(() => startTransition(() => setRest(true)), 0);
+      timer = window.setTimeout(() => startTransition(() => setStep(step + 1)), 0);
     });
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [step]);
   // Ein Link auf einen Abschnitt (zum Beispiel /#kontakt) findet sein Ziel erst, wenn der Rest steht. Bilder und Abschnitte darüber
   // bekommen ihre Höhe erst nach und nach: Das Ziel wird nachgeführt, bis die Seite ruhig ist oder die Person selbst scrollt.
   useEffect(() => {
@@ -307,13 +311,17 @@ const PremiumHome = () => {
   return (
     <PremiumShell>
       {VIDEO_TEST ? <Suspense fallback={null}><VideoProbe /></Suspense> : null}
-      <HeroAndPlatforms rest={rest} />
-      {rest ? (
+      <HeroAndPlatforms rest={step > 0} />
+      {step > 0 ? <Services /> : null}
+      {step > 1 ? (
         <>
-          <Services />
           <StudioIntro />
           <StudioSteps />
           <CreatorGallery ring={false} />
+        </>
+      ) : null}
+      {rest ? (
+        <>
           <FreeWorlds />
           <ClientsSection />
           <FounderSection />
