@@ -275,6 +275,8 @@ body:has(.pm), body:has(.pm) #root { overflow-x: clip; }
 .pm-dock a.is-active { color: var(--pm-text); background: rgba(255, 255, 255, 0.06); }
 .pm-dock a.is-active svg { color: var(--pm-orange); filter: drop-shadow(0 0 6px rgba(255, 107, 44, 0.7)); }
 .pm-dock .pm-dock__cta { display: flex; align-items: center; gap: 7px; height: 46px; padding: 0 14px; margin-left: 4px; background: var(--pm-orange); color: #070b15; font: 700 13px/1 var(--pm-body); box-shadow: 0 10px 26px -10px rgba(255, 107, 44, 0.9); }
+/* Unter 360 px reicht der Platz nicht für alle Wörter: Die Anfrage zeigt nur ihr Zeichen, der Name bleibt für Vorleser. */
+@media (max-width: 359px) { .pm-dock .pm-dock__cta { justify-content: center; gap: 0; width: 46px; padding: 0; font-size: 0; } }
 @media (min-width: 1024px) { .pm-dock { display: none; } }
 /* Support-Knopf über die Tab-Leiste heben, solange sie sichtbar ist */
 @media (max-width: 1023px) {

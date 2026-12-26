@@ -355,7 +355,7 @@ const useTyped = (text: string, enabled: boolean) => {
 const WORLD_FACTS = [
   { icon: Type, title: "Aus einem Satz", text: "Du beschreibst, was zu sehen sein soll. Das Studio erzeugt daraus ein Video im Quer- oder Hochformat." },
   { icon: ImagePlay, title: "Oder aus einem Bild", text: "Ein eigenes Bild oder eines aus deiner Bibliothek dient als Startbild für das Video." },
-  { icon: FilmIcon, title: "Weiterverwenden", text: "Freie Videos liegen in derselben Bibliothek. Du kannst sie schneiden, mit Creator-Clips kombinieren und einplanen." },
+  { icon: FilmIcon, title: "Weiterverwenden", text: "Freie Videos liegen in derselben Bibliothek. Du mischst sie mit Creator-Clips, und das Studio schneidet daraus ein fertiges Video." },
 ] as const;
 
 /** Fünf freie Videos, die aus je einem Satz entstanden sind. Am Ende eines Videos geht es von selbst zum nächsten, bis jemand wählt. */

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import * as content from "@/components/premium-home/content";
 import { PREMIUM_PAGES } from "@/components/premium-home/pages";
 
-const { CLIENT_PROJECTS, FIELDS, FLOWS, FLOW_STATIONS, GROUP_LABEL, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PROJECTS } = content;
+const { AUTOMATIONS, AUTO_STATIONS, CLIENT_PROJECTS, FIELDS, GROUPS, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PRODUCTION, PROJECTS, SYSTEM_NODES } = content;
 
 // Alle Medienpfade, die irgendwo in den Inhalten stehen, auch in verschachtelten Listen.
 const mediaPaths = (value: unknown, found = new Set<string>()): Set<string> => {
@@ -21,8 +21,13 @@ const reachable = (href: string) => /^https:\/\//.test(href) || Object.keys(PREM
 
 describe("Inhalte der Startseite", () => {
   it("beginnt am Telefon mit Maria in Creator Studio, am Rechner mit RankScout", () => {
-    expect(HERO_TALL.films.map((film) => film.id)).toEqual(["creator-studio", "rank-scout", "tiertarif", "pudel-schulz", "sternencode"]);
-    expect(HERO_WIDE.films.map((film) => film.id)).toEqual(["rank-scout", "tiertarif", "creator-studio", "pudel-schulz", "sternencode"]);
+    expect(HERO_TALL.films.map((film) => film.id)).toEqual(["creator-studio", "rank-scout", "tiertarif", "pudel-schulz", "media-bro"]);
+    expect(HERO_WIDE.films.map((film) => film.id)).toEqual(["rank-scout", "tiertarif", "creator-studio", "pudel-schulz", "media-bro"]);
+  });
+
+  it("zeigt im Einstieg nur eigene Plattformen, denn darüber steht „Unser eigenes Portfolio“", () => {
+    const own = PROJECTS.filter((project) => project.group === "own").map((project) => project.id);
+    [...HERO_TALL.films, ...HERO_WIDE.films].forEach((film) => expect(own).toContain(film.id));
   });
 
   it("hat aufsteigende Kapitel, die vor dem Ende des Films beginnen", () => {
@@ -55,10 +60,11 @@ describe("Inhalte der Startseite", () => {
 
   it("enthält alle zehn Projekte, jedes mit Aufgabe, Umfang und Anteil", () => {
     expect(PROJECTS.map((project) => project.id)).toEqual([
-      "rank-scout", "tiertarif", "creator-studio", "pudel-schulz", "sternencode", "media-bro", "pv-lead-system", "mm-pools", "seedsnmore", "kraftstamm",
+      "creator-studio", "rank-scout", "tiertarif", "pudel-schulz", "media-bro", "pv-lead-system", "sternencode", "mm-pools", "seedsnmore", "kraftstamm",
     ]);
+    expect(PROJECTS.filter((project) => project.group === "client").map((project) => project.id)).toEqual(["sternencode", "mm-pools", "seedsnmore", "kraftstamm"]);
     PROJECTS.forEach((project) => {
-      expect(Object.keys(GROUP_LABEL)).toContain(project.group);
+      expect(GROUPS.map((group) => group.key)).toContain(project.group);
       expect(project.problem.length).toBeGreaterThan(40);
       expect(project.built.length).toBeGreaterThan(1);
       expect(project.share.length).toBeGreaterThan(10);
@@ -71,8 +77,28 @@ describe("Inhalte der Startseite", () => {
     expect(OWN_PLATFORMS.length + CLIENT_PROJECTS.length).toBeGreaterThan(7);
   });
 
-  it("zeigt je Beispielablauf fünf Stationen und die Freigabe an vierter Stelle", () => {
-    expect(FLOW_STATIONS[3]).toBe("Du entscheidest");
-    FLOWS.forEach((flow) => expect(flow.steps).toHaveLength(FLOW_STATIONS.length));
+  it("zeigt je Automatisierung einen Schritt pro Station und echte Ergebnisse", () => {
+    expect(AUTOMATIONS.map((item) => item.key)).toEqual(["facebook", "pinterest"]);
+    AUTOMATIONS.forEach((item) => {
+      expect(item.steps).toHaveLength(AUTO_STATIONS.length);
+      expect(item.results.length).toBeGreaterThan(2);
+      item.results.forEach((result) => expect(result.when).toMatch(/^\d{2}\.\d{2}\.\d{4}/));
+    });
+  });
+
+  it("verbindet in der Aufbau-Grafik nur Bausteine, die es gibt, und hängt jedes Projekt an Digital-Perfect", () => {
+    const ids = SYSTEM_NODES.map((node) => node.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    SYSTEM_NODES.forEach((node) => {
+      expect(node.links.length).toBeGreaterThan(0);
+      node.links.forEach((link) => expect(ids).toContain(link));
+      expect(node.links).not.toContain(node.id);
+    });
+    PROJECTS.forEach((project) => expect(SYSTEM_NODES.find((node) => node.id === project.id)?.links).toContain("digital-perfect"));
+  });
+
+  it("mischt in der gezeigten Produktion Szenen mit Maria und freie Szenen", () => {
+    expect(new Set(PRODUCTION.scenes.map((scene) => scene.kind)).size).toBe(2);
+    expect(PRODUCTION.seconds % PRODUCTION.scenes.length).toBe(0);
   });
 });

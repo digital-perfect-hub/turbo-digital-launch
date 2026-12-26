@@ -13,8 +13,8 @@ const Bar = ({ host }: { host: string }) => (
   <span className="pv-sys__bar" aria-hidden="true"><i /><i /><i /><b>{host}</b></span>
 );
 
-const Shot = ({ view, sizes, alt = "" }: { view: View; sizes: string; alt?: string }) => (
-  <img loading="lazy" src={view.shotSmall} srcSet={`${view.shotSmall} 720w, ${view.shot} 1280w`} sizes={sizes} alt={alt} width={1280} height={800} decoding="async" draggable={false} />
+const Shot = ({ view, sizes, alt = "", soon = false }: { view: View; sizes: string; alt?: string; soon?: boolean }) => (
+  <img loading={soon ? "eager" : "lazy"} src={view.shotSmall} srcSet={`${view.shotSmall} 720w, ${view.shot} 1280w`} sizes={sizes} alt={alt} width={1280} height={800} decoding="async" draggable={false} />
 );
 
 export const Frame = ({ view, sizes, className }: { view: View; sizes: string; className?: string }) => (
@@ -24,22 +24,46 @@ export const Frame = ({ view, sizes, className }: { view: View; sizes: string; c
   </span>
 );
 
-/** Großes Fenster der Projektbühne: kommt aus der Tiefe wie im Hero, sobald sein Platz im Bild ist, und bleibt dann stehen. */
-export const StageWindow = ({ view, light }: { view: View; light: string }) => {
+/**
+ * Großes Fenster der Projektbühne. Beim ersten Projekt kommt es aus der Tiefe wie im Hero, sobald sein Platz im Bild ist, bei den
+ * übrigen steht es schon da (`calm`): Dort bewegt sich nur die Reihe. `soon` lädt die Ansicht, bevor sie ins Bild kommt.
+ */
+export const StageWindow = ({ view, light, calm = false, soon = false }: { view: View; light: string; calm?: boolean; soon?: boolean }) => {
   const [ref, seen] = useInViewOnce<HTMLDivElement>("0px 0px -20% 0px");
   return (
-    <div ref={ref} className="pv-pan__stage" role="img" aria-label={`Ansicht von ${view.name}`} style={{ "--warm": light } as CSSProperties}>
-      <span className={`pv-sys__win${seen ? " is-here" : ""}`}>
+    <div ref={ref} className={`pv-pan__stage${calm ? " is-calm" : ""}`} role="img" aria-label={`Ansicht von ${view.name}`} style={{ "--warm": light } as CSSProperties}>
+      <span className={`pv-sys__win${seen || calm ? " is-here" : ""}`}>
         <span className="pv-sys__back" />
         <span className="pv-sys__face">
           <Bar host={view.host} />
-          <span className="pv-sys__shot"><Shot view={view} sizes="(min-width: 900px) 52vw, 86vw" /></span>
+          <span className="pv-sys__shot"><Shot view={view} soon={soon} sizes="(min-width: 900px) 52vw, 86vw" /></span>
           <span className="pv-sys__light" />
         </span>
       </span>
     </div>
   );
 };
+
+/**
+ * Platz, auf dem am Rechner das Fenster aus dem Hero landet. Sobald die Projektreihe sich bewegt (`handed`), steht hier dasselbe
+ * Fenster an derselben Stelle; war es noch unterwegs, blendet es ein (`soft`). Blickpunkt und Tiefe setzt Hero.tsx.
+ */
+export const DockPlace = ({ view, light, handed, soft }: { view: View; light: string; handed: boolean; soft: boolean }) => (
+  <div className="pv-pan__stage" role="img" aria-label={`Ansicht von ${view.name}`} style={{ "--warm": light } as CSSProperties}>
+    <span className="pv-pan__dock">
+      {handed ? (
+        <span className={`pv-sys__win is-here${soft ? " is-soft" : ""}`}>
+          <span className="pv-sys__back" />
+          <span className="pv-sys__face">
+            <Bar host={view.host} />
+            <span className="pv-sys__shot"><img src={view.shot} alt="" width={1280} height={800} draggable={false} /></span>
+            <span className="pv-sys__light" />
+          </span>
+        </span>
+      ) : null}
+    </span>
+  </div>
+);
 
 /** Was umgesetzt ist, welcher Teil von uns kommt und womit gebaut wurde. */
 export const ProjectFacts = ({ project }: { project: Project }) => (

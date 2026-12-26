@@ -1,65 +1,218 @@
-import { memo } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { requestInterest } from "./AppShell";
-import { Portfolio } from "./Portfolio";
-import { Reveal } from "./motion";
-import { ProjectFacts, StageWindow } from "./Window";
-import { projectOf } from "./content";
+import { Blueprint } from "./Blueprint";
+import { Reveal, useInViewOnce } from "./motion";
+import { DockPlace, ProjectFacts, StageWindow } from "./Window";
+import { GROUPS, PROJECTS, type Project } from "./content";
 
 /**
- * Projektbühne: RankScout und TierTarif bekommen je eine große Fläche mit genau einem Fenster, darunter stehen alle übrigen
- * Projekte in einer einheitlichen Übersicht (Portfolio.tsx). Am Rechner bringt das Scrollen das Fenster von RankScout aus dem Hero
- * hierher (siehe Hero.tsx); am Telefon und bei reduzierter Bewegung steht es schon hier.
+ * Projektbühne: alle Projekte nebeneinander in einer Reihe, je Projekt eine große Fläche mit genau einem Fenster. Weiter geht es mit
+ * den Pfeilen links und rechts, durch Wischen, mit den Pfeiltasten oder über die Namen darunter. Zuerst steht Creator Studio; am
+ * Rechner bringt das Scrollen sein Fenster aus dem Hero hierher (siehe Hero.tsx). Darunter zeigt eine Übersicht, wie alles
+ * zusammenhängt (Blueprint.tsx).
+ *
+ * Die Reihe ist ein gewöhnlicher waagrechter Scrollbereich: Welches Projekt vorn steht, sagt allein seine Stellung. Die übrigen
+ * Flächen sind solange nicht bedienbar (inert), bleiben aber im Dokument, auch für Sprungmarken wie #projekt-tiertarif.
  */
-const RANK = projectOf("rank-scout");
-const TIER = projectOf("tiertarif");
+const COUNT = PROJECTS.length;
+const HIDDEN = { inert: "" } as Record<string, string>;
+const stepOf = (rail: HTMLElement) => {
+  const [first, second] = [rail.children[0], rail.children[1]] as HTMLElement[];
+  return first && second ? second.offsetLeft - first.offsetLeft : 0;
+};
 
-export const Platforms = memo(({ docking, panelRef }: { docking: boolean; panelRef: (node: HTMLElement | null) => void }) => (
+const useRail = (onHome: (home: boolean) => void) => {
+  const rail = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [jumping, setJumping] = useState(false);
+  // Ziel der Bewegung: Schnelle Klicks zählen vom letzten Ziel weiter, nicht von der Fläche, die gerade vorbeizieht.
+  const goal = useRef(0);
+
+  useEffect(() => {
+    const node = rail.current;
+    if (!node) return;
+    let rest = 0;
+    const read = () => {
+      const step = stepOf(node);
+      if (!step) return;
+      const index = Math.min(COUNT - 1, Math.max(0, Math.round(node.scrollLeft / step)));
+      setActive(index);
+      onHome(node.scrollLeft < 2);
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => {
+        goal.current = index;
+      }, 160);
+    };
+    node.addEventListener("scroll", read, { passive: true });
+    return () => {
+      window.clearTimeout(rest);
+      node.removeEventListener("scroll", read);
+    };
+  }, [onHome]);
+
+  // Dreht sich das Telefon oder ändert sich die Breite, bleibt dasselbe Projekt vorn.
+  useEffect(() => {
+    const node = rail.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    let width = node.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (node.clientWidth === width) return;
+      width = node.clientWidth;
+      node.scrollTo({ left: goal.current * stepOf(node), behavior: "instant" });
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const go = useCallback(
+    (index: number) => {
+      const node = rail.current;
+      if (!node) return;
+      const next = (index + COUNT) % COUNT;
+      const far = Math.abs(next - goal.current) > 1;
+      if (next === goal.current) return;
+      goal.current = next;
+      if (next !== 0) onHome(false);
+      const left = next * stepOf(node);
+      if (reduce) {
+        node.scrollTo({ left, behavior: "instant" });
+      } else if (!far) {
+        node.scrollTo({ left, behavior: "smooth" });
+      } else {
+        // Weite Sprünge blenden kurz über, statt an allen Projekten vorbeizufahren.
+        setJumping(true);
+        window.setTimeout(() => {
+          node.scrollTo({ left: goal.current * stepOf(node), behavior: "instant" });
+          setJumping(false);
+        }, 200);
+      }
+    },
+    [onHome, reduce],
+  );
+
+  return { rail, active, jumping, go, goal };
+};
+
+const Visit = ({ project }: { project: Project }) => {
+  const own = project.id === "creator-studio";
+  return (
+    <div className="pv-pan__links">
+      <a className="pm-btn" href="#kontakt" onClick={() => requestInterest(project.interest)}>{own ? "Pilotzugang anfragen" : "Ähnliches Projekt besprechen"}</a>
+      {!project.href ? null : project.href.startsWith("/") ? (
+        <Link className="pv-site" to={project.href}>Mehr über {project.name} <ArrowRight size={16} aria-hidden="true" /></Link>
+      ) : (
+        <a className="pv-site" href={project.href} target="_blank" rel="noopener noreferrer">{project.host} <ArrowUpRight size={16} aria-hidden="true" /></a>
+      )}
+    </div>
+  );
+};
+
+type Props = { docking: boolean; handed: boolean; soft: boolean; panelRef: (node: HTMLElement | null) => void; onHome: (home: boolean) => void };
+
+const ProjectRail = ({ docking, handed, soft, panelRef, onHome }: Props) => {
+  const { rail, active, jumping, go, goal } = useRail(onHome);
+  const [area, close] = useInViewOnce<HTMLDivElement>("300px 0px");
+  const [moved, setMoved] = useState(false);
+  const current = PROJECTS[active];
+
+  const step = (by: number) => {
+    setMoved(true);
+    go(goal.current + by);
+  };
+  const keys = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    const ahead = event.key === "ArrowRight";
+    // Die Fläche mit dem Fokus wird gleich unbedienbar: Er geht vorher an den passenden Pfeil.
+    if (rail.current?.contains(event.target as Node)) event.currentTarget.querySelector<HTMLElement>(ahead ? ".pv-arrow--next" : ".pv-arrow--prev")?.focus({ preventScroll: true });
+    step(ahead ? 1 : -1);
+  };
+
+  return (
+    <div ref={area} className="pv-show" role="group" aria-roledescription="Karussell" aria-label="Unsere Projekte" onKeyDown={keys}>
+      <div className="pv-show__stage">
+        <button type="button" className="pv-arrow pv-arrow--prev" aria-label="Vorheriges Projekt" aria-controls="pv-rail" onClick={() => step(-1)}><ArrowLeft size={22} aria-hidden="true" /></button>
+        <button type="button" className="pv-arrow pv-arrow--next" aria-label="Nächstes Projekt" aria-controls="pv-rail" onClick={() => step(1)}><ArrowRight size={22} aria-hidden="true" /></button>
+        <div id="pv-rail" className={`pv-rail${jumping ? " is-jumping" : ""}`} ref={rail}>
+          {PROJECTS.map((project, index) => {
+            const group = GROUPS.find((item) => item.key === project.group);
+            const near = close && Math.abs(index - active) <= 1;
+            return (
+              <article
+                key={project.id}
+                id={`projekt-${project.id}`}
+                className={`pv-pan${index === active ? " is-active" : ""}`}
+                style={{ "--glow": project.glow } as CSSProperties}
+                ref={index === 0 ? panelRef : undefined}
+                aria-roledescription={`Projekt ${index + 1} von ${COUNT}`}
+                aria-labelledby={`pv-pan-${project.id}`}
+                {...(index === active ? {} : HIDDEN)}
+              >
+                <div className="pv-pan__text">
+                  <h3 id={`pv-pan-${project.id}`}>{project.name}</h3>
+                  <p className="pv-pan__kind"><span>{group?.one}</span>{project.kind}</p>
+                  <p className="pv-pan__lead">{project.problem}</p>
+                  <ProjectFacts project={project} />
+                  <Visit project={project} />
+                </div>
+                {index === 0 && docking ? (
+                  <DockPlace view={project} light={project.light} handed={handed} soft={soft} />
+                ) : (
+                  <StageWindow view={project} light={project.light} calm={index > 0} soon={index > 0 && near} />
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+      <nav className="pm-wrap pv-names" aria-label="Projekt wählen">
+        {GROUPS.map((group) => (
+          <div key={group.key} role="group" aria-labelledby={`pv-names-${group.key}`}>
+            <p id={`pv-names-${group.key}`}>{group.title}</p>
+            <ul>
+              {PROJECTS.map((project, index) =>
+                project.group === group.key ? (
+                  <li key={project.id}>
+                    <button
+                      type="button"
+                      aria-current={index === active ? "true" : undefined}
+                      onClick={() => {
+                        setMoved(true);
+                        go(index);
+                      }}
+                    >
+                      {project.name}
+                    </button>
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      <p className="pm-sr" aria-live="polite">{moved ? `Projekt ${active + 1} von ${COUNT}: ${current.name}, ${current.kind}` : ""}</p>
+    </div>
+  );
+};
+
+export const Platforms = memo((props: Props) => (
   <section id="projekte" className="pv-plat" aria-labelledby="pm-projects-title">
     <div className="pm-wrap pv-plat__head">
       <Reveal>
-        <h2 id="pm-projects-title" className="pm-h2">Gebaut, betrieben, überprüfbar.</h2>
+        <h2 id="pm-projects-title" className="pm-h2">Unser Portfolio: gebaut, betrieben, überprüfbar.</h2>
         <p className="pm-body">
-          Was wir entwickeln können, zeigen unsere eigenen Projekte am besten. RankScout und TierTarif sind zwei davon: von uns
-          entwickelt, online und im laufenden Betrieb.
+          Unser Hauptprojekt ist Creator Studio, es hängt direkt an <span className="pv-keep">Digital-Perfect.</span> Daneben stehen weitere
+          eigene Plattformen und eine Auswahl unserer Kundenprojekte.
         </p>
         <Link className="pm-textlink" to="/projekte">Alle Referenzen im Detail <ArrowRight size={16} aria-hidden="true" /></Link>
       </Reveal>
     </div>
-
-    <article id={`projekt-${RANK.id}`} className="pv-pan pv-pan--rank" ref={panelRef} aria-labelledby="pv-rank-title">
-      <Reveal className="pv-pan__text">
-        <h3 id="pv-rank-title">{RANK.name}</h3>
-        <p className="pv-pan__kind">{RANK.kind}</p>
-        <p className="pv-pan__lead">{RANK.problem}</p>
-        <ProjectFacts project={RANK} />
-        <div className="pv-pan__links">
-          <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Plattform oder Portal")}>Ähnliches Projekt besprechen</a>
-          <a className="pv-site" href={RANK.href} target="_blank" rel="noopener noreferrer">{RANK.host} <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </div>
-      </Reveal>
-      {docking ? (
-        <div className="pv-pan__stage" role="img" aria-label={`Ansicht von ${RANK.name}`}><i className="pv-pan__dock" /></div>
-      ) : (
-        <StageWindow view={RANK} light="110, 160, 255" />
-      )}
-    </article>
-
-    <article id={`projekt-${TIER.id}`} className="pv-pan pv-pan--tier" aria-labelledby="pv-tier-title">
-      <Reveal className="pv-pan__text">
-        <h3 id="pv-tier-title">{TIER.name}</h3>
-        <p className="pv-pan__kind">{TIER.kind}</p>
-        <p className="pv-pan__lead">{TIER.problem}</p>
-        <ProjectFacts project={TIER} />
-        <div className="pv-pan__links">
-          <a className="pm-btn" href={TIER.href} target="_blank" rel="noopener noreferrer">{TIER.host} ansehen <ArrowUpRight size={17} aria-hidden="true" /></a>
-        </div>
-      </Reveal>
-      <StageWindow view={TIER} light="255, 214, 170" />
-    </article>
-
-    <Portfolio />
+    <ProjectRail {...props} />
+    <Blueprint />
   </section>
 ));
 Platforms.displayName = "Platforms";

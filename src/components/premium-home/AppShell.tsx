@@ -55,7 +55,7 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
       { id: "seo", group: "Seiten", label: "Technische SEO", hint: "Crawling, Indexierung, Ladezeit", icon: Gauge, run: () => navigate("/technische-seo") },
       { id: "geo", group: "Seiten", label: "KI-Sichtbarkeit (GEO)", hint: "ChatGPT, Perplexity, Google AI", icon: Bot, run: () => navigate("/ki-sichtbarkeit") },
       { id: "projekte", group: "Seiten", label: "Referenzen", hint: "Eigene Plattformen und Kundenprojekte", icon: FolderKanban, run: () => navigate("/projekte") },
-      { id: "studio", group: "Seiten", label: "Creator Studio", hint: "KI-Figuren, Bilder, Videos, Planung", icon: Sparkles, run: () => navigate("/creator-studio") },
+      { id: "studio", group: "Seiten", label: "Creator Studio", hint: "KI-Figuren, Bilder, Videos, Schnitt", icon: Sparkles, run: () => navigate("/creator-studio") },
       { id: "kontakt", group: "Seiten", label: "Kontakt", hint: "Anfrage senden", icon: Send, run: () => navigate("/kontakt") },
       { id: "projekt", group: "Aktionen", label: "Projekt besprechen", hint: "Software, KI, Plattform, Website, SEO", icon: Send, run: () => scrollToId("kontakt") },
       { id: "pilot", group: "Aktionen", label: "Pilotzugang anfragen", hint: "Zugang zu Creator Studio", icon: Send, run: contact("Creator Studio: Pilotzugang") },

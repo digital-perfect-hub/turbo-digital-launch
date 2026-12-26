@@ -4,7 +4,7 @@ import { HeroCopy } from "./HeroCopy";
 import { HeroSystems, type Dock } from "./HeroSystems";
 import { FilmStage, useMinWidth, type StageState } from "./media";
 import { Platforms } from "./Platforms";
-import { HERO_NOTE, HERO_TALL, HERO_WIDE } from "./content";
+import { HERO_NOTE, HERO_OWN, HERO_TALL, HERO_WIDE } from "./content";
 import { COOKIE_CONSENT_EVENT, readCookieConsent } from "@/lib/cookie-consent";
 
 // Solange der Cookie-Hinweis auf eine Entscheidung wartet, trägt die Seite die Klasse dp-ask (index.html setzt sie schon im
@@ -25,7 +25,7 @@ const useRoomForConsent = () =>
 
 // Hero: Der Einstieg spricht für die Dachmarke. Dahinter läuft ein Film aus Creator Studio (am Rechner Querformat, am Telefon
 // Hochformat), davor steht je Kapitel ein Fenster mit einer eigenen Plattform. Beim Scrollen läuft der Einstieg wie eine Seite nach
-// oben weg, der Text blendet dabei aus. Mehr bewegt sich hier nicht: Am Rechner gehört dieser Moment dem Fenster von RankScout,
+// oben weg, der Text blendet dabei aus. Mehr bewegt sich hier nicht: Am Rechner gehört dieser Moment dem Fenster von Creator Studio,
 // das in die Projektbühne wandert. Es zieht über die Kapitelsteuerung hinweg, die deshalb vorher ausblendet.
 const Hero = ({ wide, onStage }: { wide: boolean; onStage?: (state: StageState) => void }) => {
   const ref = useRef<HTMLElement>(null);
@@ -45,7 +45,7 @@ const Hero = ({ wide, onStage }: { wide: boolean; onStage?: (state: StageState) 
   return (
     <section ref={ref} className="pv-hero" aria-labelledby="pm-h1">
       <div className="pv-hero__film">
-        <FilmStage key={wide ? "wide" : "tall"} reel={reel} note={HERO_NOTE} fade={onStage ? hudFade : undefined} onStage={onStage}>
+        <FilmStage key={wide ? "wide" : "tall"} reel={reel} own={HERO_OWN} note={HERO_NOTE} fade={onStage ? hudFade : undefined} onStage={onStage}>
           {onStage ? undefined : (stage) => <HeroSystems films={reel.films} wide={wide} {...stage} />}
         </FilmStage>
       </div>
@@ -61,15 +61,32 @@ const smooth = (value: number) => value * value * (3 - 2 * value);
 
 /**
  * Übergang vom Einstieg zur Projektbühne, nur am Rechner: Die Fenster stehen in einem Raum, der beim Scrollen im Bild bleibt,
- * während die Seite darunter weiterläuft. RankScout bleibt stehen und landet in seiner Fläche der Projektbühne, die übrigen
- * Fenster ziehen sich zurück. Gemessen wird in Pixeln: Der Weg endet, wenn die Unterkante der Fläche die des Raums erreicht.
+ * während die Seite darunter weiterläuft. Creator Studio kommt vor und landet in seiner Fläche der Projektbühne, die übrigen
+ * Fenster ziehen sich zurück. Gemessen wird in Pixeln: Der Weg endet, sobald die Fläche ganz im Bild steht. Ist sie höher als der
+ * Bildschirm, endet er, wenn sie oben unter der Navigation ankommt.
+ *
+ * Danach gehört das Fenster der Projektreihe: Sobald sie sich bewegt, steht dort dasselbe Fenster an derselben Stelle (`handed`)
+ * und läuft mit seiner Fläche mit. Damit beide deckungsgleich sind, bekommt der Platz in der Fläche Blickpunkt und Tiefe des Raums
+ * im selben Maßstab. Zurück geht es beim Hinaufscrollen, wenn die Reihe wieder bei Creator Studio steht. Blättert jemand, bevor das
+ * Fenster angekommen ist, blenden beide kurz über (`soft`), statt zu springen.
  */
+const UNDER_NAV = 100;
+
 const useDock = (on: boolean) => {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const room = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
   const [phase, setPhase] = useState<Dock["phase"]>(0);
+  const [home, setHome] = useState(true);
+  const [handed, setHanded] = useState(false);
+  const [soft, setSoft] = useState(false);
+  if (!home && !handed) {
+    setHanded(true);
+    setSoft(phase < 2);
+  }
+  if (home && handed && phase < 2) setHanded(false);
+  if (soft && (phase === 2 || (phase === 0 && !handed))) setSoft(false);
   const { scrollY } = useScroll();
   const span = useMotionValue(0);
   const toX = useMotionValue(0);
@@ -87,17 +104,29 @@ const useDock = (on: boolean) => {
     const [outer, rail, box] = [root.current, track.current, room.current];
     if (!on || !panel || !outer || !rail || !box) return;
     const measure = () => {
-      const from = box.querySelector(".pv-sys__from")?.getBoundingClientRect();
-      const to = panel.querySelector(".pv-pan__dock")?.getBoundingClientRect();
-      if (!from?.width || !to) return;
+      const sys = box.querySelector<HTMLElement>(".pv-sys");
+      const from = sys?.querySelector(".pv-sys__from")?.getBoundingClientRect();
+      const place = panel.querySelector<HTMLElement>(".pv-pan__dock");
+      if (!sys || !from?.width || !place) return;
+      const to = place.getBoundingClientRect();
+      // Steht die Reihe gerade bei einem anderen Projekt, zählt der Platz, den die erste Fläche in Ruhe hat.
+      const left = to.left + (panel.parentElement?.scrollLeft ?? 0);
       const area = panel.getBoundingClientRect();
-      const height = area.bottom - outer.getBoundingClientRect().top;
+      const end = Math.min(area.bottom, area.top + box.offsetHeight - UNDER_NAV);
+      const height = end - outer.getBoundingClientRect().top;
       rail.style.height = `${height}px`;
       const frame = box.getBoundingClientRect();
-      toX.set(to.left - from.left);
-      toY.set(frame.height - (area.bottom - to.top) - (from.top - frame.top));
-      toScale.set(to.width / from.width);
+      const grow = to.width / from.width;
+      toX.set(left - from.left);
+      toY.set(frame.height - (end - to.top) - (from.top - frame.top));
+      toScale.set(grow);
       span.set(Math.max(0, height - frame.height));
+      // Blickpunkt des Raums, vom Platz in der Fläche aus gesehen, wenn das Fenster dort steht.
+      const seen = sys.getBoundingClientRect();
+      const style = getComputedStyle(sys);
+      const [eyeX, eyeY] = style.perspectiveOrigin.split(" ").map(parseFloat);
+      place.style.perspective = `${parseFloat(style.perspective) * grow}px`;
+      place.style.perspectiveOrigin = `${seen.left + eyeX - left}px ${end - to.top - frame.height + seen.top - frame.top + eyeY}px`;
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -109,7 +138,7 @@ const useDock = (on: boolean) => {
     };
   }, [on, panel, span, toX, toY, toScale]);
 
-  return { root, track, room, setPanel, dock: { phase, x, y, scale } satisfies Dock };
+  return { root, track, room, setPanel, setHome, dock: { phase, handed, soft, x, y, scale } satisfies Dock };
 };
 
 const CALM: StageState = { front: 0, open: true, started: false };
@@ -120,13 +149,13 @@ export const HeroAndPlatforms = ({ rest }: { rest: boolean }) => {
   const reduce = useReducedMotion();
   const docking = wide && !reduce;
   const [stage, setStage] = useState<StageState>(CALM);
-  const { root, track, room, setPanel, dock } = useDock(docking);
+  const { root, track, room, setPanel, setHome, dock } = useDock(docking);
   useRoomForConsent();
 
   return (
     <div className={`pv-flight${docking ? " is-docking" : ""}`} ref={root}>
       <Hero wide={wide} onStage={docking ? setStage : undefined} />
-      {rest ? <Platforms docking={docking} panelRef={setPanel} /> : null}
+      {rest ? <Platforms docking={docking} handed={dock.handed} soft={dock.soft} panelRef={setPanel} onHome={setHome} /> : null}
       {docking ? (
         <div className="pv-flight__track" ref={track}>
           <div className="pv-flight__room" ref={room}>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { Pause, Play } from "lucide-react";
+import { ArrowDown, Pause, Play } from "lucide-react";
 import { motion, useReducedMotion, type MotionValue } from "framer-motion";
 import type { Reel } from "./content";
 
@@ -367,9 +367,10 @@ export type StageState = {
  * startet den Film. Nach einem Seitenwechsel läuft er dort weiter, wo er war: Das Standbild gehört zum Anfang und bleibt dann
  * weg (is-resumed), das Bild blendet weich ein. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
  * Abspielleiste und bekommt den Stand der Bühne; `onStage` meldet ihn an Elemente, die außerhalb der Bühne liegen. Steht ein
- * Fenster vor dem Film, tritt der Film zurück (is-held). `fade` blendet Kapitelsteuerung und Hinweis beim Scrollen aus.
+ * Fenster vor dem Film, tritt der Film zurück (is-held). `fade` blendet Kapitelsteuerung und Hinweis beim Scrollen aus. Über den
+ * Kapiteln steht `own` und führt zu den Projekten: Was hier vorbeizieht, gehört uns.
  */
-export const FilmStage = ({ reel, note, fade, onStage, children }: { reel: Reel; note: string; fade?: MotionValue<number>; onStage?: (state: StageState) => void; children?: (state: StageState) => ReactNode }) => {
+export const FilmStage = ({ reel, own, note, fade, onStage, children }: { reel: Reel; own: { long: string; short: string }; note: string; fade?: MotionValue<number>; onStage?: (state: StageState) => void; children?: (state: StageState) => ReactNode }) => {
   const films = reel.films;
   const total = films.length;
   const { wanted, playing, toggle } = useMediaSwitch();
@@ -518,10 +519,11 @@ export const FilmStage = ({ reel, note, fade, onStage, children }: { reel: Reel;
       </div>
       {children?.({ front, open, started })}
       <motion.div className="pv-stage__hud" style={fade ? { opacity: fade } : undefined}>
-        <p className="pv-stage__now" aria-live="off">
+        <a className="pv-stage__now" href="#projekte" aria-label={`${own.long}: zu den Projekten`}>
+          <b>{roomy ? own.long : `${own.short}:`}<ArrowDown size={15} aria-hidden="true" /></b>
           <strong>{current.title}</strong>
           <span>{current.short && !roomy ? current.short : current.what}</span>
-        </p>
+        </a>
         <ol className="pv-stage__list">
           {films.map((item, index) => (
             <li key={item.id}>
@@ -560,6 +562,7 @@ export const Clip = ({
   eager = false,
   small,
   onEnded,
+  onTime,
 }: {
   src: string;
   poster: string;
@@ -569,6 +572,8 @@ export const Clip = ({
   /** Kleinere Fassung desselben Clips für schmale Bildschirme (Querformat-Clips am Telefon). */
   small?: string;
   onEnded?: () => void;
+  /** Meldet die Abspielzeit in Sekunden, für Anzeigen neben dem Clip. */
+  onTime?: (seconds: number) => void;
 }) => {
   const reduce = useReducedMotion();
   const [lite] = useState(prefersLiteMedia);
@@ -603,6 +608,15 @@ export const Clip = ({
     if (playing) node.preload = "auto";
   }, [video, attached, loop, playing]);
   useAutoPlay(video, attached && playing, attached);
+  const clock = useRef(onTime);
+  clock.current = onTime;
+  useEffect(() => {
+    const node = video.current;
+    if (!node || !clock.current) return;
+    const tell = () => clock.current?.(node.currentTime);
+    node.addEventListener("timeupdate", tell);
+    return () => node.removeEventListener("timeupdate", tell);
+  }, [video, attached]);
   // Lässt der Browser den Clip nicht anlaufen, zählt er für die Bühne nach fünf Sekunden als gezeigt: Eine Galerie, die am
   // Ende eines Clips weiterschaltet, bleibt so nicht auf dem ersten Standbild stehen.
   const stuck = useIsRefused(video);

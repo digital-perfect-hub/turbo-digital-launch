@@ -291,17 +291,17 @@ export const defaultTestimonials: TestimonialItem[] = [
     text: "Ich bin äußerst zufrieden mit der Zusammenarbeit mit Digital-Perfect. Markus hat meine Seite Event-Manifest komplett von Grund auf aufgebaut – inklusive Logo, SEO-Optimierung und vielen weiteren Details.",
   },
   {
-    name: "Fady A.",
-    role: "Unternehmensberatung",
+    name: "Kunde aus der Unternehmensberatung",
+    role: "Webdesign & SEO",
     text: "Digital-Perfect betreut uns seit mehreren Monaten im Bereich Webdesign & SEO – modern, effizient und klar ergebnisorientiert. Wir sind sehr zufrieden und würden jederzeit wieder beauftragen.",
   },
   {
-    name: "Marcel D.",
+    name: "Stephanie Eisenhuber",
     role: "KRAFTSTAMM",
     text: "Wir werden seit über 1,5 Jahren von Markus betreut und sind zu 100 Prozent zufrieden. Unser altes Design war fehlerhaft, langsam und hat trotz hoher Kosten keinerlei Bestellungen gebracht.",
   },
   {
-    name: "Hochgatterer GmbH.",
+    name: "Firmenkunde",
     role: "Logo & Website",
     text: "Die Zusammenarbeit für unser neues Logo und unsere neue Website war von Anfang bis Ende top. Man merkt sofort, dass hier viel Gefühl für Design, Farben und Markenwirkung vorhanden ist.",
   },

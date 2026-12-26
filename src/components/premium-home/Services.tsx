@@ -1,15 +1,13 @@
-import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { useOnScreen } from "./media";
+import { ArrowRight } from "lucide-react";
+import { Automations } from "./Automations";
 import { Reveal } from "./motion";
 import { Frame } from "./Window";
-import { FIELDS, FLOWS, FLOW_STATIONS, SOFTWARE_VIEW, projectOf } from "./content";
+import { FIELDS, SOFTWARE_VIEW, projectOf } from "./content";
 
 /**
  * Leistungen auf der Startseite: vier Bereiche als große Zeilen, Software zuerst und mit einer echten Ansicht. Jede Zeile nennt, was
- * dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt. Darunter ein KI-Ablauf zum Ausprobieren.
+ * dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt. Darunter zwei Automatisierungen, die bei uns laufen (Automations.tsx).
  */
 type Field = (typeof FIELDS)[number];
 
@@ -57,84 +55,6 @@ const Fields = () => (
   </ul>
 );
 
-// Station 4 (Index 3) wartet auf die Freigabe, danach folgt die letzte Station; 5 heißt fertig.
-const WAIT = 3;
-const DONE = 5;
-
-const Workflow = () => {
-  const reduce = useReducedMotion();
-  const [ref, onScreen] = useOnScreen<HTMLDivElement>(0.3);
-  const [pick, setPick] = useState(0);
-  const [step, setStep] = useState(0);
-  const flow = FLOWS[pick];
-  const at = Math.min(step, FLOW_STATIONS.length - 1);
-
-  // Läuft von selbst bis zur Freigabe, solange der Bereich im Bild ist. Bei reduzierter Bewegung steht er gleich dort.
-  useEffect(() => {
-    if (step === WAIT || step === DONE) return;
-    if (reduce) {
-      setStep(step < WAIT ? WAIT : DONE);
-      return;
-    }
-    if (!onScreen) return;
-    const timer = window.setTimeout(() => setStep((value) => value + 1), 1250);
-    return () => window.clearTimeout(timer);
-  }, [step, pick, onScreen, reduce]);
-
-  const choose = (index: number) => {
-    setPick(index);
-    setStep(0);
-  };
-
-  return (
-    <div className="pv-run" ref={ref} role="group" aria-labelledby="pv-run-title">
-      <div className="pv-run__head">
-        <div>
-          <h3 id="pv-run-title">Ein Ablauf zum Ausprobieren.</h3>
-          <p>Die KI bereitet vor, deine vorhandenen Systeme erledigen den Rest. Dazwischen entscheidest du.</p>
-        </div>
-        <div className="pv-run__tabs" role="group" aria-label="Beispiel wählen">
-          {FLOWS.map((item, index) => (
-            <button key={item.key} type="button" aria-pressed={index === pick} onClick={() => choose(index)}>{item.tab}{item.more ? <span className="pv-more"> {item.more}</span> : null}</button>
-          ))}
-        </div>
-      </div>
-      <p className="pv-run__problem"><strong>Ausgangslage</strong> {flow.problem}</p>
-      <div className="pv-run__track" style={{ "--at": (at + 0.5) / FLOW_STATIONS.length } as CSSProperties}>
-        <ol className="pv-run__list">
-          {flow.steps.map((item, index) => (
-            <li
-              key={FLOW_STATIONS[index]}
-              className={`pv-run__stop${index < step ? " is-done" : ""}${index === step ? " is-now" : ""}${index > step ? " is-next" : ""}${index === WAIT ? " is-you" : ""}`}
-              aria-current={index === step ? "step" : undefined}
-            >
-              <small>{FLOW_STATIONS[index]}</small>
-              <strong>{item.title}</strong>
-              {item.text ? <p>{item.text}</p> : null}
-              {item.tags ? <span className="pv-run__tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</span> : null}
-              {index === WAIT ? (
-                // Bleibt nach dem Klick dasselbe Element: Der Fokus der Tastatur geht nicht verloren.
-                <button type="button" className="pv-run__ok" aria-disabled={step !== WAIT} onClick={() => step === WAIT && setStep(WAIT + 1)}>
-                  {step > WAIT ? <><Check size={16} aria-hidden="true" /> Freigegeben</> : "Freigeben"}
-                </button>
-              ) : null}
-              <em>{item.system}</em>
-            </li>
-          ))}
-        </ol>
-        <span className="pv-run__line" aria-hidden="true"><i /><b /></span>
-      </div>
-      <div className="pv-run__foot">
-        <p>Beispielablauf mit erfundenen Daten.</p>
-        <button type="button" className={step === DONE ? "is-on" : undefined} onClick={() => choose(pick)}>
-          <RotateCcw size={15} aria-hidden="true" /> Noch einmal
-        </button>
-      </div>
-      <p className="pm-sr" aria-live="polite">{step > WAIT ? `Freigegeben. ${flow.steps[4].title}: ${flow.steps[4].text ?? ""}` : ""}</p>
-    </div>
-  );
-};
-
 export const Services = () => (
   <section id="leistungen" className="pm-section pm-light pv-serv" aria-labelledby="pm-services-title">
     <div className="pm-wrap">
@@ -151,7 +71,7 @@ export const Services = () => (
         </Reveal>
       </div>
       <Fields />
-      <Workflow />
+      <Automations />
     </div>
   </section>
 );

@@ -47,10 +47,10 @@ export const HeroCopy = () => {
       <p className="pm-lead">
         <span className="pv-more">
           Digital-Perfect entwickelt individuelle Software, Apps, <span className="pv-word">KI-Automatisierungen</span> und digitale
-          Plattformen, von der Idee bis zum laufenden Betrieb. Sechs eigene Plattformen zeigen, wie wir arbeiten.
+          Plattformen, von der Idee bis zum laufenden Betrieb. Unsere eigenen Plattformen zeigen, wie wir arbeiten.
         </span>
         <span className="pv-less">
-          Individuelle Software, Apps, <span className="pv-word">KI-Automatisierung</span> und digitale Plattformen. Sechs eigene zeigen, wie wir arbeiten.
+          Individuelle Software, Apps, <span className="pv-word">KI-Automatisierung</span> und digitale Plattformen. Unsere eigenen zeigen, wie wir arbeiten.
         </span>
       </p>
       <div className="pm-cta">

@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSiteContext } from "@/context/SiteContext";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_ID } from "@/lib/site";
-import { COST_POINTS, FOUNDER, GOOGLE_PROFILE, WAYS } from "./content";
+import { COST_POINTS, FOUNDER, GOOGLE_PROFILE, VOICE_LABELS, WAYS } from "./content";
 import "@/styles/premium-stage.css";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
@@ -32,8 +32,8 @@ const StudioChapter = () => (
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            Unternehmen entwickeln damit KI-Figuren, die in jeder Szene wiedererkennbar bleiben, und produzieren Bilder, Videos und
-            Beiträge in einer Oberfläche. Creator Studio läuft im Browser und ist derzeit in der Pilotphase.
+            Du entwickelst eine KI-Figur, die in jeder Szene wiedererkennbar bleibt, erstellst mit ihr Bilder und Videos, mischst freie
+            Szenen dazu, und das Studio schneidet alles zu einem fertigen Video. Es läuft im Browser und ist derzeit in der Pilotphase.
           </p>
           <div className="pm-cta">
             <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Creator Studio: Pilotzugang")}>
@@ -110,8 +110,8 @@ export const TrustCard = () => (
   </a>
 );
 
-export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, redaktionelle Systeme, Zahlungsabwicklung und KI.";
-export const CLIENTS_TEXT = "Für Kunden arbeiten wir an Websites, Onlineshops und Sichtbarkeit. Alle Google-Bewertungen stehen öffentlich in unserem Unternehmensprofil.";
+export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, redaktionelle Systeme, Automatisierung und KI.";
+export const CLIENTS_TEXT = "Für Kunden arbeiten wir an Software, Websites, Onlineshops und Sichtbarkeit. Alle Google-Bewertungen stehen öffentlich in unserem Unternehmensprofil.";
 
 type Voice = { name: string; role: string; text: string };
 
@@ -122,12 +122,13 @@ const toVoices = (entries: unknown): Voice[] =>
     const name = pick("name");
     const text = pick("quote") || pick("text") || pick("content");
     const role = [pick("role"), pick("company")].filter(Boolean).join(", ");
-    return name && text ? [{ name, role, text }] : [];
+    const label = VOICE_LABELS.find((entry) => text.startsWith(entry.starts));
+    return name && text ? [{ name: label?.name ?? name, role: label?.role ?? role, text }] : [];
   });
 
 // Kundenstimmen aus der Verwaltung der Website, in derselben Rangfolge wie auf der bisherigen Startseite: zuerst die sichtbaren
-// Einträge des Bereichs „Testimonials“, sonst die vorhandenen Kundenstimmen aus den Einstellungen (home_testimonials).
-// Nichts davon steht im Code; ohne Einträge entfällt die Liste. `lead` steht als erste Kachel davor.
+// Einträge des Bereichs „Testimonials“, sonst die Kundenstimmen aus den Einstellungen (home_testimonials, Voreinstellung in
+// useSiteSettings.ts). Ohne Einträge entfällt die Liste. `lead` steht als erste Kachel davor.
 export const ClientVoices = ({ lead }: { lead?: ReactNode }) => {
   const { activeSiteId } = useSiteContext();
   const siteId = activeSiteId || DEFAULT_SITE_ID;
@@ -195,8 +196,10 @@ const FounderSection = () => (
         </Reveal>
         <Reveal className="pm-founder__copy" delay={0.08}>
           <h2 id="pm-founder-title" className="pm-h2">Dein Ansprechpartner: {FOUNDER.name}.</h2>
-          <p className="pm-body">{keep(FOUNDER.text)}</p>
-          <p className="pm-body">{keep(FOUNDER.promise)}</p>
+          <p className="pm-body pv-founder__lead">{keep(FOUNDER.text)}</p>
+          <blockquote className="pv-founder__quote">
+            {FOUNDER.quote.map((part, index) => <p key={part} className="pm-body">{`${index === 0 ? "„" : ""}${part}${index === FOUNDER.quote.length - 1 ? "“" : ""}`}</p>)}
+          </blockquote>
           <ul className="pv-founder__points">
             {FOUNDER.points.map((point) => (
               <li key={point}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{point}</li>
@@ -269,7 +272,7 @@ const PremiumHome = () => {
       events.forEach((name) => window.removeEventListener(name, stop));
     };
   }, [rest, returning]);
-  // Reihenfolge: Einstieg und Projekte (dunkel), Leistungen mit KI-Ablauf (hell), Creator Studio (dunkel), Kundenstimmen (hell),
+  // Reihenfolge: Einstieg, Projekte und ihr Aufbau (dunkel), Leistungen mit den laufenden Automatisierungen (hell), Creator Studio (dunkel), Kundenstimmen (hell),
   // Ansprechpartner und Kontakt (dunkel).
   return (
     <PremiumShell>

@@ -41,7 +41,7 @@ export const PREMIUM_PAGES: Record<string, PremiumPageData> = {
       { title: "Bilder in Serie", text: "Neuer Ort, neues Outfit, neue Stimmung. Du beschreibst die Szene in eigenen Worten; ein Prompt-Assistent hilft bei der Formulierung." },
       { title: "Videos aus Bildern", text: "Aus jedem Bild wird auf Wunsch ein Video. Mehrere KI-Modelle stehen zur Wahl, Länge und Format bestimmst du." },
       { title: "Freie Videos", text: "Videos ohne Person: aus einem Satz oder aus einem eigenen Bild. Für Landschaften und Filmszenen." },
-      { title: "Szenen und Produktionen", text: "Mehrere Szenen werden zu einem längeren Video, auf Wunsch mit Sprecherstimme und eigener Musik." },
+      { title: "Szenen und Produktionen", text: "Creator-Szenen und freie Szenen gemischt: Das Studio schneidet die Clips automatisch zu einem Video, auf Wunsch mit Sprecherstimme und eigener Musik." },
       { title: "Schnitt im Browser", text: "Clips kürzen, teilen und ordnen, mit eigener Musik unterlegen und als MP4 exportieren. Ohne zusätzliche Software." },
       { title: "Kalender", text: "Beiträge für Instagram, TikTok, X und Reddit einplanen und die Warteschlange im Blick behalten." },
       { title: "Kosten und Team", text: "Preis vor jedem Auftrag, Ausgabengrenzen und Tagesbudget. Dazu Arbeitsbereiche mit Rollen für Teams." },
