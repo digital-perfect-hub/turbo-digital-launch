@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type MotionValue } from "framer-motion";
 import type { Reel } from "./content";
 
 // Bewegte Medien sparen: bei aktivierter Datenspar-Funktion oder sehr langsamer Verbindung bleiben die Standbilder stehen.
@@ -367,9 +367,9 @@ export type StageState = {
  * startet den Film. Nach einem Seitenwechsel läuft er dort weiter, wo er war: Das Standbild gehört zum Anfang und bleibt dann
  * weg (is-resumed), das Bild blendet weich ein. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
  * Abspielleiste und bekommt den Stand der Bühne; `onStage` meldet ihn an Elemente, die außerhalb der Bühne liegen. Steht ein
- * Fenster vor dem Film, tritt der Film zurück (is-held).
+ * Fenster vor dem Film, tritt der Film zurück (is-held). `fade` blendet Kapitelsteuerung und Hinweis beim Scrollen aus.
  */
-export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note: string; onStage?: (state: StageState) => void; children?: (state: StageState) => ReactNode }) => {
+export const FilmStage = ({ reel, note, fade, onStage, children }: { reel: Reel; note: string; fade?: MotionValue<number>; onStage?: (state: StageState) => void; children?: (state: StageState) => ReactNode }) => {
   const films = reel.films;
   const total = films.length;
   const { wanted, playing, toggle } = useMediaSwitch();
@@ -517,7 +517,7 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
         <i className="pv-stage__dim" />
       </div>
       {children?.({ front, open, started })}
-      <div className="pv-stage__hud">
+      <motion.div className="pv-stage__hud" style={fade ? { opacity: fade } : undefined}>
         <p className="pv-stage__now" aria-live="off">
           <strong>{current.title}</strong>
           <span>{current.short && !roomy ? current.short : current.what}</span>
@@ -541,8 +541,8 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
         <button type="button" className="pv-stage__toggle" onClick={toggle} aria-label={label} aria-pressed={playing}>
           {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
         </button>
-      </div>
-      <p className="pv-stage__note">{note}</p>
+      </motion.div>
+      <motion.p className="pv-stage__note" style={fade ? { opacity: fade } : undefined}>{note}</motion.p>
       <p className="pm-sr" aria-live="polite">{`${current.title}, ${current.what}`}</p>
     </div>
   );

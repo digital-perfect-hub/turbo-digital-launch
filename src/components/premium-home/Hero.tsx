@@ -26,7 +26,7 @@ const useRoomForConsent = () =>
 // Hero: Der Einstieg spricht für die Dachmarke. Dahinter läuft ein Film aus Creator Studio (am Rechner Querformat, am Telefon
 // Hochformat), davor steht je Kapitel ein Fenster mit einer eigenen Plattform. Beim Scrollen läuft der Einstieg wie eine Seite nach
 // oben weg, der Text blendet dabei aus. Mehr bewegt sich hier nicht: Am Rechner gehört dieser Moment dem Fenster von RankScout,
-// das in die Projektbühne wandert.
+// das in die Projektbühne wandert. Es zieht über die Kapitelsteuerung hinweg, die deshalb vorher ausblendet.
 const Hero = ({ wide, onStage }: { wide: boolean; onStage?: (state: StageState) => void }) => {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -34,16 +34,18 @@ const Hero = ({ wide, onStage }: { wide: boolean; onStage?: (state: StageState) 
   // Als Funktion, nicht als Wertepaare: Dafür nimmt framer-motion eine Zeitleiste des Browsers und misst sie über die ganze Seite
   // statt über den Einstieg, weil dessen Element beim Aufbau noch fehlt. Der Text blieb dadurch in Chrome fast voll sichtbar.
   // Auf niedrigen Bildschirmen ist der Einstieg höher als das Fenster: Dort beginnt das Ausblenden erst, wenn der Text ganz zu sehen war.
-  const copyFade = useTransform(scrollYProgress, (progress) => {
+  const fade = (progress: number, over: number) => {
     const below = ref.current ? Math.max(0, 1 - window.innerHeight / ref.current.offsetHeight) : 0;
-    return 1 - Math.min(1, Math.max(0, progress - below) / 0.65);
-  });
+    return 1 - Math.min(1, Math.max(0, progress - below) / over);
+  };
+  const copyFade = useTransform(scrollYProgress, (progress) => fade(progress, 0.65));
+  const hudFade = useTransform(scrollYProgress, (progress) => fade(progress, 0.12));
   const reel = wide ? HERO_WIDE : HERO_TALL;
 
   return (
     <section ref={ref} className="pv-hero" aria-labelledby="pm-h1">
       <div className="pv-hero__film">
-        <FilmStage key={wide ? "wide" : "tall"} reel={reel} note={HERO_NOTE} onStage={onStage}>
+        <FilmStage key={wide ? "wide" : "tall"} reel={reel} note={HERO_NOTE} fade={onStage ? hudFade : undefined} onStage={onStage}>
           {onStage ? undefined : (stage) => <HeroSystems films={reel.films} wide={wide} {...stage} />}
         </FilmStage>
       </div>

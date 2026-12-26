@@ -126,6 +126,8 @@ html.dp-ask .pv-hero__copy { translate: 0 calc(-1 * var(--lift, 0px)); }
 .pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta { animation: pv-soft 0.7s ease-out backwards; }
 html.dp-boot-home body:not(.dp-app-ready) :is(.pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta) { animation-play-state: paused; }
 @keyframes pv-soft { from { opacity: 0; } }
+/* Beim Scrollen blenden Steuerung und Text aus. Wer mit der Tastatur darin steht, sieht sie weiter. */
+:is(.pv-stage__hud, .pv-hero__copy):has(:focus-visible) { opacity: 1 !important; }
 @media (min-width: 640px) {
   .pv-flight, .pv-hero, #dp-app-boot { --text: calc(400px + clamp(0px, calc((var(--vh) - 900px) * 100), 156px)); }
   .pv-hero .pm-lead { max-height: clamp(0px, calc((var(--vh) - 900px) * 100), 14em); }
