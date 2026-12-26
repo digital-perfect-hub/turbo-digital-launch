@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { requestInterest } from "./AppShell";
-import { useOnScreen } from "./media";
+import { useImagesAhead, useOnScreen } from "./media";
 import { AUTOMATIONS, AUTO_STATIONS } from "./content";
 
 /**
@@ -10,10 +10,13 @@ import { AUTOMATIONS, AUTO_STATIONS } from "./content";
  * fünf Stationen, darunter stehen echte, öffentliche Ergebnisse. Bei reduzierter Bewegung ist der Weg gleich fertig.
  */
 const DONE = AUTO_STATIONS.length;
+// Ergebnisse, die erst nach dem Umschalten zu sehen sind.
+const LATER = AUTOMATIONS.slice(1).flatMap((entry) => entry.results.map((result) => result.image));
 
 export const Automations = () => {
   const reduce = useReducedMotion();
   const [ref, onScreen] = useOnScreen<HTMLDivElement>(0.3);
+  useImagesAhead(onScreen, LATER);
   const [pick, setPick] = useState(0);
   const [step, setStep] = useState(0);
   const item = AUTOMATIONS[pick];

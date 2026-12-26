@@ -312,6 +312,24 @@ export const useOnScreen = <T extends Element>(threshold = 0.2, rootMargin = "0p
   return [ref, on] as const;
 };
 
+/**
+ * Bilder holen, bevor sie jemand aufruft: Sonst stehen nach dem ersten Klick kurz leere Felder da. `on` heißt, der Bereich ist zu
+ * sehen, vorher lädt nichts. Jedes Bild einmal, nachrangig und nie bei sparsamer Verbindung.
+ */
+const fetchedImages = new Map<string, HTMLImageElement>();
+export const useImagesAhead = (on: boolean, sources: readonly string[]) => {
+  useEffect(() => {
+    if (!on || prefersLiteMedia()) return;
+    for (const src of sources) {
+      if (fetchedImages.has(src)) continue;
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = src;
+      fetchedImages.set(src, image);
+    }
+  }, [on, sources]);
+};
+
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Kapitel des Films zu dieser Abspielzeit; ab `wrap` gehört das Bild schon wieder dem ersten. */

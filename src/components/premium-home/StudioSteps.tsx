@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Download, Mic, Music2, Scissors } from "lucide-react";
 import { Depth, Reveal } from "./motion";
-import { Clip, useOnScreen } from "./media";
+import { Clip, useImagesAhead, useOnScreen } from "./media";
 import { CREATORS, MARIA_NEAR, MARIA_REFS, PRODUCTION, STEPS, WORLDS } from "./content";
 
 // „So funktioniert's“: die sieben Schritte im Studio. Links die Schritte, rechts ein nachgebautes Studio-Fenster,
@@ -166,6 +166,8 @@ const DEMOS: Record<(typeof STEPS)[number]["key"], () => JSX.Element> = {
   autoschnitt: DemoCut,
   editor: DemoEdit,
 };
+// Die Bilder der Schritte 2 bis 7, damit sie beim ersten Öffnen schon da sind.
+const LATER = [...MARIA_NEAR.map((item) => item.src), gipfel.poster, WORLDS[0].poster, ...PRODUCTION.scenes.map((item) => item.thumb), PRODUCTION.poster];
 // So lange bleibt eine Vorführung stehen, bevor die nächste kommt. Das fertige Video soll einmal ganz zu sehen sein.
 const holdOf = (key: string) => (key === "autoschnitt" ? 13000 : 6500);
 
@@ -177,6 +179,7 @@ export const StudioDemo = ({ calm = false }: { calm?: boolean }) => {
   const reduce = useReducedMotion();
   // Weiterschalten nur, solange die Vorführung zu sehen ist: sonst verschiebt sich die Seite, während man weiter unten liest.
   const [ref, onScreen] = useOnScreen<HTMLDivElement>(calm ? 0.55 : 0.12, "0px 0px -12% 0px");
+  useImagesAhead(onScreen, LATER);
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
   const running = onScreen && auto && !reduce;
