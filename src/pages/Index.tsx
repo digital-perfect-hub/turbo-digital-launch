@@ -41,7 +41,7 @@ const Index = () => {
             address: { "@type": "PostalAddress", streetAddress: "Leonfeldner Straße 119", postalCode: "4040", addressLocality: "Linz", addressRegion: "Oberösterreich", addressCountry: "AT" },
             areaServed: [{ "@type": "City", name: "Linz" }, { "@type": "State", name: "Oberösterreich" }, { "@type": "Country", name: "Österreich" }],
             founder: { "@type": "Person", name: "Markus Schulz" },
-            knowsAbout: ["Webdesign", "Webentwicklung", "Suchmaschinenoptimierung", "Local SEO", "KI-Sichtbarkeit", "KI-Automatisierung"],
+            knowsAbout: ["Softwareentwicklung", "Webdesign", "Webentwicklung", "Suchmaschinenoptimierung", "Local SEO", "KI-Sichtbarkeit", "KI-Automatisierung"],
           }
         : {}),
     };

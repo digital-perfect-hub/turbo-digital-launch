@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HeroCopy } from "@/components/premium-home/HeroCopy";
 import { HERO_TALL, HERO_WIDE } from "@/components/premium-home/content";
+import { COOKIE_CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
 
 const index = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
 
@@ -34,8 +35,12 @@ describe("Ladebild der Startseite", () => {
     expect(bootMarkup()).not.toMatch(/<h1|<a\s/);
   });
 
+  it("erkennt den ersten Besuch am selben Speicherplatz wie der Cookie-Hinweis", () => {
+    expect(index).toContain(`localStorage.getItem("${COOKIE_CONSENT_STORAGE_KEY}")`);
+  });
+
   it("holt dieselben Standbilder wie der Hero-Film", () => {
-    const names = [...index.matchAll(/"(hero-film-[a-z]+)"/g)].map((match) => `${match[1]}.webp`);
+    const names = [...index.matchAll(/"(hero-film-[a-z0-9-]+)"/g)].map((match) => `${match[1]}.webp`);
     expect(names).toHaveLength(2);
     expect(HERO_WIDE.poster.endsWith(names[0])).toBe(true);
     expect(HERO_TALL.poster.endsWith(names[1])).toBe(true);

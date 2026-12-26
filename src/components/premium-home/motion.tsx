@@ -1,12 +1,16 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+
+/** Wer mit „Zurück“ auf eine Seite kommt, findet sie so vor, wie er sie verlassen hat: ohne Einblendungen (siehe Shell.tsx). */
+export const StillContext = createContext(false);
 
 export const Reveal = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => {
   const reduce = useReducedMotion();
+  const still = useContext(StillContext);
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 28 }}
+      initial={reduce || still ? false : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 0.8, ease: [0.2, 0, 0, 1], delay }}
@@ -19,7 +23,8 @@ export const Reveal = ({ children, delay = 0, className }: { children: ReactNode
 // true, sobald das Element einmal sichtbar war.
 export const useInViewOnce = <T extends Element>(margin = "0px 0px -12% 0px") => {
   const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
+  const still = useContext(StillContext);
+  const [seen, setSeen] = useState(still);
   useEffect(() => {
     const element = ref.current;
     if (!element || seen) return;
@@ -42,53 +47,6 @@ export const useInViewOnce = <T extends Element>(margin = "0px 0px -12% 0px") =>
   return [ref, seen] as const;
 };
 
-const GLYPHS = "▓▒░#$%&*/<>{}[]01ABCDEFXZ";
-
-// Überschrift, die sich beim ersten Sichtbarwerden von links nach rechts "entschlüsselt".
-// Screenreader lesen immer den fertigen Text; bei reduzierter Bewegung steht er sofort da.
-export const Decrypt = ({ text, id, className, as: Tag = "span" }: { text: string; id?: string; className?: string; as?: "span" | "h2" | "h3" }) => {
-  const reduce = useReducedMotion();
-  const [ref, seen] = useInViewOnce<HTMLSpanElement>("0px 0px -18% 0px");
-  const [shown, setShown] = useState(reduce ? text : "");
-
-  useEffect(() => {
-    if (reduce) {
-      setShown(text);
-      return;
-    }
-    if (!seen) return;
-    const duration = Math.min(1400, 380 + text.length * 22);
-    const start = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const settled = Math.floor(progress * text.length);
-      let next = "";
-      for (let i = 0; i < text.length; i += 1) {
-        const char = text[i];
-        if (i < settled || char === " ") next += char;
-        else if (i < settled + 6) next += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        else next += " ";
-      }
-      setShown(next);
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [seen, reduce, text]);
-
-  return (
-    <Tag id={id} className={className}>
-      <span className="pm-sr">{text}</span>
-      {/* Der unsichtbare Endtext hält die Größe fest, der laufende Text liegt darüber: kein Springen im Layout. */}
-      <span ref={ref} aria-hidden="true" className="pm-dc">
-        <span className="pm-dc__ghost">{text}</span>
-        <span className="pm-dc__live">{shown}</span>
-      </span>
-    </Tag>
-  );
-};
-
 const matches = (query: string) => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
 // Telefone und Tablets: Eine Unschärfe über einer großen Fläche (oft mit laufendem Video darin) kostet dort mehr, als sie bringt.
 const isSmallOrTouch = () => matches("(max-width: 899px), (pointer: coarse)");
@@ -96,7 +54,8 @@ const hasFinePointer = () => matches("(hover: hover) and (pointer: fine)");
 
 // Fährt aus der Tiefe nach vorn: klein, leicht gekippt und (am Rechner) unscharf, dann an seinen Platz. Für Bühnen, Karten und Fenster.
 export const Depth = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => {
-  const reduce = useReducedMotion();
+  const still = useContext(StillContext);
+  const reduce = useReducedMotion() || still;
   const [light] = useState(isSmallOrTouch);
   // Die Ebene wird dem Browser nur angekündigt, solange die Einfahrt läuft; danach kostet sie keinen Speicher mehr.
   const [settled, setSettled] = useState(false);

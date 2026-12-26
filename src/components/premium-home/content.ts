@@ -6,32 +6,20 @@ export const STUDIO_URL = "https://studio.digital-perfect.com";
 
 // hint: die Zeile unter dem Eintrag im mobilen Menü.
 export const NAV_LINKS = [
-  { label: "Leistungen", href: "/leistungen", hint: "Web, SEO, KI und Automatisierung" },
-  { label: "Creator Studio", href: "/creator-studio", hint: "Unsere Plattform für KI-Content" },
+  { label: "Leistungen", href: "/leistungen", hint: "Software, KI, Plattformen und SEO" },
   { label: "Referenzen", href: "/projekte", hint: "Eigene Plattformen und Kundenprojekte" },
+  { label: "Creator Studio", href: "/creator-studio", hint: "Unsere Software für KI-Content" },
   { label: "Kontakt", href: "/kontakt", hint: "Direkter Kontakt zum Gründer" },
 ] as const;
 
-// Google-Unternehmensprofil von Digital-Perfect, abgelesen am 28.11.2026. Die Zahlen stehen mit Datum auf der Seite und
+// Google-Unternehmensprofil von Digital-Perfect, abgelesen am 26.12.2026. Die Zahlen stehen mit Datum auf der Seite und
 // werden von Hand nachgezogen; einzelne Bewertungen zitiert die Seite nicht.
 export const GOOGLE_PROFILE = {
   rating: "5,0",
   count: 24,
-  asOf: "November 2026",
+  asOf: "Dezember 2026",
   url: "https://www.google.com/maps?cid=10718064922531300750",
 } as const;
-
-// Modellfamilien, die Creator Studio über die Higgsfield-API anspricht (README, Auswahl).
-export const MODEL_FAMILIES = [
-  "Kling v3.0",
-  "Seedance 2.5",
-  "MiniMax h3",
-  "Soul V2",
-  "Ideogram v4.0",
-  "Grok Imagine Image 2.0",
-  "Qwen Image 3",
-  "Z-Image Turbo",
-] as const;
 
 // Alle Medien wurden am 2026-11-11 in Creator Studio erzeugt (Freigabe Markus Schulz, Budget 20 USD):
 // Startbilder mit Grok Imagine Image 2.0 aus den Referenzbildern der Creator, Videos mit MiniMax H3
@@ -48,7 +36,7 @@ const V = `${mediaOrigin(import.meta.env.VITE_MEDIA_ORIGIN)}${M}`;
 
 export const AI_NOTE = "KI-generiert in Creator Studio. Maria, Laura, Maya und Leon sind fiktive KI-Figuren.";
 
-/** Ein Kapitel des Hero: eine eigene Plattform, ihr Fenster im Raum und die Stelle im Film, an der sie vorn steht. */
+/** Ein Kapitel des Hero: eine eigene Plattform, ihr Fenster im Raum und die Stelle im Film, an der sie an der Reihe ist. */
 export type Film = {
   id: string;
   title: string;
@@ -60,14 +48,14 @@ export type Film = {
   /** Echte Ansicht der Plattform (1280 × 800, am Telefon 720 × 450). */
   shot: string;
   shotSmall: string;
-  /** Licht aus dem Film auf dem Fenster: warme und kalte Farbe als „R, G, B“. */
-  light: readonly [string, string];
+  /** Licht aus dem Film auf dem Fenster, als „R, G, B“. */
+  light: string;
   /** Helle Szene: So stark (0 bis 1) wird der Film am Rechner hinter dem Text zusätzlich abgedunkelt. */
   deep?: number;
-  /** In diesem Kapitel füllt der Film die Bühne, und die Fenster treten zur Seite. */
+  /** In diesem Kapitel trägt der Film allein, ein Fenster kommt nicht dazu. */
   full?: boolean;
-  /** Freier Blick auf die Landschaft: So viele Sekunden vor und nach `cue` stehen keine Fenster davor. */
-  open?: readonly [number, number];
+  /** Freier Blick auf den Film: So viele Sekunden vor und nach `cue` steht kein Fenster davor. */
+  open: readonly [number, number];
   /** Ab dieser Sekunde des durchgehenden Films gehört die Anzeige diesem Kapitel (Mitte der Überblendung). */
   cue: number;
   /** Sprungziel bei der Auswahl: erste Sekunde, in der nur noch dieses Kapitel zu sehen ist (dort liegt ein Schlüsselbild). */
@@ -90,89 +78,54 @@ export type Reel = {
   films: readonly Film[];
 };
 
-// Die Ansichten der vier Portale sind Aufnahmen ihrer Startseiten vom 25.12.2026. Das Fenster von Creator Studio zeigt die
-// echte Oberfläche der App (Fassung 8b7bb3d) mit unseren vier KI-Figuren.
-export const systemShots = (id: string) => ({ shot: `${M}/system-${id}.webp`, shotSmall: `${M}/system-${id}-720.webp` });
+// Ansichten der Projekte: Aufnahmen der echten Seiten vom 25. und 26.12.2026. TierTarif hat seit dem 25.12.2026 eine neue
+// Gestaltung und ist neu aufgenommen. Das Fenster von Creator Studio zeigt die echte Oberfläche der App (Fassung 8b7bb3d) mit
+// unseren KI-Figuren, das von Kraftstamm den dort eingesetzten eigenen Baustein (der Shop selbst fragt zuerst nach dem Alter).
+const shots = (file: string) => ({ shot: `${M}/system-${file}.webp`, shotSmall: `${M}/system-${file}-720.webp` });
 
-// Die eigenen Plattformen im Hero, je eine pro Kapitel. Das Licht passt zur Szene, die am Rechner dahinter läuft.
+// Die eigenen Plattformen im Hero, je eine pro Kapitel. Das Licht passt zur Szene, die dahinter läuft.
 const PLATFORMS = {
-  "rank-scout": { title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", light: ["255, 118, 40", "80, 110, 190"] },
-  tiertarif: { title: "TierTarif", what: "Portal für Tierversicherungen", short: "Tierversicherungen", host: "tiertarif.com", light: ["255, 212, 160", "120, 165, 190"] },
-  "creator-studio": { title: "Creator Studio", what: "Software für KI-Content", short: "KI-Content", host: "Creator Studio", light: ["255, 190, 130", "70, 92, 160"], full: true },
-  "pudel-schulz": { title: "Pudel Schulz", what: "Hundemagazin", host: "pudelschulz.de", light: ["236, 226, 190", "110, 140, 96"], deep: 0.7 },
-  sternencode: { title: "Sternencode", what: "Horoskope als PDF", short: "Horoskope", host: "sternencode.de", light: ["120, 240, 180", "150, 104, 240"], deep: 1 },
-} as const satisfies Record<string, Omit<Film, "id" | "shot" | "shotSmall" | "cue" | "start">>;
+  "rank-scout": { title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", ...shots("rank-scout"), light: "255, 118, 40" },
+  tiertarif: { title: "TierTarif", what: "Portal für Tierversicherungen", short: "Tierversicherungen", host: "tiertarif.com", ...shots("tiertarif-rechnung"), light: "255, 212, 160" },
+  "creator-studio": { title: "Creator Studio", what: "Software für KI-Content", short: "KI-Content", host: "Creator Studio", ...shots("creator-studio"), light: "255, 190, 130", full: true },
+  "pudel-schulz": { title: "Pudel Schulz", what: "Hundemagazin", host: "pudelschulz.de", ...shots("pudel-schulz"), light: "236, 226, 190", deep: 0.7 },
+  sternencode: { title: "Sternencode", what: "Horoskope als PDF", short: "Horoskope", host: "sternencode.de", ...shots("sternencode"), light: "120, 240, 180", deep: 1 },
+} as const satisfies Record<string, Omit<Film, "id" | "open" | "cue" | "start">>;
 
-const chapter = (id: keyof typeof PLATFORMS, cue: number, start: number, more: Partial<Film> = {}): Film => ({ id, ...systemShots(id), ...PLATFORMS[id], cue, start, ...more });
+// Zuerst steht die Szene für sich, dann kommt das Fenster, und vor der nächsten Szene ist es wieder fort.
+const chapter = (id: keyof typeof PLATFORMS, cue: number, start: number, open: Film["open"]): Film => ({ id, ...PLATFORMS[id], cue, start, open });
 
-/** Rechner, 1600 × 900: RankScout zuerst, dann TierTarif. Creator Studio hat mit drei Szenen das längste Kapitel. */
+/** Rechner, 1600 × 900: RankScout zuerst, dann TierTarif. Creator Studio zeigt dieselbe Figur an zwei Orten. */
 export const HERO_WIDE: Reel = {
-  src: `${V}/hero-film-quer.mp4`,
-  poster: `${M}/hero-film-quer.webp`,
-  duration: 33.583,
-  wrap: 33.208,
+  src: `${V}/hero-film-v4-quer.mp4`,
+  poster: `${M}/hero-film-v4-quer.webp`,
+  duration: 37,
+  wrap: 36.625,
   films: [
-    chapter("rank-scout", 0, 0, { open: [1.2, 1.8] }),
-    chapter("tiertarif", 6.542, 6.958, { open: [1.2, 1.8] }),
-    chapter("creator-studio", 13.458, 13.875),
-    chapter("pudel-schulz", 24.708, 25.125),
-    chapter("sternencode", 28.958, 29.375),
+    chapter("rank-scout", 0, 0, [1, 2]),
+    chapter("tiertarif", 6.542, 6.958, [1, 2.2]),
+    chapter("creator-studio", 13.458, 13.875, [1, 0]),
+    chapter("pudel-schulz", 22.792, 23.208, [1, 2.2]),
+    chapter("sternencode", 29.708, 30.125, [1, 2.2]),
   ],
 };
 
 /** Telefon, 720 × 1280: Der Film beginnt mit Maria, die im Studio lacht. Danach folgen der Drohnenflug und der Flug durch die Alpen. */
 export const HERO_TALL: Reel = {
-  src: `${V}/hero-film-hoch.mp4`,
-  poster: `${M}/hero-film-hoch.webp`,
-  duration: 28.333,
-  wrap: 27.958,
+  src: `${V}/hero-film-v4-hoch.mp4`,
+  poster: `${M}/hero-film-v4-hoch.webp`,
+  duration: 31.167,
+  wrap: 30.792,
   films: [
-    chapter("creator-studio", 0, 0, { light: ["255, 240, 224", "150, 160, 180"] }),
-    chapter("rank-scout", 5.125, 5.542, { open: [0.7, 2.2] }),
-    chapter("tiertarif", 12.042, 12.458, { open: [1.2, 2.2] }),
-    chapter("pudel-schulz", 18.958, 19.375),
-    chapter("sternencode", 23.458, 23.875),
+    chapter("creator-studio", 0, 0, [1, 0]),
+    chapter("rank-scout", 5.125, 5.542, [1, 2.6]),
+    chapter("tiertarif", 12.042, 12.458, [1, 2.6]),
+    chapter("pudel-schulz", 18.958, 19.375, [1, 2.2]),
+    chapter("sternencode", 24.875, 25.292, [1, 2.2]),
   ],
 };
 
 export const HERO_NOTE = "Filme KI-generiert in Creator Studio, die Figuren sind fiktiv. Fenster: Ansichten unserer Plattformen.";
-
-/** Kleine Filmkarte vor den Fenstern: ein Clip aus Creator Studio, am Telefon in der Fassung aus dem Bilderring. */
-export const HERO_CARD = {
-  who: "KI-Figur Maria Noelle",
-  short: "KI-Figur Maria",
-  poster: `${M}/maria-cafe-thumb.webp`,
-  wide: `${V}/maria-cafe-card.mp4`,
-  tall: `${V}/maria-cafe-ring.mp4`,
-};
-
-// Projektbühne der Startseite. Alle Ansichten sind Aufnahmen der echten Seiten vom 25.12.2026, die Themen stehen dort so in der
-// Navigation. Die Szenen hinter den drei Karten sind dieselben wie in den Kapiteln des Hero-Films.
-export const STAGE_VIEWS = {
-  rankScout: `${M}/stage-rank-scout.webp`,
-  rankScoutSmall: `${M}/stage-rank-scout-720.webp`,
-  rankScoutLabel: "Ansichten von rank-scout.com: Übersicht aller Vergleiche, Startseite am Telefon und die Themen Versicherungen und Internet & Tarife",
-  phone: `${M}/stage-rank-scout-tel.webp`,
-  insurance: `${M}/stage-rank-scout-versicherungen.webp`,
-  internet: `${M}/stage-rank-scout-internet.webp`,
-  space: `${M}/stage-rank-scout-raum.webp`,
-  spaceSmall: `${M}/stage-rank-scout-raum-m.webp`,
-  tierTarifDog: `${M}/stage-tiertarif-hund.webp`,
-  tierTarifDogSmall: `${M}/stage-tiertarif-hund-m.webp`,
-  tierTarifLabel: "Ansichten von tiertarif.com: Startseite und die Seite zur Hundekrankenversicherung",
-  // Für die Leistungskarten darunter: andere Seiten derselben Plattformen (720 × 450).
-  starReports: `${M}/stage-sternencode-berichte.webp`,
-  poodleGuides: `${M}/stage-pudel-schulz-magazin.webp`,
-} as const;
-export const STAGE_AREAS = {
-  rankScout: ["Versicherungen", "Finanzen & Krypto", "Haus & Energie", "Internet & Tarife"],
-  tierTarif: ["Hunde", "Katzen", "Pferde"],
-} as const;
-export const PLATFORM_CARDS = [
-  { name: "Creator Studio", id: "creator-studio", scene: `${M}/stage-bergsee.webp`, light: "255, 190, 130" },
-  { name: "Pudel Schulz", id: "pudel-schulz", scene: `${M}/stage-wasserfall.webp`, light: "236, 226, 190" },
-  { name: "Sternencode", id: "sternencode", scene: `${M}/stage-polarlicht.webp`, light: "120, 240, 180" },
-] as const;
 
 /** Bild hinter dem Eintrag „Creator Studio“ im mobilen Menü. */
 export const MENU_POSTER = `${M}/hero-reel-tall.webp`;
@@ -270,6 +223,7 @@ export const WORLDS = [
   {
     id: "vulkan",
     title: "Vulkan in der Dämmerung",
+    short: "Vulkan",
     prompt: "Drohnenflug über einen aktiven Vulkan in der Dämmerung, glühende Lavaströme, Rauch von unten beleuchtet",
     src: `${V}/world-vulkan.mp4`,
     small: `${V}/world-vulkan-m.mp4`,
@@ -279,6 +233,7 @@ export const WORLDS = [
   {
     id: "alpen",
     title: "Alpen im Morgenlicht",
+    short: "Alpen",
     prompt: "Drohnenflug über die Schweizer Alpen bei Sonnenaufgang, Gletscher, türkiser Bergsee, Nebel im Tal",
     src: `${V}/world-alpen.mp4`,
     small: `${V}/world-alpen-m.mp4`,
@@ -288,6 +243,7 @@ export const WORLDS = [
   {
     id: "wasserfall",
     title: "Wasserfall im Canyon",
+    short: "Canyon",
     prompt: "Kamerafahrt um einen riesigen Wasserfall in einem moosgrünen Canyon, Gischt mit Regenbogen",
     src: `${V}/world-wasserfall.mp4`,
     small: `${V}/world-wasserfall-m.mp4`,
@@ -297,6 +253,7 @@ export const WORLDS = [
   {
     id: "polarlicht",
     title: "Polarlicht über dem Fjord",
+    short: "Polarlicht",
     prompt: "Polarlichter in Grün und Violett über einem stillen Fjord, kleine rote Hütte mit warmem Licht",
     src: `${V}/world-polarlicht.mp4`,
     small: `${V}/world-polarlicht-m.mp4`,
@@ -306,6 +263,7 @@ export const WORLDS = [
   {
     id: "planet",
     title: "Filmszene: Roter Planet",
+    short: "Planet",
     prompt: "Ein Astronaut geht über einen roten Wüstenplaneten auf eine leuchtende Station zu, Staub, zwei Monde",
     src: `${V}/world-planet.mp4`,
     small: `${V}/world-planet-m.mp4`,
@@ -369,51 +327,85 @@ export const COST_POINTS = [
   { title: "Für Teams ausgelegt", text: "Arbeitsbereiche, Rollen und Einladungen, wenn mehrere Personen an denselben Figuren arbeiten." },
 ] as const;
 
-// Die vier Bereiche auf der Startseite. Software steht zuerst; eigene Produkte zeigt die Projektbühne darüber. Der Beleg nennt, was
-// in der Karte zu sehen ist. `short` ist die Fassung für Telefone.
+// Die vier Bereiche auf der Startseite, Software zuerst und am größten. `proof` nennt Projekte, an denen sich die Leistung ansehen
+// lässt (Kennung aus PROJECTS), `links` führen auf die bestehenden Leistungsseiten.
 export const FIELDS = [
-  { key: "software", title: "Individuelle Software und SaaS-Lösungen", text: "Web-Anwendungen, Portale, SaaS-Produkte und Schnittstellen, wenn es für deinen Ablauf kein passendes Werkzeug gibt.", short: "Web-Anwendungen, Portale, SaaS und Schnittstellen.", proof: "Beleg: Creator Studio und Sternencode", href: "/webentwicklung", cta: "Software ansehen" },
-  { key: "web", title: "Webdesign und Webentwicklung", text: "Websites und Onlineshops, die schnell laden, Vertrauen schaffen und Besucher zur Anfrage führen.", short: "Websites und Onlineshops, die zur Anfrage führen.", proof: "Beleg: Pudel Schulz und TierTarif", href: "/webdesign", cta: "Webdesign ansehen" },
-  { key: "ki", title: "KI-Integration und Automatisierung", text: "KI-Agenten und Abläufe, die Routine erledigen und deine Systeme verbinden. Die Entscheidung triffst weiterhin du.", short: "KI-Agenten und Abläufe. Die Entscheidung bleibt bei dir.", proof: "Beleg: Beispielablauf direkt darunter", href: "/ki-automatisierung", cta: "KI-Automatisierung ansehen", ctaShort: "KI ansehen" },
-  { key: "seo", title: "SEO und KI-Sichtbarkeit", text: "Technische SEO, Local SEO und Inhalte, damit dich Kunden bei Google und in KI-Antworten finden.", short: "Technische SEO, Local SEO und Inhalte.", proof: "Beleg: Ablauf unseres technischen Audits", href: "/seo", cta: "SEO ansehen" },
+  {
+    key: "software",
+    title: "Individuelle Software & Apps",
+    text: "Gibt es für deinen Ablauf kein passendes Werkzeug, entwickeln wir es: Datenbank, Schnittstellen und eine Oberfläche, die im Browser läuft, am Rechner wie am Telefon.",
+    skills: ["Webanwendungen", "Datenbanken", "Individuelle Apps", "Dashboards", "SaaS-Lösungen", "Kundenportale", "Schnittstellen und API-Integrationen"],
+    proof: ["creator-studio", "sternencode", "pv-lead-system"],
+    links: [{ label: "Softwareentwicklung ansehen", href: "/webentwicklung" }],
+  },
+  {
+    key: "ki",
+    title: "KI-Entwicklung & Automatisierung",
+    text: "KI liest, ordnet und bereitet vor, deine vorhandenen Systeme erledigen den Rest. Entscheidungen und Freigaben bleiben bei deinem Team.",
+    skills: ["Individuelle KI-Anwendungen", "Automatisierte Geschäftsprozesse", "Dokumentenverarbeitung", "KI-Agenten", "Leadmanagement", "Systemübergreifende Automatisierungen"],
+    proof: ["creator-studio", "seedsnmore"],
+    links: [{ label: "KI-Automatisierung ansehen", href: "/ki-automatisierung" }],
+  },
+  {
+    key: "plattformen",
+    title: "Digitale Plattformen & E-Commerce",
+    text: "Portale, Magazine und Onlineshops, die Inhalte, Kunden und Zahlungen an einem Ort zusammenführen.",
+    skills: ["Vergleichsportale", "Content-Plattformen", "Digitale Geschäftsmodelle", "Websites und Onlineshops", "Kunden- und Verwaltungsbereiche", "Zahlungs- und Buchungssysteme"],
+    proof: ["rank-scout", "tiertarif", "mm-pools"],
+    links: [{ label: "Webdesign", href: "/webdesign" }, { label: "Webentwicklung und Onlineshops", href: "/webentwicklung" }],
+  },
+  {
+    key: "seo",
+    title: "SEO & digitale Sichtbarkeit",
+    text: "Was wir bauen, soll gefunden werden: bei Google, in der lokalen Suche und in KI-Antworten. Dafür arbeiten wir an Technik und Inhalten und messen, was sich verändert.",
+    skills: ["Technische SEO", "KI-Sichtbarkeit", "Suchmaschinenoptimierung", "Local SEO", "Messbare Analyse und Weiterentwicklung"],
+    proof: ["rank-scout", "kraftstamm"],
+    links: [{ label: "SEO und Local SEO", href: "/seo" }, { label: "Technische SEO", href: "/technische-seo" }, { label: "KI-Sichtbarkeit", href: "/ki-sichtbarkeit" }],
+  },
 ] as const;
 
 // KI-Ablauf zum Ausprobieren: drei Beispiele mit erfundenen Daten, je fünf Stationen. Station 4 wartet immer auf einen Menschen.
-type FlowStep = { title: string; text?: string; tags?: readonly string[] };
+// `problem` ist die Ausgangslage im Betrieb, `system` das Werkzeug, das an dieser Station angebunden ist.
+type FlowStep = { system: string; title: string; text?: string; tags?: readonly string[] };
 export const FLOW_STATIONS = ["Eingang", "KI liest", "KI bereitet vor", "Du entscheidest", "System erledigt"] as const;
-export const FLOWS: readonly { key: string; tab: string; more?: string; steps: readonly [FlowStep, FlowStep, FlowStep, FlowStep, FlowStep] }[] = [
+export const FLOWS: readonly { key: string; tab: string; more?: string; problem: string; steps: readonly [FlowStep, FlowStep, FlowStep, FlowStep, FlowStep] }[] = [
   {
     key: "anfrage",
     tab: "Anfrage",
+    more: "beantworten",
+    problem: "Anfragen kommen zu jeder Uhrzeit und bleiben liegen, bis jemand Zeit findet.",
     steps: [
-      { title: "Anfrage über die Website", text: "„Wir brauchen eine neue Website mit Terminbuchung.“" },
-      { title: "Thema erkannt", tags: ["Webdesign", "Terminbuchung", "Neukunde"] },
-      { title: "Antwort als Entwurf", text: "Mit den passenden Rückfragen und einem Terminvorschlag." },
-      { title: "Entwurf prüfen" },
-      { title: "Versand und Ablage", text: "Antwort verschickt, Eintrag in Kundenverwaltung und Kalender." },
+      { system: "Website-Formular", title: "Anfrage über die Website", text: "„Wir brauchen eine neue Website mit Terminbuchung.“" },
+      { system: "KI-Modell", title: "Thema erkannt", tags: ["Webdesign", "Terminbuchung", "Neukunde"] },
+      { system: "Textbausteine", title: "Antwort als Entwurf", text: "Mit den passenden Rückfragen und einem Terminvorschlag." },
+      { system: "Dein Team", title: "Entwurf prüfen" },
+      { system: "E-Mail und Kundenverwaltung", title: "Versand und Ablage", text: "Antwort verschickt, Kontakt und Termin sind eingetragen." },
     ],
   },
   {
     key: "angebot",
     tab: "Angebot",
+    more: "vorbereiten",
+    problem: "Jedes Angebot entsteht von Hand, Preise und Texte liegen an verschiedenen Stellen.",
     steps: [
-      { title: "Anfrage per E-Mail", text: "„Onlineshop, rund 80 Produkte, Start im Frühjahr.“" },
-      { title: "Bedarf erkannt", tags: ["Onlineshop", "Produktimport", "Schulung"] },
-      { title: "Angebot als Entwurf", text: "Aus deinen Textbausteinen und deiner Preisliste." },
-      { title: "Preise und Umfang prüfen" },
-      { title: "PDF und Erinnerung", text: "Angebot verschickt, Nachfassen im Kalender vorgemerkt." },
+      { system: "E-Mail-Postfach", title: "Anfrage per E-Mail", text: "„Onlineshop, rund 80 Produkte, Start im Frühjahr.“" },
+      { system: "KI-Modell", title: "Bedarf erkannt", tags: ["Onlineshop", "Produktimport", "Schulung"] },
+      { system: "Preisliste und Textbausteine", title: "Angebot als Entwurf", text: "Positionen, Preise und Texte sind schon eingesetzt." },
+      { system: "Dein Team", title: "Preise und Umfang prüfen" },
+      { system: "E-Mail und Kalender", title: "PDF und Erinnerung", text: "Angebot verschickt, Nachfassen ist vorgemerkt." },
     ],
   },
   {
     key: "daten",
     tab: "Daten",
     more: "übertragen",
+    problem: "Rechnungen kommen als PDF, und jemand tippt die Angaben in die Buchhaltung ab.",
     steps: [
-      { title: "Rechnung als PDF", text: "Kommt per E-Mail von einem Lieferanten." },
-      { title: "Angaben erkannt", tags: ["Lieferant", "Betrag", "Fälligkeit"] },
-      { title: "Buchungsvorschlag", text: "Konto und Steuersatz sind schon eingetragen." },
-      { title: "Vorschlag prüfen" },
-      { title: "Übertragung und Archiv", text: "In die Buchhaltung übernommen, PDF abgelegt." },
+      { system: "E-Mail-Postfach", title: "Rechnung als PDF", text: "Kommt per E-Mail von einem Lieferanten." },
+      { system: "KI-Modell", title: "Angaben erkannt", tags: ["Lieferant", "Betrag", "Fälligkeit"] },
+      { system: "Kontenplan", title: "Buchungsvorschlag", text: "Konto und Steuersatz sind schon eingetragen." },
+      { system: "Dein Team", title: "Vorschlag prüfen" },
+      { system: "Buchhaltung und Archiv", title: "Übertragung und Archiv", text: "In die Buchhaltung übernommen, PDF abgelegt." },
     ],
   },
 ];
@@ -448,71 +440,193 @@ export const AUDIT_LINES = [
   { kind: "done", text: "✓ bericht: konkrete schritte, keine garantien" },
 ] as const;
 
-// Referenzen in zwei Gruppen: eigene Plattformen (wir entwickeln und betreiben sie selbst) und Kundenprojekte.
-export const PROJECTS = [
+/**
+ * Projekte. Vier Arten: eigene Plattformen (wir entwickeln und betreiben sie), individuelle Software, Kundenprojekte und
+ * interne Systeme (INTERNAL_SYSTEMS, ohne Ansicht). Jede Angabe ist am Code, an den Unterlagen oder auf der Seite selbst
+ * nachgeprüft (Stand 26.12.2026); `share` nennt auch, was von anderen kommt.
+ */
+export type ProjectGroup = "own" | "software" | "client";
+export type Project = {
+  id: string;
+  name: string;
+  /** Steht in der Leiste des Fensters. */
+  host: string;
+  kind: string;
+  group: ProjectGroup;
+  /** Echte Ansicht (1280 × 800 und 720 × 450). */
+  shot: string;
+  shotSmall: string;
+  /** Nur bei öffentlichen Seiten. */
+  href?: string;
+  /** Welche Aufgabe das Projekt löst. */
+  problem: string;
+  built: readonly string[];
+  share: string;
+  tech: readonly string[];
+};
+
+export const PROJECTS: readonly Project[] = [
   {
-    name: "Creator Studio",
-    host: "Creator Studio",
-    kind: "Eigene Software für KI-Content",
-    own: true,
-    image: `${M}/hero-reel-wide.webp`,
-    href: "/creator-studio",
-    text: "Unsere eigene Plattform: KI-Figuren entwickeln, Bilder und Videos in Serie produzieren, schneiden und planen. Mit Arbeitsbereichen, Rollen und Kostenkontrolle.",
-  },
-  {
+    id: "rank-scout",
     name: "RankScout",
     host: "rank-scout.com",
     kind: "Vergleichsportal für Versicherungen, Finanzen und Energie",
-    own: true,
-    image: "/references/digital-perfect-referenz-rank-scout-vergleichsportal-fuer-versicherungen.webp",
+    group: "own",
+    ...shots("rank-scout"),
     href: "https://rank-scout.com",
-    text: "Plattform mit vielen Vergleichsseiten, die aus einer gemeinsamen Datenbasis entstehen und sich zentral pflegen lassen.",
+    problem: "Wer Strom, Kredit oder Versicherung vergleichen will, sucht sonst auf vielen einzelnen Seiten. RankScout bündelt Vergleiche und Rechner an einem Ort.",
+    built: ["Vergleichsseiten aus einer gemeinsamen Datenbank", "Verwaltung für Inhalte, Weiterleitungen und Anfragen", "Fertig ausgelieferte Seiten für Suchmaschinen", "Forum für Rückfragen"],
+    share: "Konzept, Entwicklung und Betrieb",
+    tech: ["React", "TypeScript", "Supabase"],
   },
   {
+    id: "tiertarif",
     name: "TierTarif",
     host: "tiertarif.com",
-    kind: "Vergleichsportal Tierversicherung",
-    own: true,
-    image: "/references/digital-perfect-referenz-tierversicherungs-vergleich-tiertarif-com.webp",
+    kind: "Portal für Tierversicherungen",
+    group: "own",
+    ...shots("tiertarif-rechnung"),
     href: "https://tiertarif.com",
-    // Der Rechner auf tiertarif.com ist von einem externen Anbieter eingebunden, er ist keine eigene Entwicklung.
-    text: "Ein Vergleichsportal mit redaktionellen Inhalten und sauberer Technik für Suchmaschinen. Den Tarifrechner liefert ein externer Anbieter.",
+    problem: "Was eine Tierversicherung zahlt, steht im Kleingedruckten. TierTarif rechnet an Beispielen vor, welcher Betrag am Halter hängen bleibt.",
+    built: ["Beispielrechnung nach Gebührensatz", "Ratgeber für Hund, Katze und Pferd", "Vergleiche zu Wartezeit und Jahresgrenze", "Fertig ausgelieferte Seiten für Suchmaschinen"],
+    // Der Tarifrechner auf tiertarif.com ist von einem externen Anbieter eingebunden, er ist keine eigene Entwicklung.
+    share: "Konzept, Gestaltung, Entwicklung und Betrieb. Den Tarifrechner liefert ein externer Anbieter.",
+    tech: ["React", "TypeScript", "Supabase"],
   },
   {
+    id: "creator-studio",
+    name: "Creator Studio",
+    host: "Creator Studio",
+    kind: "Software für KI-Content",
+    group: "own",
+    ...shots("creator-studio"),
+    href: "/creator-studio",
+    problem: "KI-Figuren sehen von Bild zu Bild schnell anders aus. Creator Studio hält sie über feste Referenzbilder wiedererkennbar.",
+    built: ["KI-Figuren mit festen Ansichten", "Bilder, Videos und Szenen in Serie", "Schnitteditor und Content-Kalender", "Arbeitsbereiche, Rollen und Kostengrenzen"],
+    share: "Konzept, Gestaltung, Entwicklung und Betrieb. Die KI-Modelle kommen von externen Anbietern.",
+    tech: ["TypeScript", "Node.js", "PostgreSQL", "KI-Schnittstellen"],
+  },
+  {
+    id: "pudel-schulz",
     name: "Pudel Schulz",
     host: "pudelschulz.de",
     kind: "Hundemagazin",
-    own: true,
-    image: "/references/digital-perfect-referenz-pudelschulz-de-hundemagazin.webp",
+    group: "own",
+    ...shots("pudel-schulz"),
     href: "https://pudelschulz.de",
-    text: "Ein Magazin rund um den Pudel: schnelle Seiten, klare Struktur, Inhalte im Mittelpunkt.",
+    problem: "Hundehalter suchen Antworten zu Gesundheit, Futter und Erziehung. Das Magazin ordnet sie nach Themen.",
+    built: ["Magazin für alle Rassen", "Suche über alle Beiträge", "Rechner für den Alltag mit Hund"],
+    share: "Konzept, Aufbau, Inhalte und Betrieb",
+    tech: ["WordPress"],
   },
   {
+    id: "sternencode",
     name: "Sternencode",
     host: "sternencode.de",
     kind: "Persönliche Horoskope als PDF",
-    own: true,
-    image: "/references/digital-perfect-referenz-sternencode-de-horoskope.webp",
+    group: "own",
+    ...shots("sternencode"),
     href: "https://sternencode.de",
-    text: "Eine Plattform, die aus Geburtsdaten persönliche Astrologie-Reports berechnet und als PDF ausliefert, mit Bestellung und Bezahlung online.",
+    problem: "Jeder Report entsteht für eine Person neu. Sternencode erledigt den Weg von der Bestellung bis zum fertigen PDF automatisch.",
+    built: ["Neun Reports und drei Pakete", "Bestellung und Bezahlung online", "Versand von PDF und Rechnung per E-Mail", "Eigene Verwaltung"],
+    share: "Konzept, Gestaltung, Entwicklung und Betrieb. Die astrologische Berechnung kommt über eine externe Schnittstelle.",
+    tech: ["React", "TypeScript", "Express", "Stripe"],
   },
   {
+    id: "media-bro",
+    name: "Media-Bro",
+    host: "media-bro.de",
+    kind: "Magazin für KI und digitale Praxis",
+    group: "own",
+    ...shots("media-bro"),
+    href: "https://media-bro.de",
+    problem: "KI-Werkzeuge ändern sich schnell. Media-Bro erklärt sie mit Quellen und nennt das Datum der letzten Prüfung.",
+    built: ["Eigenes WordPress-Theme", "Eigenes Plugin für die Inhalte", "Testumgebung und Auslieferung über Git"],
+    share: "Konzept, Gestaltung, Entwicklung und Betrieb",
+    tech: ["WordPress", "PHP", "Docker"],
+  },
+  {
+    // Ohne Verweis: Die Demo ist nicht öffentlich freigegeben (Stand 26.12.2026).
+    id: "pv-lead-system",
+    name: "PV Lead System",
+    host: "PV Lead System",
+    kind: "Rechner und Anfragen für Photovoltaik",
+    group: "software",
+    ...shots("pv-system"),
+    problem: "Wer eine Photovoltaikanlage plant, will zuerst eine Größenordnung. Die Rechner liefern sie sofort und geben die Eckdaten mit der Anfrage weiter.",
+    built: ["Rechner für Anlage, Speicher und Stromkosten", "Förder-Check und Anfrageformular", "Verwaltung mit Anfragen und Auswertung"],
+    share: "Konzept und Entwicklung",
+    tech: ["React", "TypeScript", "Supabase"],
+  },
+  {
+    id: "mm-pools",
+    name: "M&M Pools",
+    host: "mmpool.at",
+    kind: "Onlineshop für Pools und Zubehör",
+    group: "client",
+    ...shots("mm-pool"),
+    href: "https://mmpool.at",
+    problem: "Ein großes Sortiment braucht klare Wege. Gestaltung, Menü und Kategorien führen jetzt schneller zum passenden Produkt.",
+    built: ["Gestaltung und Navigation des Shops", "Kategorien bereinigt, mit Weiterleitungen", "Titel, Beschreibungen und strukturierte Daten"],
+    share: "Gestaltung, Struktur und Suchmaschinen\u00adoptimierung",
+    tech: ["Shopify", "Liquid"],
+  },
+  {
+    id: "seedsnmore",
+    name: "SeedsnMore",
+    host: "seedsnmore.at",
+    kind: "Onlineshop für Pflanzenbedarf",
+    group: "client",
+    ...shots("seedsnmore"),
+    href: "https://seedsnmore.at",
+    problem: "Neue Produkte von Hand anzulegen kostet Zeit. Ein eigenes Importwerkzeug bereitet sie vor, online gehen sie erst nach der Freigabe.",
+    built: ["Import über die Schnittstelle des Shops", "Testlauf mit einem Produkt vor dem vollen Import", "Preisabgleich und Protokoll"],
+    share: "Entwicklung des Importwerkzeugs",
+    tech: ["WooCommerce", "REST-API", "Node.js"],
+  },
+  {
+    id: "kraftstamm",
     name: "Kraftstamm",
     host: "kraftstamm.at",
-    kind: "SEO-Projekt, Österreich",
-    own: false,
-    image: "/references/digital-perfect-seo-referenz-kraftstamm-oesterreich.webp",
+    kind: "Onlineshop, Österreich",
+    group: "client",
+    ...shots("kraftstamm"),
     href: "https://kraftstamm.at",
-    text: "Technische und inhaltliche Suchmaschinenoptimierung für einen österreichischen Anbieter.",
+    problem: "Käufer suchen nach Sorte und Größe. Eigene Bausteine im Shop führen sie in wenigen Schritten zum passenden Artikel.",
+    built: ["Größenauswahl, Sorten- und Bestandsliste", "Regionale Seiten", "Technische und inhaltliche SEO"],
+    share: "Entwicklung der Shop-Bausteine und Suchmaschinen\u00adoptimierung",
+    tech: ["Shopify", "Liquid"],
   },
+];
+
+/** Zweite Ansicht aus Creator Studio für die Leistungen: der Schnitteditor. */
+export const SOFTWARE_VIEW = {
+  name: "Creator Studio mit Zeitleiste und Vorschau im Schnitteditor",
+  host: "Creator Studio, Schnitteditor",
+  shot: `${M}/system-creator-studio-editor.webp`,
+  shotSmall: `${M}/system-creator-studio-editor-720.webp`,
+};
+export const projectOf = (id: string): Project => {
+  const project = PROJECTS.find((item) => item.id === id);
+  if (!project) throw new Error(`Unbekanntes Projekt: ${id}`);
+  return project;
+};
+
+// Interne Systeme: ohne Ansicht und ohne Verweis, weil darin Geschäftsdaten stehen.
+export const INTERNAL_SYSTEMS = [
+  { name: "Digital-Perfect Hub", text: "Die Verwaltung hinter dieser Website: Seiten, Medien, Anfragen, Rollen und Domains in einer Oberfläche." },
+  { name: "Produktimport für Onlineshops", text: "Liest Lieferantendaten ein, prüft sie und legt neue Produkte als Entwurf an. Veröffentlicht wird nach der Freigabe." },
 ] as const;
 
-export type ProjectName = (typeof PROJECTS)[number]["name"];
-export const projectOf = (name: ProjectName) => PROJECTS.find((project) => project.name === name) ?? PROJECTS[0];
-export const OWN_PLATFORMS = PROJECTS.filter((project) => project.own);
-export const CLIENT_PROJECTS = PROJECTS.filter((project) => !project.own);
-// Drei Bildschirmfotos für den Fächer im Kopf der Unterseiten.
-export const FAN_PROJECTS = PROJECTS.filter((project) => project.image.startsWith("/references/")).slice(0, 3);
+export const GROUP_LABEL: Record<ProjectGroup, string> = { own: "Eigene Plattform", software: "Individuelle Software", client: "Kundenprojekt" };
+
+// Für die Seite „Referenzen“: Dort stehen nur Projekte, die öffentlich erreichbar sind.
+type PublicProject = Project & { href: string };
+const isPublic = (project: Project): project is PublicProject => Boolean(project.href);
+export const OWN_PLATFORMS = PROJECTS.filter((project) => project.group === "own").filter(isPublic);
+export const CLIENT_PROJECTS = PROJECTS.filter((project) => project.group === "client").filter(isPublic);
+// Drei Ansichten für den Fächer im Kopf der Unterseiten.
+export const FAN_PROJECTS = ["rank-scout", "tiertarif", "sternencode"].map(projectOf);
 
 export const FOUNDER = {
   name: "Markus Schulz",
@@ -520,20 +634,31 @@ export const FOUNDER = {
   image: "/markus-schulz-gruender-ceo-digital-perfect.webp",
   text: "Markus Schulz ist Entwickler, SEO-Spezialist und Gründer von Digital-Perfect. Seit rund zehn Jahren in Webdesign, Webentwicklung und SEO tätig, entwickelt er heute Plattformen, KI-Anwendungen und individuelle Software. Creator Studio hat er von der Datenbank bis zur Oberfläche selbst umgesetzt.",
   promise: "Bei Digital-Perfect arbeitest du direkt mit ihm: von der ersten Einschätzung über die Umsetzung bis zur laufenden Betreuung.",
-  points: ["Konzeption, Entwicklung und SEO in einer Verantwortung", "Fünf eigene Plattformen im laufenden Betrieb", "Sitz in Linz, tätig für Unternehmen in ganz Österreich"],
+  points: ["Konzeption, Entwicklung und SEO in einer Verantwortung", "Sechs eigene Plattformen im laufenden Betrieb", "Sitz in Linz, tätig für Unternehmen in ganz Österreich"],
 };
 
-export const INTEREST_OPTIONS = [
-  "Webdesign oder Webentwicklung",
-  "Onlineshop (Shopify, E-Commerce)",
-  "Individuelle Software",
-  "SEO & lokale Sichtbarkeit",
-  "Technische SEO",
-  "KI-Sichtbarkeit (GEO)",
-  "KI-Automatisierung & KI-Agenten",
-  "Creator Studio: Pilotzugang",
-  "Etwas anderes",
+// So läuft ein Projekt ab. Beschreibung der Arbeitsweise, keine Zusage zu Fristen, Preisen oder Umfang.
+export const WAYS = [
+  { title: "Gespräch", text: "Du schilderst Ziel, Ablauf und vorhandene Systeme. Das Erstgespräch ist kostenlos." },
+  { title: "Konzept", text: "Wir halten fest, was gebaut wird, womit und in welcher Reihenfolge. Erst danach beginnt die Entwicklung." },
+  { title: "Umsetzung", text: "Wir arbeiten in überschaubaren Schritten und zeigen dir Zwischenstände, bevor etwas online geht." },
+  { title: "Betrieb", text: "Auf Wunsch betreuen wir das System weiter: Wartung, Erweiterungen und Sichtbarkeit." },
 ] as const;
+
+/** Anliegen im Kontaktformular: Mit der Anfrage wird der volle Text gespeichert, auf der Seite steht der kurze. */
+export const INTERESTS = [
+  { value: "Individuelle Software oder App", label: "Software oder App" },
+  { value: "Onlineshop (Shopify, E-Commerce)", label: "Onlineshop" },
+  { value: "Plattform oder Portal", label: "Plattform oder Portal" },
+  { value: "Webdesign oder Webentwicklung", label: "Website" },
+  { value: "KI-Automatisierung & KI-Agenten", label: "KI-Automatisierung" },
+  { value: "SEO & lokale Sichtbarkeit", label: "SEO" },
+  { value: "KI-Sichtbarkeit (GEO)", label: "KI-Sichtbarkeit" },
+  { value: "Technische SEO", label: "Technische SEO" },
+  { value: "Creator Studio: Pilotzugang", label: "Creator Studio" },
+  { value: "Etwas anderes", label: "Etwas anderes" },
+] as const;
+export type Interest = (typeof INTERESTS)[number]["value"];
 
 // Vorschaubild, wenn eine der Premium-Seiten geteilt wird (1200 × 630, aus dem Standbild des ersten Hero-Films).
 export const SHARE_IMAGE = "/media/studio/share-creator-studio.jpg";

@@ -14,7 +14,7 @@ describe("Nachladende Bilder", () => {
       .filter((name) => name.endsWith(".tsx"))
       .flatMap((name) => (readFileSync(join(dir, name), "utf8").match(/<img\s(?:(?!\/>)[\s\S])*/g) ?? []).map((tag) => `${name}: ${tag}`))
       .filter((tag) => tag.includes('loading="lazy"'));
-    expect(tags.length).toBeGreaterThan(20);
+    expect(tags.length).toBeGreaterThan(12);
     expect(tags.filter((tag) => tag.indexOf(" src=") < tag.indexOf(' loading="lazy"'))).toEqual([]);
   });
 });

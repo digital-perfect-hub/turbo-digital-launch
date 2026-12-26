@@ -1,117 +1,56 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion, type MotionValue } from "framer-motion";
-import { HERO_CARD, HERO_TALL, HERO_WIDE, STAGE_VIEWS, type Film } from "./content";
-import { prefersLiteMedia, useAutoPlay, usePooledVideo, type StageState } from "./media";
+import type { Film } from "./content";
+import type { StageState } from "./media";
+import { StillContext } from "./motion";
 
 /**
- * Die eigenen Plattformen als Fenster im Raum, vor dem Hero-Film. Vorn steht die Plattform des laufenden Kapitels, die
- * anderen warten dahinter. Beim Kapitelwechsel zieht das vordere Fenster am Betrachter vorbei, alle rücken auf, und es
- * stellt sich hinten wieder an. Im Kapitel von Creator Studio treten die Fenster zur Seite: Dort füllt der Film die Bühne.
- * Zu Beginn der Landschaften (`open`) sind sie für einen Moment ganz weg, damit der Flug frei zu sehen ist.
+ * Die eigenen Plattformen als Fenster im Raum, vor dem Hero-Film: je Kapitel genau eines. Zuerst steht die Szene für sich
+ * (`open`), dann kommt das Fenster aus der Tiefe, bleibt ruhig stehen und geht vor der nächsten Szene denselben Weg zurück. Im
+ * Kapitel von Creator Studio (`full`) trägt der Film allein.
  *
- * Die Bewegung ist CSS (Perspektive, transform, opacity). React setzt nur beim Kapitelwechsel neue Plätze, die Größe folgt
- * aus --u im Stylesheet. Alles hier ist Beiwerk zum Text daneben und für Screenreader ausgeblendet; Namen und Auswahl der
- * Kapitel stehen in der Abspielleiste.
+ * Bewegt wird in CSS (Perspektive, transform, opacity): React setzt nur, welches Fenster da ist (is-here). Größe und Platz stehen
+ * im Stylesheet. Alles hier ist Beiwerk zum Text daneben und für Screenreader ausgeblendet; Namen und Auswahl der Kapitel stehen
+ * in der Abspielleiste.
  */
-type Place = { x: number; y: number; z: number; turn?: number; size?: number; dim?: number; show?: number };
-type Room = { queue: (slot: number) => Place; corner: (slot: number) => Place; deep: (slot: number) => Place; out: Place };
 
-/** Übergabe des vorderen Fensters an die Projektbühne (nur am Rechner), gesteuert vom Scrollen in Hero.tsx. */
+/** Übergabe des Fensters von RankScout an die Projektbühne (nur am Rechner), gesteuert vom Scrollen in Hero.tsx. */
 export type Dock = {
-  /** 0: am Platz im Einstieg, 1: unterwegs, 2: fast da, Telefon und Karten kommen dazu, 3: angekommen. */
-  phase: 0 | 1 | 2 | 3;
+  /** 0: am Platz im Einstieg, 1: unterwegs, 2: angekommen. */
+  phase: 0 | 1 | 2;
   x: MotionValue<number>;
   y: MotionValue<number>;
   scale: MotionValue<number>;
 };
 
-// Plätze in Einheiten des Entwurfs: 1440 × 900 am Rechner, 390 × 844 am Telefon. Platz 0 steht vorn, die nächsten dahinter.
-// Der erste Platz am Rechner steht auch im Stylesheet (.pv-sys__from): Von dort startet die Übergabe an die Projektbühne.
-const WIDE: Room = {
-  queue: (slot) => ({ x: 752 + slot * 262, y: 200 - slot * 78, z: 30 - slot * 360, dim: slot * 0.12 }),
-  corner: (slot) => ({ x: 1046 + slot * 250, y: 474 - slot * 40, z: 40 - slot * 240, size: 0.66, dim: slot * 0.12, show: slot < 3 ? 1 : 0 }),
-  deep: (slot) => ({ x: 880 + slot * 262, y: 150 - slot * 78, z: -760 - slot * 360, dim: 0.4, show: 0 }),
-  out: { x: 1082, y: 240, z: 550, turn: -29, show: 0 },
-};
-const TALL: Room = {
-  queue: (slot) => ({ x: 34 + slot * 118, y: 158 - slot * 34, z: 20 - slot * 210, dim: slot * 0.16 }),
-  // Am Telefon lacht Maria in diesem Kapitel groß in die Kamera: Die Fenster bleiben unter ihrem Kinn (siehe --lift im Stylesheet).
-  corner: (slot) => ({ x: 222 + slot * 108, y: 372 - slot * 18, z: 20 - slot * 160, size: 0.54, dim: slot * 0.16, show: slot < 3 ? 1 : 0 }),
-  deep: (slot) => ({ x: 90 + slot * 118, y: 140 - slot * 34, z: -480 - slot * 210, dim: 0.4, show: 0 }),
-  out: { x: -84, y: 192, z: 230, show: 0 },
-};
-// So lange zieht ein Fenster vorn vorbei, bevor es hinten wieder erscheint.
-const PASSING = 950;
+// Die Schrift des Absatzes lädt, sobald das Skript da ist: Im Ladebild steht er in einer gleich breiten Ersatzschrift.
+if (typeof document !== "undefined" && document.documentElement.classList.contains("dp-boot-home")) void document.fonts?.load("16px Inter");
 
-// Das vordere Fenster wird auf der Startseite schon geholt, sobald das Skript da ist, nicht erst, wenn die Seite aufgebaut ist:
-// Am langsamen Telefon liegt dazwischen gut eine Sekunde. Die Kennung setzt index.html, andere Adressen laden nichts.
-if (typeof document !== "undefined" && document.documentElement.classList.contains("dp-boot-home")) {
-  new Image().src = window.matchMedia("(min-width: 900px)").matches ? HERO_WIDE.films[0].shot : HERO_TALL.films[0].shotSmall;
-  void document.fonts?.load("16px Inter");
-}
+type Props = StageState & { films: readonly Film[]; wide: boolean; dock?: Dock };
 
-const style = (place: Place, film: Film, order: number) =>
-  ({
-    "--x": place.x,
-    "--y": place.y,
-    "--z": place.z,
-    "--turn": `${place.turn ?? -15}deg`,
-    "--size": place.size ?? 1,
-    "--dim": place.dim ?? 0,
-    "--show": place.show ?? 1,
-    "--order": order,
-    "--warm": film.light[0],
-    "--cool": film.light[1],
-  }) as CSSProperties;
-
-type Props = StageState & { films: readonly Film[]; wide: boolean; lift?: MotionValue<number>; dock?: Dock };
-
-export const HeroSystems = ({ films, wide, lift, dock, front: chapter, open, moving, started }: Props) => {
-  const total = films.length;
+export const HeroSystems = ({ films, wide, dock, front: chapter, open, started }: Props) => {
   const reduce = useReducedMotion();
-  const [lite] = useState(prefersLiteMedia);
   const look = useRef<HTMLDivElement>(null);
-  const cardFilm = useRef<HTMLSpanElement>(null);
+  const [asked, setAsked] = useState<readonly string[]>([]);
   const [loaded, setLoaded] = useState<readonly string[]>([]);
-  const room = wide ? WIDE : TALL;
-  // Unterwegs zur Projektbühne steht RankScout vorn (am Rechner das erste Kapitel), gleich welches Kapitel der Film gerade zeigt.
+
+  // Unterwegs zur Projektbühne steht RankScout allein im Raum (am Rechner das erste Kapitel), gleich was der Film gerade zeigt.
   const flying = dock ? dock.phase > 0 : false;
   const front = flying ? 0 : chapter;
-  const aside = !flying && Boolean(films[front].full);
-  const clear = !flying && open;
+  const here = flying || !(open || films[front].full) ? front : -1;
 
-  // Welche Fenster beim letzten Wechsel vorn vorbeigezogen sind und ob sie schon wieder hinten stehen.
-  const [turn, setTurn] = useState<{ front: number; clear: boolean; gone: readonly number[]; back: boolean }>({ front, clear, gone: [], back: true });
-  if (turn.front !== front || turn.clear !== clear) {
-    if (turn.clear && clear) {
-      // Während des freien Blicks rücken die Fenster nur ungesehen auf.
-      setTurn({ ...turn, front });
-    } else {
-      const steps = (front - turn.front + total) % total;
-      const passing = flying ? Math.min(steps, 1) : steps || (clear && !aside ? 1 : 0);
-      setTurn({ front, clear, gone: Array.from({ length: passing }, (_, step) => (turn.front + step) % total), back: passing === 0 });
-    }
-  }
+  // Der Film hat Vorrang: Eine Ansicht lädt, wenn ihr Fenster gebraucht wird, und ab dem ersten Filmbild immer schon die nächste.
+  const due = [here, ...(started ? [chapter, (chapter + 1) % films.length] : [])].flatMap((index) => (index < 0 || films[index].full ? [] : [films[index].id]));
+  if (due.some((id) => !asked.includes(id))) setAsked([...new Set([...asked, ...due])]);
+
+  // Wer mit „Zurück“ kommt, findet das Fenster an seinem Platz vor: Beim ersten Mal steht es ohne Anfahrt da.
+  const [still, setStill] = useState(useContext(StillContext));
+  const shown = here >= 0 && loaded.includes(films[here].id);
   useEffect(() => {
-    if (turn.back) return;
-    const timer = window.setTimeout(() => setTurn((last) => ({ ...last, back: true })), PASSING);
+    if (!still || !shown) return;
+    const timer = window.setTimeout(() => setStill(false), 200);
     return () => window.clearTimeout(timer);
-  }, [turn]);
-
-  // Zuerst lädt nur das vordere Fenster, die übrigen folgen danach. Im Datenspar-Modus kommen sie erst, wenn jemand abspielt.
-  const first = loaded.includes(films[0].id);
-  const rest = (first || front > 0) && (!lite || started);
-  // Die zweite Ansicht, das Telefon und die Karten von RankScout braucht erst, wer zur Projektbühne scrollt.
-  const [extras, setExtras] = useState(false);
-  if (flying && !extras) setExtras(true);
-
-  // Der kleine Film auf der Karte beginnt erst, wenn der große läuft, und ruht, solange die Karte nicht zu sehen ist.
-  const hidden = aside || clear || flying;
-  const [clip, attached] = usePooledVideo(cardFilm, started ? (wide ? HERO_CARD.wide : HERO_CARD.tall) : null);
-  useEffect(() => {
-    if (clip.current) clip.current.loop = true;
-  }, [clip, attached]);
-  useAutoPlay(clip, attached && moving && started && !hidden, attached, true);
+  }, [still, shown]);
 
   // Mit der Maus dreht sich der Raum ein wenig mit. Die Werte gehen als CSS-Variablen direkt ans Element, ohne neu zu rendern.
   useEffect(() => {
@@ -122,8 +61,8 @@ export const HeroSystems = ({ films, wide, lift, dock, front: chapter, open, mov
     const turnTo = (x: number, y: number) => {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        node.style.setProperty("--look-y", `${(x * 5).toFixed(2)}deg`);
-        node.style.setProperty("--look-x", `${(y * -3).toFixed(2)}deg`);
+        node.style.setProperty("--look-y", `${(x * 3).toFixed(2)}deg`);
+        node.style.setProperty("--look-x", `${(y * -2).toFixed(2)}deg`);
       });
     };
     const move = (event: PointerEvent) => {
@@ -139,76 +78,41 @@ export const HeroSystems = ({ films, wide, lift, dock, front: chapter, open, mov
     };
   }, [reduce]);
 
-  const state = `${aside ? " is-aside" : ""}${clear || flying ? " is-clear" : ""}${moving ? " is-moving" : ""}${dock && dock.phase > 1 ? " is-docked" : ""}${dock && dock.phase > 2 ? " is-landed" : ""}`;
-
   return (
-    <motion.div className={`pv-sys${state}`} style={lift ? { y: lift } : undefined} aria-hidden="true">
+    <div className={`pv-sys${dock?.phase === 2 ? " is-landed" : ""}${still ? " is-still" : ""}`} aria-hidden="true">
       {dock ? <i className="pv-sys__from" /> : null}
       <div className="pv-sys__look" ref={look}>
         <motion.div className="pv-sys__dock" style={dock ? { x: dock.x, y: dock.y, scale: dock.scale } : undefined}>
-          <div className="pv-sys__sway">
-            {films.map((film, index) => {
-              const slot = (index - front + total) % total;
-              const passed = turn.gone.includes(index);
-              const place = passed && !turn.back ? room.out : clear || (flying && slot > 0) ? room.deep(slot) : aside ? room.corner(slot) : room.queue(slot);
-              const src = index === 0 || rest ? (wide ? film.shot : film.shotSmall) : undefined;
-              return (
-                <div
-                  key={film.id}
-                  className={`pv-sys__win${loaded.includes(film.id) ? " is-in" : ""}${slot === 0 ? " is-front" : ""}${passed && turn.back ? " is-returning" : ""}`}
-                  style={style(place, film, index)}
-                >
-                  <span className="pv-sys__glow" />
-                  <span className="pv-sys__back" />
-                  <span className="pv-sys__face">
-                    <span className="pv-sys__bar"><i /><i /><i /><b>{film.host}</b></span>
-                    <span className="pv-sys__shot">
-                      {src ? (
-                        <img
-                          src={src}
-                          alt=""
-                          width={wide ? 1280 : 720}
-                          height={wide ? 800 : 450}
-                          decoding="async"
-                          draggable={false}
-                          onLoad={(event) => {
-                            // Erst zeigen, wenn das Bild entpackt ist: Sonst fährt für einen Moment ein leeres Fenster ein.
-                            const show = () => setLoaded((list) => (list.includes(film.id) ? list : [...list, film.id]));
-                            event.currentTarget.decode().then(show, show);
-                          }}
-                          {...({ fetchpriority: index === 0 ? "high" : "low" } as Record<string, string>)}
-                        />
-                      ) : null}
-                      {dock && index === 0 && extras ? <img className="pv-sys__turned" src={STAGE_VIEWS.rankScout} alt="" width={1280} height={800} decoding="async" draggable={false} /> : null}
-                    </span>
-                    <span className="pv-sys__light" />
-                    <span className="pv-sys__dim" />
+          {films.map((film, index) =>
+            film.full ? null : (
+              <div key={film.id} className={`pv-sys__win${index === here && loaded.includes(film.id) ? " is-here" : ""}`} style={{ "--warm": film.light } as CSSProperties}>
+                <span className="pv-sys__back" />
+                <span className="pv-sys__face">
+                  <span className="pv-sys__bar"><i /><i /><i /><b>{film.host}</b></span>
+                  <span className="pv-sys__shot">
+                    {asked.includes(film.id) ? (
+                      <img
+                        src={wide ? film.shot : film.shotSmall}
+                        alt=""
+                        width={wide ? 1280 : 720}
+                        height={wide ? 800 : 450}
+                        decoding="async"
+                        draggable={false}
+                        onLoad={(event) => {
+                          // Erst zeigen, wenn das Bild entpackt ist: Sonst fährt für einen Moment ein leeres Fenster ein.
+                          const show = () => setLoaded((list) => (list.includes(film.id) ? list : [...list, film.id]));
+                          event.currentTarget.decode().then(show, show);
+                        }}
+                      />
+                    ) : null}
                   </span>
-                </div>
-              );
-            })}
-            <div className={`pv-sys__card${first ? " is-in" : ""}`} style={{ "--warm": films[front].light[0] } as CSSProperties}>
-              <span className="pv-sys__cardface">
-                <span className="pv-sys__film" ref={cardFilm}>
-                  {first ? <img src={HERO_CARD.poster} alt="" width={240} height={426} decoding="async" draggable={false} /> : null}
+                  <span className="pv-sys__light" />
                 </span>
-                <span className="pv-sys__name"><small>Creator Studio</small>{wide ? HERO_CARD.who : HERO_CARD.short}</span>
-                <span className="pv-sys__light" />
-              </span>
-            </div>
-            {dock && extras ? <RankScoutPieces /> : null}
-          </div>
+              </div>
+            ),
+          )}
         </motion.div>
       </div>
-    </motion.div>
+    </div>
   );
 };
-
-/** Telefon und zwei Themenkarten von RankScout, vor dem Fenster. Plätze im Stylesheet, je nachdem, wo die Gruppe steht. */
-export const RankScoutPieces = () => (
-  <>
-    <span className="pv-piece pv-piece--tile pv-piece--net"><img loading="lazy" src={STAGE_VIEWS.internet} alt="" width={444} height={392} decoding="async" draggable={false} /></span>
-    <span className="pv-piece pv-piece--tel"><img loading="lazy" src={STAGE_VIEWS.phone} alt="" width={400} height={866} decoding="async" draggable={false} /></span>
-    <span className="pv-piece pv-piece--tile pv-piece--ins"><img loading="lazy" src={STAGE_VIEWS.insurance} alt="" width={444} height={392} decoding="async" draggable={false} /></span>
-  </>
-);

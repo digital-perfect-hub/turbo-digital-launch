@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ElementType, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Bot, Command, CornerDownLeft, FolderKanban, Home, Layers, LayoutTemplate, Search, Send, Sparkles, Gauge } from "lucide-react";
-import { STUDIO_URL } from "./content";
+import { STUDIO_URL, type Interest } from "./content";
 
 // App-Schale der Premium-Seiten: Befehlspalette (Strg/⌘ + K) und auf dem Telefon eine Tab-Leiste wie in einer App.
 // Alles nur Navigation, keine Daten.
@@ -9,7 +9,7 @@ import { STUDIO_URL } from "./content";
 // Vorauswahl im Anfrageformular, z. B. aus der Befehlspalette oder einem Button ("Pilotzugang", "Projekt").
 export const INTEREST_EVENT = "pm:interest";
 let pendingInterest: string | null = null;
-export const requestInterest = (option: string) => {
+export const requestInterest = (option: Interest) => {
   pendingInterest = option;
   window.dispatchEvent(new CustomEvent(INTEREST_EVENT, { detail: option }));
 };
@@ -41,24 +41,24 @@ export const CommandPalette = ({ open, onClose }: { open: boolean; onClose: () =
   const navigate = useNavigate();
 
   const items = useMemo<PaletteItem[]>(() => {
-    const contact = (interest: string) => () => {
+    const contact = (interest: Interest) => () => {
       requestInterest(interest);
       scrollToId("kontakt");
     };
     return [
       { id: "home", group: "Seiten", label: "Startseite", hint: "Überblick", icon: Home, run: () => navigate("/") },
-      { id: "studio", group: "Seiten", label: "Creator Studio", hint: "KI-Creator, Bilder, Videos, Planung", icon: Sparkles, run: () => navigate("/creator-studio") },
-      { id: "web", group: "Seiten", label: "Webdesign", hint: "Websites für Unternehmen", icon: LayoutTemplate, run: () => navigate("/webdesign") },
-      { id: "dev", group: "Seiten", label: "Webentwicklung und Onlineshops", hint: "Web-Anwendungen, Shops, Software", icon: LayoutTemplate, run: () => navigate("/webentwicklung") },
-      { id: "seo-betreuung", group: "Seiten", label: "SEO und Local SEO", hint: "Betreuung, lokale Sichtbarkeit", icon: Gauge, run: () => navigate("/seo") },
+      { id: "leistungen", group: "Seiten", label: "Leistungen", hint: "Alles im Überblick", icon: Layers, run: () => navigate("/leistungen") },
+      { id: "dev", group: "Seiten", label: "Webentwicklung und Onlineshops", hint: "Software, Web-Anwendungen, Shops", icon: LayoutTemplate, run: () => navigate("/webentwicklung") },
       { id: "ki", group: "Seiten", label: "KI-Automatisierung", hint: "Abläufe, KI-Agenten, Schnittstellen", icon: Bot, run: () => navigate("/ki-automatisierung") },
+      { id: "web", group: "Seiten", label: "Webdesign", hint: "Websites für Unternehmen", icon: LayoutTemplate, run: () => navigate("/webdesign") },
+      { id: "seo-betreuung", group: "Seiten", label: "SEO und Local SEO", hint: "Betreuung, lokale Sichtbarkeit", icon: Gauge, run: () => navigate("/seo") },
       { id: "seo", group: "Seiten", label: "Technische SEO", hint: "Crawling, Indexierung, Ladezeit", icon: Gauge, run: () => navigate("/technische-seo") },
       { id: "geo", group: "Seiten", label: "KI-Sichtbarkeit (GEO)", hint: "ChatGPT, Perplexity, Google AI", icon: Bot, run: () => navigate("/ki-sichtbarkeit") },
-      { id: "leistungen", group: "Seiten", label: "Leistungen", hint: "Alles im Überblick", icon: Layers, run: () => navigate("/leistungen") },
       { id: "projekte", group: "Seiten", label: "Referenzen", hint: "Eigene Plattformen und Kundenprojekte", icon: FolderKanban, run: () => navigate("/projekte") },
+      { id: "studio", group: "Seiten", label: "Creator Studio", hint: "KI-Figuren, Bilder, Videos, Planung", icon: Sparkles, run: () => navigate("/creator-studio") },
       { id: "kontakt", group: "Seiten", label: "Kontakt", hint: "Anfrage senden", icon: Send, run: () => navigate("/kontakt") },
+      { id: "projekt", group: "Aktionen", label: "Projekt besprechen", hint: "Software, KI, Plattform, Website, SEO", icon: Send, run: () => scrollToId("kontakt") },
       { id: "pilot", group: "Aktionen", label: "Pilotzugang anfragen", hint: "Zugang zu Creator Studio", icon: Send, run: contact("Creator Studio: Pilotzugang") },
-      { id: "projekt", group: "Aktionen", label: "Projekt besprechen", hint: "Website, Shop, Software, SEO, KI", icon: Send, run: contact("Webdesign oder Webentwicklung") },
       { id: "app", group: "Aktionen", label: "Creator Studio öffnen", hint: "studio.digital-perfect.com", icon: ArrowUpRight, run: () => window.open(STUDIO_URL, "_blank", "noopener,noreferrer") },
     ];
   }, [navigate]);
@@ -178,9 +178,9 @@ export const usePaletteHotkey = (setOpen: (updater: (value: boolean) => boolean)
 
 const DOCK = [
   { to: "/", label: "Start", icon: Home },
-  { to: "/creator-studio", label: "Studio", icon: Sparkles },
   { to: "/leistungen", label: "Leistungen", icon: Layers },
   { to: "/projekte", label: "Referenzen", icon: FolderKanban },
+  { to: "/creator-studio", label: "Studio", icon: Sparkles },
 ] as const;
 
 // Telefon: Tab-Leiste unten, sobald der Seitenkopf verlassen ist. Am Kontaktformular verschwindet sie wieder.
@@ -189,19 +189,17 @@ export const MobileDock = () => {
   const [past, setPast] = useState(false);
   const [atContact, setAtContact] = useState(false);
 
+  // Das Formular wird beim Scrollen gesucht und nicht einmal am Anfang: Die Startseite baut es erst nach dem Einstieg auf.
   useEffect(() => {
-    const onScroll = () => setPast(window.scrollY > window.innerHeight * 0.6);
+    const onScroll = () => {
+      const view = window.innerHeight;
+      const form = document.getElementById("kontakt")?.getBoundingClientRect();
+      setPast(window.scrollY > view * 0.6);
+      setAtContact(Boolean(form && form.top < view * 0.7 && form.bottom > view * 0.3));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
-
-  useEffect(() => {
-    const target = document.getElementById("kontakt");
-    if (!target || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => setAtContact(entry.isIntersecting), { rootMargin: "-30% 0px -30% 0px" });
-    observer.observe(target);
-    return () => observer.disconnect();
   }, [pathname]);
 
   const on = past && !atContact;

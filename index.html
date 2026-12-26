@@ -102,7 +102,7 @@
           };
         }
         if (location.pathname !== "/" || /[?&]design=classic/.test(location.search)) return;
-        var poster = "/media/studio/" + (window.matchMedia("(min-width: 900px)").matches ? "hero-film-quer" : "hero-film-hoch") + ".webp";
+        var poster = "/media/studio/" + (window.matchMedia("(min-width: 900px)").matches ? "hero-film-v4-quer" : "hero-film-v4-hoch") + ".webp";
         var link = document.createElement("link");
         link.rel = "preload";
         link.as = "image";
@@ -111,6 +111,13 @@
         document.head.appendChild(link);
         document.documentElement.style.setProperty("--dp-boot-poster", "url(" + poster + ")");
         document.documentElement.classList.add("dp-boot-home");
+        // Erster Besuch: Gleich kommt der Cookie-Hinweis. Auf kleinen Bildschirmen steht der Text deshalb von Anfang an über ihm
+        // (premium-v5.css, Hero.tsx nimmt die Klasse nach der Entscheidung weg).
+        try {
+          if (!localStorage.getItem("dp.cookieConsent.v1")) document.documentElement.classList.add("dp-ask");
+        } catch (error) {
+          /* Speicher gesperrt: Der Text steht an seinem gewohnten Platz. */
+        }
         // Dazu der Text des Einstiegs (derselbe wie in HeroCopy.tsx, src/test/boot-hero.test.tsx vergleicht beide): Er ist damit
         // zu lesen, bevor das Skript der Seite geladen ist. Er wartet auf die Einstellungen, denn im Wartungsmodus sehen Besucher
         // die Seite nicht; Vorschau und lokaler Rechner zeigen sie immer (isReviewHost in App.tsx).
@@ -120,12 +127,12 @@
           '<p class="pm-h1 pv-h1 pv-h1--brand">',
           '<span class="pm-line"><span>Wir entwickeln.</span></span>',
           '<span class="pm-line"><span>Wir automatisieren.</span></span>',
-          '<span class="pm-line pm-line--accent"><span>Wir schaffen Sichtbarkeit</span></span></p>',
-          '<p class="pm-lead"><span class="pv-more">Digital-Perfect ist ein Technologieunternehmen aus Linz. Wir entwickeln individuelle Software, ',
-          'Websites und Onlineshops, automatisieren Abläufe mit KI und sorgen für Sichtbarkeit bei Google und in <span class="pv-word">KI-Antworten</span>. </span>',
-          '<span class="pv-less">Software, Websites, <span class="pv-word">KI-Automatisierung</span> und SEO. </span>Fünf eigene Plattformen zeigen, wie wir arbeiten.</p>',
+          '<span class="pm-line pm-line--accent"><span>Wir verbinden digitale Systeme</span></span></p>',
+          '<p class="pm-lead"><span class="pv-more">Digital-Perfect entwickelt individuelle Software, Apps, <span class="pv-word">KI-Automatisierungen</span> und digitale ',
+          'Plattformen, von der Idee bis zum laufenden Betrieb. Sechs eigene Plattformen zeigen, wie wir arbeiten.</span>',
+          '<span class="pv-less">Individuelle Software, Apps, <span class="pv-word">KI-Automatisierung</span> und digitale Plattformen. Sechs eigene zeigen, wie wir arbeiten.</span></p>',
           '<div class="pm-cta"><span class="pm-btn">Projekt besprechen </span><span class="pm-btn pm-btn--ghost"><span>',
-          '<span class="pv-more">Eigene </span>Plattformen<span class="pv-more"> ansehen</span></span></span></div>',
+          '<span class="pv-more">Unsere </span>Projekte entdecken</span></span></div>',
           '<ul class="pv-quick"><li><b>10</b>Jahre Erfahrung</li><li><b>5,0</b>Sterne, 24 Google-Bewertungen</li><li><b>1</b>Ansprechpartner</li></ul>',
           "</div></div></div>",
         ].join("");

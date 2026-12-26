@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import * as content from "@/components/premium-home/content";
 import { PREMIUM_PAGES } from "@/components/premium-home/pages";
 
-const { FIELDS, FLOWS, FLOW_STATIONS, HERO_TALL, HERO_WIDE, PLATFORM_CARDS } = content;
+const { CLIENT_PROJECTS, FIELDS, FLOWS, FLOW_STATIONS, GROUP_LABEL, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PROJECTS } = content;
 
 // Alle Medienpfade, die irgendwo in den Inhalten stehen, auch in verschachtelten Listen.
 const mediaPaths = (value: unknown, found = new Set<string>()): Set<string> => {
@@ -15,6 +15,9 @@ const mediaPaths = (value: unknown, found = new Set<string>()): Set<string> => {
   }
   return found;
 };
+
+// Eine eigene Website oder eine vorhandene Seite dieser Website.
+const reachable = (href: string) => /^https:\/\//.test(href) || Object.keys(PREMIUM_PAGES).includes(href.slice(1));
 
 describe("Inhalte der Startseite", () => {
   it("beginnt am Telefon mit Maria in Creator Studio, am Rechner mit RankScout", () => {
@@ -38,11 +41,34 @@ describe("Inhalte der Startseite", () => {
     expect(paths.filter((path) => !existsSync(resolve(process.cwd(), `public${path}`)))).toEqual([]);
   });
 
-  it("führt jeden Leistungsbereich auf eine vorhandene Seite", () => {
+  it("führt jeden Leistungsbereich auf vorhandene Seiten und belegt ihn mit vorhandenen Projekten", () => {
     const pages = Object.keys(PREMIUM_PAGES).map((slug) => `/${slug}`);
-    expect(FIELDS).toHaveLength(4);
-    FIELDS.forEach((field) => expect(pages).toContain(field.href));
-    expect(PLATFORM_CARDS).toHaveLength(3);
+    const projects = PROJECTS.map((project) => project.id);
+    expect(FIELDS.map((field) => field.key)).toEqual(["software", "ki", "plattformen", "seo"]);
+    FIELDS.forEach((field) => {
+      expect(field.links.length).toBeGreaterThan(0);
+      field.links.forEach((link) => expect(pages).toContain(link.href));
+      expect(field.proof.length).toBeGreaterThan(0);
+      field.proof.forEach((id) => expect(projects).toContain(id));
+    });
+  });
+
+  it("enthält alle zehn Projekte, jedes mit Aufgabe, Umfang und Anteil", () => {
+    expect(PROJECTS.map((project) => project.id)).toEqual([
+      "rank-scout", "tiertarif", "creator-studio", "pudel-schulz", "sternencode", "media-bro", "pv-lead-system", "mm-pools", "seedsnmore", "kraftstamm",
+    ]);
+    PROJECTS.forEach((project) => {
+      expect(Object.keys(GROUP_LABEL)).toContain(project.group);
+      expect(project.problem.length).toBeGreaterThan(40);
+      expect(project.built.length).toBeGreaterThan(1);
+      expect(project.share.length).toBeGreaterThan(10);
+      if (project.href) expect(reachable(project.href)).toBe(true);
+    });
+  });
+
+  it("zeigt auf den Unterseiten nur Projekte, die öffentlich erreichbar sind", () => {
+    [...OWN_PLATFORMS, ...CLIENT_PROJECTS].forEach((project) => expect(reachable(project.href ?? "")).toBe(true));
+    expect(OWN_PLATFORMS.length + CLIENT_PROJECTS.length).toBeGreaterThan(7);
   });
 
   it("zeigt je Beispielablauf fünf Stationen und die Freigabe an vierter Stelle", () => {

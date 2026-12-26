@@ -40,7 +40,7 @@ const CardsVisual = () => (
     {FAN_PROJECTS.map((project, index) => (
       <figure key={project.name} className={`pm-fan__card pm-fan__card--${index + 1}`}>
         <span className="pm-project__chrome"><i /><i /><i /><b>{project.host}</b></span>
-        <img src={project.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+        <img src={project.shotSmall} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
       </figure>
     ))}
   </div>
@@ -270,7 +270,7 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
 };
 
 // „Referenzen“ (Adresse /projekte): eigene Plattformen und Kundenprojekte getrennt, jede groß mit Bild, kurzer Beschreibung und Link.
-const Cases = ({ items, offset = 0 }: { items: readonly (typeof OWN_PLATFORMS[number] | typeof CLIENT_PROJECTS[number])[]; offset?: number }) => (
+const Cases = ({ items, offset = 0 }: { items: typeof OWN_PLATFORMS; offset?: number }) => (
   <ol className="pv-cases">
     {items.map((project, index) => {
       const internal = project.href.startsWith("/");
@@ -281,14 +281,15 @@ const Cases = ({ items, offset = 0 }: { items: readonly (typeof OWN_PLATFORMS[nu
             <a className="pm-project" href={project.href} {...target} aria-label={`${project.name} öffnen`}>
               <span className="pm-project__chrome" aria-hidden="true"><i /><i /><i /><b>{project.host}</b></span>
               <span className="pm-project__shot">
-                <img src={project.image} alt={`Ansicht von ${project.name}`} loading={index + offset === 0 ? "eager" : "lazy"} decoding="async" />
+                <img src={project.shot} alt={`Ansicht von ${project.name}`} loading={index + offset === 0 ? "eager" : "lazy"} decoding="async" />
               </span>
             </a>
           </Depth>
           <Reveal className="pv-case__copy" delay={0.08}>
             <p className="pm-kicker">{`${pad(index + offset + 1)} · ${project.kind}`}</p>
             <h3 className="pm-h3">{project.name}</h3>
-            <p className="pm-body">{project.text}</p>
+            <p className="pm-body">{project.problem}</p>
+            <p className="pm-caption">Unser Anteil: {project.share}</p>
             <a className="pm-textlink" href={project.href} {...target}>
               {internal ? "Zur Produktseite" : `${project.host} ansehen`} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
@@ -310,7 +311,7 @@ export const ProjectsPage = () => (
       crumb="Referenzen"
       kicker="Referenzen · alle online"
       lines={["Gebaut,", "betrieben,", "überprüfbar"]}
-      lead="Alle Projekte auf dieser Seite sind online und einsehbar. Einen Teil betreiben wir selbst, den anderen haben wir für Kunden umgesetzt."
+      lead="Alle Projekte auf dieser Seite sind online und einsehbar. Einen Teil entwickeln und betreiben wir selbst, an den anderen arbeiten wir für Kunden."
       visual={<CardsVisual />}
       modifier="cards"
     />
@@ -328,7 +329,7 @@ export const ProjectsPage = () => (
         <Cases items={OWN_PLATFORMS} />
       </div>
     </section>
-    <section className="pm-section pm-light pv-refs--clients" aria-labelledby="pv-clients-title">
+    <section className="pm-section pm-light" aria-labelledby="pv-clients-title">
       <div className="pm-wrap">
         <div className="pv-head">
           <Reveal>

@@ -1,9 +1,10 @@
 // Inhalte der Premium-Unterseiten. Nur belegbare Aussagen: keine Preise, keine Fristen, keine Ranking- oder
 // Erwähnungsgarantien. Creator-Studio-Funktionen laut PROJEKTSTATUS des Studios (Stand November 2026).
+import type { Interest } from "./content";
 
 export type PremiumPageData = {
   slug: string;
-  interest: string;
+  interest: Interest;
   seoTitle: string;
   seoDescription: string;
   kicker: string;
@@ -142,7 +143,7 @@ export const PREMIUM_PAGES: Record<string, PremiumPageData> = {
   },
   webentwicklung: {
     slug: "webentwicklung",
-    interest: "Individuelle Software",
+    interest: "Individuelle Software oder App",
     seoTitle: "Webentwicklung, Shops & Software | Digital-Perfect",
     seoDescription:
       "Individuelle Webentwicklung aus Linz: Web-Anwendungen, Onlineshops auf Shopify, Portale und SaaS-Plattformen. Du arbeitest direkt mit dem Entwickler.",

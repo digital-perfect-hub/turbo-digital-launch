@@ -11,7 +11,6 @@
 /* Helle Flächen liegen als abgerundete Platten im dunklen Raum. */
 .pm-light { margin-inline: clamp(0px, 1.1vw, 18px); border-radius: clamp(22px, 3.4vw, 52px); overflow: clip; box-shadow: 0 60px 140px -60px rgba(0, 0, 0, 0.9); }
 .pm-light + .pm-light { margin-top: clamp(10px, 1.1vw, 18px); }
-.pm-ticker + .pm-light { margin-top: clamp(10px, 1.1vw, 18px); }
 
 /* Abschnittskopf: Überschrift links, Erklärung rechts. */
 .pv-head { display: grid; gap: 4px; margin-bottom: clamp(32px, 5vw, 64px); }
@@ -43,13 +42,18 @@
 }
 .pv-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: var(--hero); overflow: clip; background: #070b15; }
 @supports (height: 100svh) { .pv-flight, .pv-hero, #dp-app-boot { --vh: 100svh; } }
-.pv-hero__film { position: absolute; inset: 0; z-index: 0; overflow: hidden; transform-origin: 50% 70%; will-change: transform; }
+.pv-hero__film { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .pv-stage, .pv-stage__media { position: absolute; inset: 0; }
 .pv-stage__poster, .pv-stage__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .pv-stage__video { z-index: 1; }
 .pv-stage.is-blocked .pv-stage__video { opacity: 0; }
+.pv-stage.is-resumed .pv-stage__poster, .pv-stage.is-resumed .pv-stage__video { opacity: 0; }
+.pv-stage.is-resumed.is-running .pv-stage__video { opacity: 1; transition: opacity 0.6s ease-out; }
 .pv-stage.is-blocked .pv-stage__poster { animation: pm-kenburns 14s ease-in-out infinite alternate; }
 .pv-stage__media::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--shade); }
+/* Steht ein Fenster vor dem Film, tritt der Film zurück: Der Blick hat immer nur ein Ziel. */
+.pv-stage__dim { position: absolute; inset: 0; z-index: 2; background: #070b15; opacity: 0; transition: opacity 0.9s ease-in-out; }
+.pv-stage.is-held .pv-stage__dim { opacity: 0.34; }
 
 .pv-stage__hud { position: absolute; z-index: 6; top: 78px; left: var(--pm-gutter); right: var(--pm-gutter); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; }
 .pv-stage__list { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; grid-column: 1; grid-row: 1; }
@@ -59,16 +63,20 @@
 .pv-stage__bar i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
 .pv-stage__pick.is-active .pv-stage__bar { background: rgba(255, 255, 255, 0.4); }
 .pv-stage__label { display: none; }
-.pv-stage__toggle { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(7, 11, 21, 0.4); color: #fff; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-/* Am Telefon steht die Zeile in einer dunklen Kapsel: Der Himmel dahinter ist in manchen Szenen hell. */
-.pv-stage__now { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 100%; padding: 3px 12px 3px 3px; border-radius: 999px; background: rgba(7, 11, 21, 0.62); font: 500 12px/1.3 var(--pm-mono); color: rgba(255, 255, 255, 0.9); white-space: nowrap; }
-.pv-stage__now strong { font: 700 13px/1.3 var(--pm-body); color: #fff; }
-.pv-stage__tag { padding: 4px 9px; border-radius: 999px; background: var(--pm-orange); color: #070b15; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; line-height: 1.2; text-shadow: none; }
-.pv-stage__who { overflow: hidden; padding-top: 1px; text-overflow: ellipsis; }
-.pv-stage__note { position: absolute; z-index: 6; left: var(--pm-gutter); right: var(--pm-gutter); bottom: 14px; margin: 0; font: 400 10px/1.4 var(--pm-mono); color: rgba(255, 255, 255, 0.62); }
+.pv-stage__toggle { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(7, 11, 21, 0.55); color: #fff; cursor: pointer; }
+/* Am Telefon steht die Zeile in einer dunklen Kapsel über dem Fenster und kommt und geht mit ihm: Die Szene davor bleibt frei. */
+.pv-stage__now { grid-column: 1 / -1; justify-self: start; display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; margin: 0; padding: 5px 12px 6px; border-radius: 999px; background: rgba(7, 11, 21, 0.8); font: 400 13px/1.3 var(--pm-body); color: rgba(255, 255, 255, 0.86); white-space: nowrap; }
+@media (max-width: 899px) {
+  .pv-stage__now { opacity: 0; transition: opacity 0.5s ease-in-out; }
+  .pv-stage.is-held .pv-stage__now { opacity: 1; transition-delay: 0.35s; }
+}
+.pv-stage__now strong { font-weight: 700; color: #fff; }
+.pv-stage__now span { overflow: hidden; text-overflow: ellipsis; }
+.pv-stage__note { position: absolute; z-index: 6; left: var(--pm-gutter); right: var(--pm-gutter); bottom: 13px; margin: 0; font: 400 11.5px/1.35 var(--pm-body); color: rgba(255, 255, 255, 0.72); }
 
 .pv-hero__copy { position: relative; z-index: 5; padding-bottom: 58px; pointer-events: none; }
-.pv-hero .pm-eyebrow { margin-bottom: 12px; font-size: clamp(9.8px, 2.7vw, 10.5px); letter-spacing: 0.1em; color: #ff8a52; text-shadow: 0 1px 10px rgba(7, 11, 21, 0.95), 0 0 2px rgba(7, 11, 21, 0.9); }
+.pv-hero .pm-eyebrow { margin-bottom: 12px; font-size: clamp(9.8px, 2.7vw, 10.5px); letter-spacing: 0.1em; color: #eef1f9; text-shadow: 0 1px 10px rgba(7, 11, 21, 0.95), 0 0 2px rgba(7, 11, 21, 0.9); }
+.pv-hero .pm-eyebrow::before { background: var(--pm-orange); }
 .pv-hero__copy > * { pointer-events: auto; }
 .pv-h1 { margin-bottom: 18px; font-size: clamp(3rem, 14vw, 7.4rem); text-shadow: 0 2px 40px rgba(7, 11, 21, 0.55); }
 .pv-h1 .pm-line--accent { font-size: 0.56em; letter-spacing: 0.02em; padding-top: 0.2em; -webkit-text-stroke-width: 1.2px; }
@@ -92,10 +100,32 @@
 .pv-hero .pm-cta { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); gap: 10px; margin-top: 16px; }
 .pv-hero .pm-btn { min-height: 50px; padding: 0 10px; font-size: 14.5px; white-space: nowrap; }
 .pv-hero .pm-btn > svg { display: none; }
-.pv-hero .pm-btn--ghost { background: rgba(7, 11, 21, 0.45); border-color: rgba(255, 255, 255, 0.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.pv-hero .pm-btn--ghost { background: rgba(7, 11, 21, 0.6); border-color: rgba(255, 255, 255, 0.46); }
 .pv-quick { display: none; margin: 26px 0 0; padding: 0; list-style: none; }
-@media (max-width: 379px) { .pv-stage__now { gap: 8px; padding-right: 10px; font-size: 11px; } .pv-stage__tag { padding-inline: 7px; letter-spacing: 0.03em; } }
-@media (max-width: 339px) { .pv-hero { --hero: max(620px, var(--vh)); } .pv-stage__who { display: none; } .pv-hero .pm-eyebrow::before { display: none; } }
+@media (max-width: 379px) { .pv-hero .pm-btn { padding: 0 8px; font-size: 13.5px; } }
+/* Sehr schmale Telefone: Die beiden Knöpfe stehen untereinander. */
+@media (max-width: 349px) {
+  .pv-flight, .pv-hero, #dp-app-boot { --hero: max(664px, var(--vh)); --text: calc(350px + clamp(0px, calc((var(--vh) - 740px) * 100), 82px)); }
+  .pv-hero .pm-eyebrow::before { display: none; }
+  .pv-hero .pm-cta { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pv-hero .pm-btn { min-height: 46px; font-size: 14.5px; }
+}
+/* Erster Besuch: Wo der Cookie-Hinweis sonst die Überschrift verdeckte, rückt der Text um --lift über ihn, der Verlauf geht mit, und der
+   Film bleibt solange ohne Fenster. Nach der Entscheidung gleitet der Text an seinen Platz. */
+.pv-hero__copy { transition: translate 0.6s var(--pm-ease); }
+html.dp-ask .pv-hero__copy { translate: 0 calc(-1 * var(--lift, 0px)); }
+@media (max-width: 639px) and (min-height: 501px) and (max-height: 740px) { html.dp-ask :is(.pv-hero, #dp-app-boot) { --lift: calc(var(--hero) - var(--vh) + 53px); --text: calc(302px + var(--lift)); } }
+@media (max-width: 349px) and (min-height: 501px) and (max-height: 740px) { html.dp-ask :is(.pv-hero, #dp-app-boot) { --lift: calc(var(--hero) - var(--vh) + 21px); --text: calc(350px + var(--lift)); } }
+@media (min-width: 768px) and (max-width: 899px) and (min-height: 901px) { html.dp-ask :is(.pv-hero, #dp-app-boot) { --lift: 93px; --text: calc(556px + var(--lift)); } }
+@media (max-width: 639px) and (min-height: 501px) and (max-height: 740px), (min-width: 768px) and (max-width: 899px) and (min-height: 901px) {
+  html.dp-ask .pv-hero :is(.pv-sys, .pv-stage.is-held .pv-stage__now) { opacity: 0; }
+  html.dp-ask .pv-stage.is-held .pv-stage__dim { opacity: 0; }
+  .pv-hero .pv-sys { transition: opacity 0.6s ease-in-out; }
+}
+/* Bedienung und kleine Zeilen kommen beim Aufbau weich dazu, statt nach dem Ladebild aufzuspringen. */
+.pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta { animation: pv-soft 0.7s ease-out backwards; }
+html.dp-boot-home body:not(.dp-app-ready) :is(.pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta) { animation-play-state: paused; }
+@keyframes pv-soft { from { opacity: 0; } }
 @media (min-width: 640px) {
   .pv-flight, .pv-hero, #dp-app-boot { --text: calc(400px + clamp(0px, calc((var(--vh) - 900px) * 100), 156px)); }
   .pv-hero .pm-lead { max-height: clamp(0px, calc((var(--vh) - 900px) * 100), 14em); }
@@ -106,6 +136,20 @@
   .pv-hero .pm-btn { min-height: 52px; padding: 0 26px; font-size: 15px; }
   .pv-hero .pm-btn > svg { display: block; }
 }
+/* Quer gehaltene Telefone: Titel und Knöpfe passen ohne Scrollen ins Bild. */
+@media (max-width: 899px) and (max-height: 500px) {
+  .pv-flight, .pv-hero, #dp-app-boot { --hero: max(320px, var(--vh)); --text: 252px; }
+  .pv-hero__copy { padding-bottom: 38px; }
+  .pv-hero .pm-eyebrow { margin-bottom: 8px; }
+  .pv-hero .pv-h1 { margin-bottom: 0; font-size: clamp(2.2rem, calc((var(--vh) - 236px) * 0.4), 4rem); }
+  .pv-hero .pm-cta { margin-top: 14px; }
+  .pv-hero .pm-btn { min-height: 46px; }
+  /* Hier stehen keine Fenster: Name und Abdunklung entfallen mit ihnen. */
+  .pv-stage__now { display: none; }
+  .pv-stage.is-held .pv-stage__dim { opacity: 0; }
+  .pv-stage__note { bottom: 11px; font-size: 11px; }
+}
+@media (max-width: 559px) and (max-height: 500px) { .pv-hero__copy { padding-bottom: 50px; } .pv-flight, .pv-hero, #dp-app-boot { --hero: max(340px, var(--vh)); } }
 @media (min-width: 900px) {
   /* --hud: Breite der Abspielleiste, --edge: Abstand zum rechten Rand. Leiste, Fenster und Text richten sich danach. */
   .pv-flight, .pv-hero { --hud: min(43vw, 620px); --edge: max(var(--pm-gutter), calc((100% - 1320px) / 2)); --hero: max(720px, var(--vh)); }
@@ -113,12 +157,11 @@
   /* Helle Szenen (Wasserfall, Polarlicht) werden hinter dem Text zusätzlich abgedunkelt, siehe `deep` in content.ts. */
   .pv-stage__media::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0.66) 40%, transparent 64%); opacity: var(--deep, 0); transition: opacity 0.9s ease-in-out; }
   .pv-stage__hud { top: auto; bottom: 50px; left: auto; right: var(--edge); width: var(--hud); align-items: end; gap: 14px 16px; }
-  .pv-stage__now { grid-row: 1; justify-self: stretch; justify-content: flex-end; align-items: baseline; gap: 10px; padding: 0; background: none; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
-  .pv-stage__now strong { font-size: 15px; }
+  .pv-stage__now { grid-row: 1; justify-self: stretch; justify-content: flex-end; padding: 0; background: none; font-size: 14px; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
   .pv-stage__list { grid-row: 2; gap: 10px; }
   .pv-stage__toggle { grid-row: 2; }
   .pv-stage__pick { padding: 8px 0; }
-  .pv-stage__note { left: auto; right: var(--edge); bottom: 18px; width: var(--hud); text-align: right; font-size: 10.5px; }
+  .pv-stage__note { left: auto; right: var(--edge); bottom: 17px; white-space: nowrap; text-align: right; font-size: 12px; }
   .pv-hero__copy { padding-bottom: 56px; }
   .pv-hero .pm-eyebrow { margin-bottom: 18px; font-size: 12px; letter-spacing: 0.16em; text-shadow: 0 0 3px rgba(7, 11, 21, 0.95), 0 0 10px rgba(7, 11, 21, 0.9), 0 0 24px rgba(7, 11, 21, 0.85); }
   .pv-hero__copy > * { max-width: calc(100% - var(--hud) - 24px); }
@@ -137,101 +180,69 @@
   .pv-quick { gap: 10px 22px; }
   .pv-quick li + li::before { content: ""; width: 18px; height: 1px; margin-right: 4px; background: rgba(255, 255, 255, 0.3); }
 }
+/* Breite Bildschirme: Die Namen stehen unter den Balken, die Zeile darüber entfällt. */
 @media (min-width: 1200px) {
+  .pv-stage__now { display: none; }
   .pv-stage__pick { padding: 8px 0 0; }
-  .pv-stage__label { display: block; margin-top: 9px; overflow: hidden; font: 500 clamp(9.8px, 0.78vw, 11px)/1.2 var(--pm-mono); letter-spacing: 0.02em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; color: rgba(255, 255, 255, 0.66); transition: color 0.2s; }
+  .pv-stage__label { display: block; margin-top: 10px; overflow: hidden; font: 500 clamp(11.5px, 0.92vw, 13.5px)/1.3 var(--pm-body); text-overflow: ellipsis; white-space: nowrap; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 8px rgba(7, 11, 21, 0.8); transition: color 0.3s; }
   .pv-stage__pick:hover .pv-stage__label, .pv-stage__pick.is-active .pv-stage__label { color: #fff; }
+  .pv-stage__pick.is-active .pv-stage__label { font-weight: 700; }
   .pv-stage__note { width: auto; white-space: nowrap; }
 }
 
-/* ───── Hero: die eigenen Plattformen als Fenster im Raum ─────
-   Maße und Plätze stehen in Einheiten des Entwurfs (Telefon 390 × 844, Rechner 1440 × 900); --u ist die Länge einer Einheit.
-   Die Plätze (--x, --y, --z, …) setzt HeroSystems.tsx. Bewegt werden nur transform und opacity. */
+/* ───── Fenster im Raum ─────
+   Im Hero und auf der Projektbühne dieselbe Haltung und derselbe Weg: Ein Fenster kommt aus der Tiefe, steht still (is-here) und
+   geht denselben Weg zurück. Maße in Einheiten des Entwurfs (Telefon 390 × 844, Rechner 1440 × 900), --u ist eine Einheit. */
 .pv-sys {
-  --u: min(calc(100vw / 390), calc((var(--hero) - var(--text) - 160px) / 212));
-  --w: 272; --h: 194; --bar: 24; --round: 12; --depth: 900;
-  position: absolute; z-index: 4; top: calc(154px - 150 * var(--u)); left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); height: calc(844 * var(--u));
-  perspective: calc(var(--depth) * var(--u)); perspective-origin: 42% 34%; pointer-events: none;
+  --u: min(calc(100vw / 390), calc((var(--hero) - var(--text) - 160px) / 238));
+  --w: 318; --h: 223; --x: 40; --y: 6; --bar: 24; --round: 12; --depth: 900; --turn: -15deg;
+  position: absolute; z-index: 4; top: 154px; left: calc(50% - 195 * var(--u)); width: calc(390 * var(--u)); height: calc(260 * var(--u));
+  perspective: calc(var(--depth) * var(--u)); perspective-origin: 42% 53%; pointer-events: none;
 }
-.pv-sys__look, .pv-sys__dock, .pv-sys__sway { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 44% 30%; }
-.pv-sys__look { transform: rotateX(var(--look-x, 0deg)) rotateY(var(--look-y, 0deg)); transition: transform 0.9s var(--pm-ease); }
-.pv-sys__sway { animation: pv-sys-sway 9s ease-in-out infinite alternate; animation-play-state: paused; }
-.pv-sys.is-moving .pv-sys__sway { animation-play-state: running; }
-
-.pv-sys__win { --lift: 0px; position: absolute; left: 0; top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); visibility: hidden; opacity: var(--show); transform-origin: 0 0; transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u) - var(--lift)), calc(var(--z) * var(--u))) rotateX(3deg) rotateY(var(--turn)) scale(var(--size)); transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.75s 0.1s ease-in; will-change: transform, opacity; }
-/* Einfahrt aus der Tiefe, von vorn nach hinten gestaffelt; beginnt, sobald das Bild des Fensters da ist. */
-.pv-sys__win.is-in { visibility: visible; animation: pv-sys-arrive 1.55s calc(var(--order) * 0.13s) cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-/* Solange das Ladebild davor liegt, wartet die Einfahrt. */
-body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state: paused; }
-/* Wieder hinten angestellt: Der Platz wechselt ungesehen, das Fenster blendet dort ein. */
-.pv-sys__win.is-returning { transition: opacity 0.7s ease-out; }
-/* Im Kapitel von Creator Studio sitzen die Fenster knapp über dem Text, bei jeder Höhe des Bildschirms: 372 ist ihr Platz im Entwurf. */
-@media (max-width: 899px) { .pv-sys.is-aside .pv-sys__win { --lift: calc(168px + 222 * var(--u) - (var(--hero) - var(--text) - 84 * var(--u))); } }
-.pv-sys__glow, .pv-sys__back { display: none; }
+/* --from: wie weit hinten ein Fenster beginnt. Im Hero ist es beim ersten Bild kleiner als der Text daneben, sonst zählt der Browser
+   das später kommende Fenster als größten Inhalt der Seite (LCP) statt des Textes, der von Anfang an steht. */
+@media (min-width: 900px) { .pv-flight__track .pv-sys { --from: -0.85; } }
+@media (min-width: 1441px) and (min-height: 901px) { .pv-flight__track .pv-sys { --from: -1.25; } }
+@media (min-width: 1729px) and (min-height: 1081px) { .pv-flight__track .pv-sys { --from: -1.8; } }
+.pv-sys__look, .pv-sys__dock { position: absolute; inset: 0; transform-style: preserve-3d; }
+.pv-sys__look { transform-origin: 72% 44%; transform: rotateX(var(--look-x, 0deg)) rotateY(var(--look-y, 0deg)); transition: transform 0.9s var(--pm-ease); }
+.pv-sys__win {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  transform-origin: 0 0; transform-style: preserve-3d; visibility: hidden; opacity: 0;
+  transform: translate3d(calc(var(--w) * 0.16 * var(--u)), calc(var(--h) * -0.05 * var(--u)), calc(var(--depth) * var(--from, -0.6) * var(--u))) rotateX(3deg) rotateY(var(--turn));
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.6s 0.2s ease-in, visibility 0s 0.9s;
+}
+.pv-sys__win.is-here { visibility: visible; opacity: 1; transform: rotateX(3deg) rotateY(var(--turn)); transition: transform 1.5s 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s 0.2s ease-out, visibility 0s 0.2s; will-change: transform, opacity; }
+.pv-sys.is-still .pv-sys__win { transition: none; }
+.pv-sys__back { display: none; }
 .pv-sys__face { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(214, 224, 255, 0.26); border-radius: calc(var(--round) * var(--u)); background: #0a1020; box-shadow: 0 calc(34 * var(--u)) calc(50 * var(--u)) calc(-22 * var(--u)) rgba(0, 0, 0, 0.9); }
 .pv-sys__bar { flex: none; display: flex; align-items: center; gap: calc(var(--bar) * 0.21 * var(--u)); height: calc(var(--bar) * var(--u)); padding: 0 calc(var(--bar) * 0.4 * var(--u)); border-bottom: 1px solid rgba(214, 224, 255, 0.12); background: linear-gradient(180deg, #141f3a, #0c1427); }
 .pv-sys__bar i { flex: none; width: calc(var(--bar) * 0.26 * var(--u)); height: calc(var(--bar) * 0.26 * var(--u)); border-radius: 50%; background: rgba(214, 224, 255, 0.24); }
-.pv-sys__bar i:first-child { background: var(--pm-orange); }
-.pv-sys__bar b { flex: 1; margin-left: calc(var(--bar) * 0.2 * var(--u)); padding: calc(var(--bar) * 0.17 * var(--u)) calc(var(--bar) * 0.35 * var(--u)); border-radius: 99px; background: rgba(255, 255, 255, 0.07); font: 500 calc(var(--bar) * 0.35 * var(--u)) / 1 var(--pm-mono); letter-spacing: 0.03em; color: #b9c3d8; }
+.pv-sys__bar i:first-child { background: #ff6b2c; }
+.pv-sys__bar b { flex: 1; margin-left: calc(var(--bar) * 0.2 * var(--u)); overflow: hidden; font: 500 calc(var(--bar) * 0.42 * var(--u)) / 1.3 var(--pm-body); letter-spacing: 0.01em; text-overflow: ellipsis; white-space: nowrap; color: #c5cee1; }
 .pv-sys__shot { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .pv-sys__shot img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; }
-/* Das Licht des Films fällt von links auf das Fenster, dazu ein Schimmer von oben und Schatten am unteren Rand. */
-.pv-sys__light { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(98deg, rgba(var(--warm), 0.42) 0%, rgba(var(--warm), 0.1) 14%, transparent 32%), linear-gradient(205deg, rgba(255, 255, 255, 0.16), transparent 26%), linear-gradient(0deg, rgba(7, 11, 21, 0.36), transparent 42%); }
-.pv-sys__dim { position: absolute; inset: 0; background: #070b15; opacity: var(--dim); transition: opacity 1.2s ease-in-out; }
-
-/* Filmkarte: ein Clip aus Creator Studio vor den Fenstern. In seinem eigenen Kapitel sinkt sie weg. */
-.pv-sys__card { --cw: 92; --ch: 163; --cx: 262; --cy: 262; --cz: 130; --sink: 0; --lift: clamp(0px, calc(844px - var(--vh)), 52px); position: absolute; left: 0; top: 0; width: calc(var(--cw) * var(--u)); height: calc(var(--ch) * var(--u)); visibility: hidden; transform-origin: 0 0; transform: translate3d(calc(var(--cx) * var(--u)), calc((var(--cy) + var(--sink)) * var(--u) - var(--lift)), calc(var(--cz) * var(--u))) rotateX(2deg) rotateY(-15deg); transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.7s ease-in-out; will-change: transform, opacity; }
-.pv-sys__card.is-in { visibility: visible; animation: pv-sys-rise 1.4s 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-:is(.pv-sys.is-aside, .pv-sys.is-clear) .pv-sys__card { --cx: 372; --sink: 14; opacity: 0; }
-.pv-sys__cardface { position: absolute; inset: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: calc(14 * var(--u)); background: #0b1222; box-shadow: 0 calc(30 * var(--u)) calc(40 * var(--u)) calc(-17 * var(--u)) rgba(0, 0, 0, 0.95); }
-.pv-sys__film { position: absolute; inset: 0; }
-.pv-sys__film > img, .pv-sys__film > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.pv-sys__film > video { opacity: 0; transition: opacity 0.5s var(--pm-ease); }
-.pv-sys__film > video.is-ready { opacity: 1; }
-.pv-sys__name { position: absolute; inset: auto 0 0; padding: calc(26 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)); background: linear-gradient(transparent, rgba(7, 11, 21, 0.9)); font: 600 calc(10 * var(--u)) / 1.25 var(--pm-body); color: #fff; }
-.pv-sys__name small { display: block; margin-bottom: calc(2 * var(--u)); font: 500 calc(8 * var(--u)) / 1.2 var(--pm-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--pm-orange-hi); }
+/* Das Licht der Szene fällt von links auf das Fenster, dazu Schatten am unteren Rand. */
+.pv-sys__light { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(98deg, rgba(var(--warm), 0.34) 0%, rgba(var(--warm), 0.08) 13%, transparent 28%), linear-gradient(0deg, rgba(7, 11, 21, 0.3), transparent 40%); }
 
 /* Tablets im Hochformat haben einen höheren Textblock. Quer gehaltene Telefone zeigen nur den Film. */
-@media (min-width: 640px) and (max-width: 899px) {
-  .pv-sys { --u: max(0.7px, min(calc(100vw / 390), calc((var(--hero) - var(--text) - 156px) / 242))); }
-  .pv-sys__card { --cy: 214; --lift: 0px; }
-  .pv-sys.is-aside .pv-sys__win { --lift: calc(168px + 234 * var(--u) - (var(--hero) - var(--text) - 84 * var(--u))); }
-}
+@media (min-width: 640px) and (max-width: 899px) { .pv-sys { --u: max(0.7px, min(calc(100vw / 390), calc((var(--hero) - var(--text) - 156px) / 258))); } }
 @media (max-width: 899px) and (max-height: 500px), (min-width: 640px) and (max-width: 899px) and (max-height: 730px) { .pv-sys { display: none; } }
 
 @media (min-width: 900px) {
-  .pv-sys { --u: clamp(0.62px, min(calc(100vw / 1440), calc(var(--vh) / 900), calc((var(--hero) - 216px) / 652)), 1.5px); --w: 590; --h: 402; --bar: 34; --round: 14; --depth: 1500; top: auto; bottom: max(0px, calc(138px - 133 * var(--u))); left: calc(100% - var(--edge) - var(--hud) - 752 * var(--u)); width: calc(1440 * var(--u)); height: calc(900 * var(--u)); perspective-origin: 46% 44%; }
-  .pv-sys__look, .pv-sys__sway { transform-origin: 72% 44%; }
-  /* Beim Scrollen wandert das vordere Fenster in die Projektbühne: Es verschiebt sich und wächst von seiner linken oberen Ecke aus. */
-  .pv-sys__from { position: absolute; left: calc(752 * var(--u)); top: calc(200 * var(--u)); width: calc(590 * var(--u)); height: 0; }
-  .pv-sys__dock { transform-origin: calc(752 * var(--u)) calc(200 * var(--u)); }
-  .pv-sys__turned { opacity: 0; transition: opacity 0.7s ease-in-out; }
-  .pv-sys.is-docked .pv-sys__turned { opacity: 1; }
+  .pv-sys { --u: clamp(0.62px, min(calc(100vw / 1440), calc(var(--vh) / 900), calc((var(--hero) - 216px) / 652)), 1.5px); --w: 564; --h: 386; --x: 752; --y: 212; --bar: 33; --round: 14; --depth: 1500; top: auto; bottom: max(0px, calc(138px - 133 * var(--u))); left: calc(100% - var(--edge) - var(--hud) - 752 * var(--u)); width: calc(1440 * var(--u)); height: calc(900 * var(--u)); perspective-origin: 46% 44%; }
+  /* Beim Scrollen wandert das Fenster von RankScout in die Projektbühne: Es verschiebt sich und wächst von seiner linken oberen Ecke aus. */
+  .pv-sys__from { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: 0; }
+  .pv-sys__dock { transform-origin: calc(var(--x) * var(--u)) calc(var(--y) * var(--u)); }
   /* Angekommen: Der Browser zeichnet das Fenster in seiner neuen Größe scharf nach. */
   .pv-sys.is-landed .pv-sys__win { will-change: auto; }
-  .pv-sys__win { transform-style: preserve-3d; }
   .pv-sys__face { box-shadow: none; }
   /* Rückseite: gibt dem Fenster eine Kante und wirft den Schatten. */
   .pv-sys__back { display: block; position: absolute; inset: 1px; border-radius: calc(var(--round) * var(--u)); background: linear-gradient(90deg, #26365f, #0b1224 40%); box-shadow: 0 calc(70 * var(--u)) calc(90 * var(--u)) calc(-40 * var(--u)) rgba(0, 0, 0, 0.9), 0 calc(24 * var(--u)) calc(50 * var(--u)) calc(-18 * var(--u)) rgba(0, 0, 0, 0.7); transform: translateZ(calc(-13 * var(--u))); }
-  /* Schein hinter dem vorderen Fenster, in den Farben des Films. */
-  .pv-sys__glow { display: block; position: absolute; inset: -24% -22%; background: radial-gradient(34% 44% at 34% 48%, rgba(var(--warm), 0.6), transparent 100%), radial-gradient(34% 44% at 66% 54%, rgba(var(--cool), 0.3), transparent 100%); opacity: 0; transform: translateZ(calc(-70 * var(--u))); transition: opacity 0.9s ease-in-out; }
-  .pv-sys__win.is-front .pv-sys__glow { opacity: 1; }
-  .pv-sys__card { --cw: 160; --ch: 284; --cx: 1132; --cy: 420; --cz: 215; --lift: 0px; }
-  :is(.pv-sys.is-aside, .pv-sys.is-clear) .pv-sys__card { --cx: 1310; --sink: 20; }
-  .pv-sys__cardface { border-radius: calc(16 * var(--u)); box-shadow: 0 calc(60 * var(--u)) calc(80 * var(--u)) calc(-34 * var(--u)) rgba(0, 0, 0, 0.95), 0 calc(20 * var(--u)) calc(40 * var(--u)) calc(-16 * var(--u)) rgba(0, 0, 0, 0.7); }
-  .pv-sys__name { padding: calc(40 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); font-size: calc(12.5 * var(--u)); }
-  .pv-sys__name small { margin-bottom: calc(3 * var(--u)); font-size: calc(9.5 * var(--u)); letter-spacing: 0.06em; }
-}
-
-@keyframes pv-sys-arrive { from { opacity: 0; transform: translate3d(calc((var(--x) + var(--w) * 0.7) * var(--u)), calc(var(--y) * var(--u) - var(--lift)), calc((var(--z) - var(--depth) * 0.74) * var(--u))) rotateX(3deg) rotateY(var(--turn)) scale(var(--size)); } 45% { opacity: var(--show); } }
-@keyframes pv-sys-rise { from { opacity: 0; transform: translate3d(calc((var(--cx) + var(--cw) * 0.5) * var(--u)), calc((var(--cy) + var(--ch) * 0.85) * var(--u) - var(--lift)), calc(var(--cz) * var(--u))) rotateX(2deg) rotateY(-15deg); } 45% { opacity: 1; } }
-@keyframes pv-sys-sway {
-  from { transform: translate3d(calc(-5 * var(--u)), calc(3 * var(--u)), 0) rotateX(0.7deg) rotateY(-1.3deg); }
-  to { transform: translate3d(calc(5 * var(--u)), calc(-3 * var(--u)), 0) rotateX(-0.7deg) rotateY(1.3deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pv-sys__sway, .pv-sys__win.is-in, .pv-sys__card.is-in { animation: none; }
-  .pv-sys__win, .pv-sys__win.is-returning, .pv-sys__card, .pv-sys__dim, .pv-sys__glow, .pv-sys__look { transition: none; }
+  .pv-sys__win, .pv-sys__win.is-here, .pv-sys__look, .pv-stage__dim, .pv-stage.is-held .pv-stage__now, .pv-stage__now, .pv-hero__copy { transition: none; }
+  .pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta { animation: none; }
 }
 
 /* ───── Schritte mit Studio-Fenster ───── */
@@ -405,6 +416,7 @@ body:not(.dp-app-ready) :is(.pv-sys__win, .pv-sys__card) { animation-play-state:
 .pv-world__title { position: absolute; z-index: 3; left: clamp(16px, 2.6vw, 32px); right: clamp(16px, 2.6vw, 32px); bottom: clamp(14px, 2.4vw, 28px); font: 800 clamp(1.7rem, 4.6vw, 3.6rem)/0.95 var(--pm-display); text-transform: uppercase; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6); }
 .pv-world__tabs { display: flex; gap: 10px; margin: 14px calc(var(--pm-gutter) * -1) 0; padding: 2px var(--pm-gutter); overflow-x: auto; list-style: none; scrollbar-width: none; }
 .pv-world__tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 639px) { .pv-worlds .pv-more { display: inline; } .pv-worlds .pv-less { display: none; } }
 .pv-world__tabs li { flex: 0 0 132px; }
 .pv-world__tabs button { display: grid; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--pm-muted); font: 500 12px/1.3 var(--pm-body); text-align: left; cursor: pointer; transition: color 0.2s; }
 .pv-world__tabs img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--pm-line-strong); border-radius: 12px; display: block; opacity: 0.6; transition: opacity 0.25s, border-color 0.25s, transform 0.25s var(--pm-ease); }
@@ -655,7 +667,8 @@ body:has(.pm) .cookie-reopen { display: none; }
 
 /* Einstieg der Dachmarke: drei längere Zeilen als beim Produkt-Einstieg, deshalb etwas kleiner gesetzt. */
 .pv-h1--brand { margin-bottom: 12px; font-family: "Big Shoulders Display", "Big Shoulders Ersatz", "Arial Narrow", Impact, sans-serif; font-size: clamp(2.15rem, 11.5vw, 5.4rem); line-height: 0.9; }
-.pv-h1--brand .pm-line--accent { font-size: 0.6em; }
+/* Die dritte Zeile ist länger: kleiner gesetzt, aber gefüllt wie die anderen, damit sie auch vor hellen Szenen gut zu lesen ist. */
+.pv-h1--brand .pm-line--accent { font-size: 0.6em; color: inherit; -webkit-text-stroke-width: 0; }
 .pv-h1--brand .pm-line > span { white-space: nowrap; }
 @media (min-width: 900px) { .pv-h1--brand { margin-bottom: 20px; font-size: clamp(3.2rem, 5.76vw, 5.4rem); } }
 @media (min-width: 900px) { .pv-quick b { width: auto; min-width: 24px; padding: 0 7px; border-radius: 99px; } }
@@ -671,7 +684,6 @@ body:has(.pm) .cookie-reopen { display: none; }
 .pv-servicelinks a:hover, .pv-servicelinks a:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.08); }
 
 /* Referenzen: zwei Gruppen mit eigener Überschrift. */
-.pv-refs--clients { padding-top: 0; }
 
 /* Kundenprojekt und Bewertungen nebeneinander. */
 .pv-proof { display: grid; gap: 20px; align-items: stretch; }

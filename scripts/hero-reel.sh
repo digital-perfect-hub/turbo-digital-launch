@@ -4,9 +4,10 @@
 # der Überblendung zurück auf deren erste 0,75 s: Das letzte Bild ist das erste, die Schleife hat keinen Sprung.
 # Dazu das erste Bild als Standbild und sehr kleine Fassungen (240 x 426) der Creator-Clips für Bilderring und Filmkarte.
 #
-# Rechner: RankScout (Drohnenflug über den Vulkan), TierTarif (Flug durch die Alpen), Creator Studio (drei Creator-Szenen),
-# Pudel Schulz (Wasserfall), Sternencode (Polarlicht). Am Telefon beginnt der Film mit Creator Studio: Maria lacht, danach
-# folgen Drohnenflug, Alpen, Wasserfall und Polarlicht.
+# Rechner: RankScout (Drohnenflug über den Vulkan), TierTarif (Flug durch die Alpen), Creator Studio (Maria am Bergsee und im
+# Loft: dieselbe Figur an zwei Orten), Pudel Schulz (Wasserfall), Sternencode (Polarlicht). Am Telefon beginnt der Film mit
+# Creator Studio: Maria lacht, danach folgen Drohnenflug, Alpen, Wasserfall und Polarlicht. Jede Landschaft ist lang genug, um
+# zuerst für sich zu stehen, bevor das Fenster der Plattform davor kommt.
 #
 # Wer den Film neu schneidet, gibt ihm einen neuen Dateinamen: Zwischengespeicherte Seiten rechnen noch mit den alten Zeiten.
 #
@@ -66,24 +67,19 @@ reel() {
 
 # Hochformat fürs Telefon: Maria lacht im Studio, Drohnenflug über den Vulkan, Flug durch die Alpen (der Ausschnitt wandert vom
 # beleuchteten Gipfel zum Bergsee), Wasserfall, Polarlicht
-reel hero-film-hoch 720:1280 3.1 "${CRF_TALL:-32}" 1300 \
-  "vm4 150" "f1 184 810:1440:875:0" "f2 184 810:1440:520+2*n:0" "f3 126 810:1440:875:0" "f4 126 810:1440:1480:0" &
+reel hero-film-v4-hoch 720:1280 3.1 "${CRF_TALL:-33}" 1300 \
+  "vm4 150" "f1 184 810:1440:875:0" "f2 184 810:1440:520+2*n:0" "f3 160 810:1440:875:0" "f4 160 810:1440:1480:0" &
 
-# Querformat für den Rechner: Vulkan, Alpen, Maria im Loft, Laura in der Neonnacht, Maria am Bergsee, Wasserfall, Polarlicht
-reel hero-film-quer 1600:900 4.0 "${CRF_WIDE:-31}" 2200 \
-  "f1 184" "f2 184" "vm2 108" "vl1 108" "vm1 108" "f3 120" "f4 120" &
+# Querformat für den Rechner: Vulkan, Alpen, Maria am Bergsee, Maria im Loft, Wasserfall, Polarlicht
+reel hero-film-v4-quer 1600:900 4.0 "${CRF_WIDE:-32}" 2200 \
+  "f1 184" "f2 184" "vm1 130" "vm2 130" "f3 184" "f4 184" &
 wait
 
-# Bilderring und Filmkarte: dieselben Creator-Clips sehr klein, damit mehrere zugleich laufen können, ohne ein Telefon zu belasten.
+# Bilderring: dieselben Creator-Clips sehr klein, damit mehrere zugleich laufen können, ohne ein Telefon zu belasten.
 for pair in "vm3 maria-cafe" "vm4 maria-studio" "vm5 maria-gipfel" "vm6 maria-altstadt" "vl3 laura-strand" "vl2 laura-gym" "vl4 laura-buero" "vy2 maya-teig"; do
   set -- $pair
   [ -f "$SRC/$1.mp4" ] || continue
   # shellcheck disable=SC2086
   "$FF" -v error -y -ss $SKIP -i "$SRC/$1.mp4" -vf "scale=240:426:flags=lanczos,$NORM" $X264 -level:v 3.0 -crf 31 -maxrate 260k -bufsize 520k "$OUT/$2-ring.mp4"
 done
-# Filmkarte im Hero am Rechner: derselbe Clip wie im Ring, etwas größer (360 x 640).
-if [ -f "$SRC/vm3.mp4" ]; then
-  # shellcheck disable=SC2086
-  "$FF" -v error -y -ss $SKIP -i "$SRC/vm3.mp4" -vf "scale=360:640:flags=lanczos,$NORM" $X264 -level:v 3.0 -crf 31 -maxrate 420k -bufsize 840k "$OUT/maria-cafe-card.mp4"
-fi
 ls -la "$OUT"

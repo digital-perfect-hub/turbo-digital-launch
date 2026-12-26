@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarDays, Check, Download, Music2, Scissors, Send, Volume2 } from "lucide-react";
-import { Depth, Reveal, useInViewOnce } from "./motion";
+import { Depth, Reveal } from "./motion";
 import { Clip, useOnScreen } from "./media";
 import { CREATORS, STEPS, WORLDS } from "./content";
 
@@ -184,19 +184,27 @@ const DEMOS: Record<string, () => JSX.Element> = {
   posten: DemoPost,
 };
 
-export const StudioSteps = ({ id = "studio" }: { id?: string }) => {
+/**
+ * Die sieben Vorführungen: links die Schritte, rechts das Studio-Fenster dazu. Sie schalten von selbst weiter, bis jemand einen
+ * Schritt wählt. Auf der Startseite (`calm`) laufen sie einmal durch, bleiben dann stehen und wechseln nur mit einer Überblendung.
+ */
+export const StudioDemo = ({ calm = false }: { calm?: boolean }) => {
   const reduce = useReducedMotion();
-  const [ref, seen] = useInViewOnce<HTMLDivElement>("0px 0px -25% 0px");
-  // Weiterschalten nur, solange der Abschnitt zu sehen ist: sonst verschiebt sich die Seite, während man weiter unten liest.
-  const [sectionRef, onScreen] = useOnScreen<HTMLElement>(0.12);
+  // Weiterschalten nur, solange die Vorführung zu sehen ist: sonst verschiebt sich die Seite, während man weiter unten liest.
+  const [ref, onScreen] = useOnScreen<HTMLDivElement>(calm ? 0.55 : 0.12, "0px 0px -12% 0px");
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
+  const running = onScreen && auto && !reduce;
 
   useEffect(() => {
-    if (!seen || !onScreen || !auto || reduce) return;
-    const timer = window.setTimeout(() => setActive((value) => (value + 1) % STEPS.length), 6000);
+    if (!running) return;
+    const timer = window.setTimeout(() => {
+      const last = active === STEPS.length - 1;
+      if (last && calm) setAuto(false);
+      setActive(last ? 0 : active + 1);
+    }, 6000);
     return () => window.clearTimeout(timer);
-  }, [seen, onScreen, auto, active, reduce]);
+  }, [running, active, calm]);
 
   const pick = (index: number) => {
     setAuto(false);
@@ -205,64 +213,72 @@ export const StudioSteps = ({ id = "studio" }: { id?: string }) => {
 
   const step = STEPS[active];
   const Demo = DEMOS[step.key];
+  const Enter = calm ? Reveal : Depth;
 
   return (
-    <section ref={sectionRef} id={id} className="pm-section pm-light pv-steps" aria-labelledby="pv-steps-title">
-      <div className="pm-wrap">
-        <div className="pv-head">
-          <Reveal>
-            <p className="pm-kicker">So funktioniert Creator Studio</p>
-            <h2 id="pv-steps-title" className="pm-h2">Vom ersten Bild bis zum fertigen Beitrag.</h2>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <p className="pm-body">
-              Creator Studio läuft im Browser. Du legst eine Figur an, produzierst mit ihr Bilder und Videos und planst den
-              fertigen Beitrag. Technische Vorkenntnisse sind nicht nötig.
-            </p>
-          </Reveal>
+    <div className="pv-steps__grid" ref={ref}>
+      <ol className="pv-steps__list">
+        {STEPS.map((item, index) => (
+          <li key={item.key}>
+            <button
+              type="button"
+              className={`pv-step${index === active ? " is-active" : ""}`}
+              aria-current={index === active ? "step" : undefined}
+              onClick={() => pick(index)}
+            >
+              <span className="pv-step__no">{pad(index + 1)}</span>
+              <span className="pv-step__body">
+                <strong>{item.title}</strong>
+                <span className="pv-step__tab">{item.tab}</span>
+                <span className="pv-step__text">{item.text}</span>
+              </span>
+              {index === active && running ? <i className="pv-step__timer" key={`t-${active}`} aria-hidden="true" /> : null}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <Enter className="pv-steps__demo">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step.key}
+            initial={reduce ? false : calm ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
+            animate={calm ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? undefined : calm ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.99 }}
+            transition={{ duration: calm ? 0.28 : 0.35, ease: [0.2, 0, 0, 1] }}
+          >
+            <Demo />
+          </motion.div>
+        </AnimatePresence>
+        <div className="pv-steps__current" aria-live="polite">
+          <p className="pv-steps__count">{`Schritt ${active + 1} von ${STEPS.length}`}</p>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
         </div>
-        <div className="pv-steps__grid" ref={ref}>
-          <ol className="pv-steps__list">
-            {STEPS.map((item, index) => (
-              <li key={item.key}>
-                <button
-                  type="button"
-                  className={`pv-step${index === active ? " is-active" : ""}`}
-                  aria-current={index === active ? "step" : undefined}
-                  onClick={() => pick(index)}
-                >
-                  <span className="pv-step__no">{pad(index + 1)}</span>
-                  <span className="pv-step__body">
-                    <strong>{item.title}</strong>
-                    <span className="pv-step__tab">{item.tab}</span>
-                    <span className="pv-step__text">{item.text}</span>
-                  </span>
-                  {index === active && auto && !reduce && seen && onScreen ? <i className="pv-step__timer" key={`t-${active}`} aria-hidden="true" /> : null}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <Depth className="pv-steps__demo">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={step.key}
-                initial={reduce ? false : { opacity: 0, y: 18, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={reduce ? undefined : { opacity: 0, y: -12, scale: 0.99 }}
-                transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
-              >
-                <Demo />
-              </motion.div>
-            </AnimatePresence>
-            <div className="pv-steps__current" aria-live="polite">
-              <p className="pv-steps__count">{`Schritt ${active + 1} von ${STEPS.length}`}</p>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </div>
-          </Depth>
-        </div>
-        <p className="pm-caption">Vereinfachte Darstellung der Oberfläche. Bilder und Videos sind echte Ergebnisse aus Creator Studio.</p>
-      </div>
-    </section>
+      </Enter>
+    </div>
   );
 };
+
+export const STEPS_NOTE = "Vereinfachte Darstellung der Oberfläche. Bilder und Videos sind echte Ergebnisse aus Creator Studio.";
+
+/** Eigener Abschnitt mit den Vorführungen, für die Seite „Creator Studio“. */
+export const StudioSteps = ({ id }: { id: string }) => (
+  <section id={id} className="pm-section pm-light pv-steps" aria-labelledby="pv-steps-title">
+    <div className="pm-wrap">
+      <div className="pv-head">
+        <Reveal>
+          <p className="pm-kicker">So funktioniert Creator Studio</p>
+          <h2 id="pv-steps-title" className="pm-h2">Vom ersten Bild bis zum fertigen Beitrag.</h2>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <p className="pm-body">
+            Creator Studio läuft im Browser. Du legst eine Figur an, produzierst mit ihr Bilder und Videos und planst den
+            fertigen Beitrag. Technische Vorkenntnisse sind nicht nötig.
+          </p>
+        </Reveal>
+      </div>
+      <StudioDemo />
+      <p className="pm-caption">{STEPS_NOTE}</p>
+    </div>
+  </section>
+);

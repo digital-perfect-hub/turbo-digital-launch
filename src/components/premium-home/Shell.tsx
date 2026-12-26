@@ -1,5 +1,5 @@
-import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState, type CSSProperties, type FormEvent, type ReactNode, useRef } from "react";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { ArrowRight, ArrowUp, ArrowUpRight, CheckCircle2, FolderKanban, Layers, Menu, Search, X } from "lucide-react";
 import SupportWidget from "@/components/support/SupportWidget";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,50 +10,28 @@ import { useToast } from "@/hooks/use-toast";
 import { useSiteContext } from "@/context/SiteContext";
 import { isLegalPagePublishable, useLegalPage, withoutUnpublishedTerms } from "@/hooks/useLegalPages";
 import { DEFAULT_SITE_ID } from "@/lib/site";
-import { Reveal, Tilt } from "./motion";
+import { Reveal, StillContext, Tilt } from "./motion";
 import { useOnScreen } from "./media";
 import { CommandPalette, INTEREST_EVENT, MobileDock, scrollToId, takePendingInterest, usePaletteHotkey } from "./AppShell";
-import { CREATORS, FOUNDER, INTEREST_OPTIONS, MENU_POSTER, NAV_LINKS, STUDIO_URL } from "./content";
+import { CREATORS, FOUNDER, INTERESTS, MENU_POSTER, NAV_LINKS, STUDIO_URL } from "./content";
 import "@/styles/premium-home.css";
 import "@/styles/premium-v5.css";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
-// Laufzeitmarke am linken Rand: zeigt, wie weit man auf der Seite ist, als Timecode.
-const PlayheadRail = () => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-    };
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const seconds = Math.round(progress * 150);
-  return (
-    <div className="pm-rail" aria-hidden="true">
-      <span className="pm-rail__line" />
-      <span className="pm-rail__head" style={{ top: `${progress * 100}%` }}>
-        <i />
-        <b>{`${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`}</b>
-      </span>
-    </div>
-  );
+// Wo jemand auf einer Seite zuletzt war, je Eintrag im Verlauf: „Zurück“ führt wieder genau dorthin. Nur im Arbeitsspeicher.
+const spots = new Map<string, number>();
+const useSpot = () => {
+  const { key, pathname } = useLocation();
+  return `${key}${pathname}`;
 };
+
+/** Letzte Stelle dieser Seite, wenn jemand über „Zurück“ oder „Vor“ kommt, sonst undefined. */
+const useReturnSpot = () => {
+  const id = useSpot();
+  const type = useNavigationType();
+  const [spot] = useState(() => (type === "POP" ? spots.get(id) : undefined));
+  return spot;
+};
+export const useReturning = () => useReturnSpot() !== undefined;
 
 const NavLink = ({ href, label, onClick }: { href: string; label: string; onClick?: () => void }) => {
   const { pathname } = useLocation();
@@ -67,11 +45,8 @@ const NavLink = ({ href, label, onClick }: { href: string; label: string; onClic
 
 // Zeichen der Einträge im mobilen Menü; der Kontakt zeigt stattdessen das Bild des Gründers.
 const MENU_ICONS: Record<string, typeof Layers> = { "/leistungen": Layers, "/projekte": FolderKanban };
-// Im mobilen Menü steht das eigene Produkt als Karte oben, die übrigen Seiten folgen in der Reihenfolge der Navigation.
-const MENU_LINKS = [...NAV_LINKS.filter((link) => link.href === "/creator-studio"), ...NAV_LINKS.filter((link) => link.href !== "/creator-studio")];
-
 const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void }) => {
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState((useReturnSpot() ?? 0) > 24);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -114,7 +89,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
             <kbd>Ctrl K</kbd>
           </button>
           <a className="pm-nav__app" href={STUDIO_URL} rel="noopener noreferrer">
-            Zur App <ArrowUpRight size={14} aria-hidden="true" />
+            Studio-Login <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           <a className="pm-btn pm-btn--sm" href="#kontakt">Projekt besprechen</a>
           <button
@@ -129,18 +104,18 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
           </button>
         </div>
       </div>
-      {/* Mobiles Menü: oben das Produkt als Karte mit den Gesichtern der Creator, darunter die Seiten als Zeilen mit einem
-          Satz dazu, unten die beiden Wege weiter (Anfrage, App). Die Einträge fahren beim Öffnen nacheinander ein. */}
+      {/* Mobiles Menü in der Reihenfolge der Navigation: Seiten als Zeilen mit einem Satz dazu, Creator Studio als Karte mit den
+          Gesichtern der Figuren, unten die beiden Wege weiter (Anfrage, Anmeldung). Die Einträge fahren beim Öffnen nacheinander ein. */}
       <div id="pm-menu" className="pm-menu" hidden={!open}>
         <nav aria-label="Mobile Navigation" className="pm-menu__nav">
-          {MENU_LINKS.map((link, index) => {
+          {NAV_LINKS.map((link, index) => {
             const current = pathname === link.href;
             const order = { "--pm-i": index } as CSSProperties;
             if (link.href === "/creator-studio") {
               return (
                 <Link key={link.href} to={link.href} className={`pm-menu__feature${current ? " is-active" : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} style={order}>
                   <img loading="lazy" className="pm-menu__bg" src={MENU_POSTER} alt="" decoding="async" />
-                  <span className="pm-menu__kicker">Unser Produkt</span>
+                  <span className="pm-menu__kicker">Eigenes Produkt</span>
                   <strong>{link.label}</strong>
                   <span className="pm-menu__hint">{link.hint}</span>
                   <span className="pm-menu__faces">
@@ -169,8 +144,8 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
           })}
         </nav>
         <div className="pm-menu__foot" style={{ "--pm-i": NAV_LINKS.length } as CSSProperties}>
-          <a className="pm-btn" href="#kontakt" onClick={() => setOpen(false)}>Anfrage senden <ArrowRight size={18} aria-hidden="true" /></a>
-          <a className="pm-btn pm-btn--ghost" href={STUDIO_URL} rel="noopener noreferrer">Zur App <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a className="pm-btn" href="#kontakt" onClick={() => setOpen(false)}>Projekt besprechen</a>
+          <a className="pm-btn pm-btn--ghost" href={STUDIO_URL} rel="noopener noreferrer">Studio-Login <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
     </header>
@@ -179,7 +154,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
 
 // Anfrageformular der Premium-Seiten. Es schreibt dieselben Felder in dieselbe Tabelle (`leads`) wie das
 // bestehende Kontaktformular, damit Admin-Bereich und Benachrichtigungen unverändert weiterlaufen.
-export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", interest }: { title?: string; interest?: string }) => {
+export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", interest, kicker = true }: { title?: string; interest?: string; kicker?: boolean }) => {
   const { activeSiteId } = useSiteContext();
   const { toast } = useToast();
   const siteId = activeSiteId || DEFAULT_SITE_ID;
@@ -195,7 +170,7 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
       const option = (event as CustomEvent<string>).detail;
       // Die Vorauswahl ist damit angekommen: Sie darf nicht liegen bleiben und auf der nächsten Seite noch einmal greifen.
       takePendingInterest();
-      if ((INTEREST_OPTIONS as readonly string[]).includes(option)) setForm((previous) => ({ ...previous, service: option }));
+      if (INTERESTS.some((item) => item.value === option)) setForm((previous) => ({ ...previous, service: option }));
     };
     window.addEventListener(INTEREST_EVENT, onInterest);
     return () => window.removeEventListener(INTEREST_EVENT, onInterest);
@@ -252,9 +227,9 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
     <section id="kontakt" className="pm-section pm-contact" aria-labelledby="pm-contact-title">
       <div className="pm-wrap pm-contact__grid">
         <Reveal className="pm-contact__lead">
-          <p className="pm-kicker">Dein nächster Schritt</p>
+          {kicker ? <p className="pm-kicker">Dein nächster Schritt</p> : null}
           <h2 id="pm-contact-title" className="pm-h2">{title}</h2>
-          <p className="pm-body">Website, Software, Sichtbarkeit, Automatisierung oder Creator Studio: Beschreib kurz dein Anliegen. Du erhältst eine persönliche Antwort mit einem konkreten nächsten Schritt.</p>
+          <p className="pm-body">Software, Plattform, KI-Automatisierung, Website, Sichtbarkeit oder Creator Studio: Beschreib kurz, was du vorhast. Du erhältst eine persönliche Antwort mit einem konkreten nächsten Schritt.</p>
           <ul className="pm-contact__facts">
             <li>Du sprichst direkt mit dem Gründer, nicht mit einem Vertriebsteam.</li>
             <li>Projekte beginnen mit einem kostenlosen Erstgespräch.</li>
@@ -285,10 +260,10 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
               <fieldset className="pm-form__topics">
                 <legend>Worum geht es?</legend>
                 <div className="pm-form__chips">
-                  {INTEREST_OPTIONS.map((option) => (
-                    <label key={option} className={`pm-topic${form.service === option ? " is-on" : ""}`}>
-                      <input type="radio" name="pm-topic" value={option} checked={form.service === option} onChange={() => update("service", option)} />
-                      <span>{option}</span>
+                  {INTERESTS.map(({ value, label }) => (
+                    <label key={value} className={`pm-topic${form.service === value ? " is-on" : ""}`}>
+                      <input type="radio" name="pm-topic" value={value} checked={form.service === value} onChange={() => update("service", value)} />
+                      <span>{label}</span>
                     </label>
                   ))}
                 </div>
@@ -299,7 +274,8 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
               </label>
               <label>
                 <span>Deine Nachricht</span>
-                <textarea required maxLength={4000} rows={4} value={form.description} onChange={(e) => update("description", e.target.value)} />
+                <textarea required maxLength={4000} rows={5} aria-describedby="pm-form-hint" value={form.description} onChange={(e) => update("description", e.target.value)} />
+                <small id="pm-form-hint">Bei größeren Vorhaben hilft uns: Was soll das System leisten, was ist schon im Einsatz, und bis wann brauchst du es?</small>
               </label>
               {/* Kein Einwilligungstext: Die Datenschutzerklärung (Abschnitt 9.3) stützt die Bearbeitung der Anfrage auf vorvertragliche
                   Maßnahmen und berechtigtes Interesse (Art. 6 Abs. 1 lit. b und f DSGVO), nicht auf eine Einwilligung. Das Häkchen
@@ -325,21 +301,13 @@ const FOOTER_GROUPS = [
   {
     title: "Leistungen",
     links: [
-      { label: "Webdesign", to: "/webdesign" },
       { label: "Webentwicklung und Onlineshops", to: "/webentwicklung" },
+      { label: "KI-Automatisierung", to: "/ki-automatisierung" },
+      { label: "Webdesign", to: "/webdesign" },
       { label: "SEO und Local SEO", to: "/seo" },
       { label: "Technische SEO", to: "/technische-seo" },
       { label: "KI-Sichtbarkeit", to: "/ki-sichtbarkeit" },
-      { label: "KI-Automatisierung", to: "/ki-automatisierung" },
       { label: "Alle Leistungen", to: "/leistungen" },
-    ],
-  },
-  {
-    title: "Creator Studio",
-    links: [
-      { label: "Das Produkt", to: "/creator-studio" },
-      { label: "Beispiele ansehen", to: "/#creator" },
-      { label: "Freie Videos", to: "/#welten" },
     ],
   },
   {
@@ -348,6 +316,14 @@ const FOOTER_GROUPS = [
       { label: "Referenzen", to: "/projekte" },
       { label: "Gründer", to: "/#gruender" },
       { label: "Kontakt", to: "/kontakt" },
+    ],
+  },
+  {
+    title: "Creator Studio",
+    links: [
+      { label: "Das Produkt", to: "/creator-studio" },
+      { label: "Beispiele ansehen", to: "/#creator" },
+      { label: "Freie Videos", to: "/#welten" },
     ],
   },
 ] as const;
@@ -407,11 +383,11 @@ const PremiumFooter = ({ brand }: { brand: string }) => {
               {brand}
               <span className="pm-logo__dot">.</span>
             </Link>
-            <p>Webdesign, Webentwicklung, SEO und KI-Automatisierung aus Linz. Dazu eigene Software wie Creator Studio. Für Unternehmen und Selbstständige in Österreich.</p>
+            <p>Softwareentwicklung, Webdesign, KI-Automatisierung und SEO aus Linz. Dazu eigene Plattformen wie RankScout, TierTarif und Creator Studio. Für Unternehmen und Selbstständige in Österreich.</p>
             <div className="pv-foot__actions">
               <a className="pm-btn pm-btn--sm" href="#kontakt">Anfrage senden</a>
               <a className="pv-foot__app" href={STUDIO_URL} rel="noopener noreferrer">
-                Zur App <ArrowUpRight size={14} aria-hidden="true" />
+                Studio-Login <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -461,28 +437,54 @@ export const PremiumShell = ({ children }: { children: ReactNode }) => {
   const { settings } = useGlobalTheme();
   const brand = settings.company_name || "Digital-Perfect";
   const [palette, setPalette] = useState(false);
-  const { pathname, hash } = useLocation();
+  const { key, pathname, hash } = useLocation();
+  const type = useNavigationType();
+  const id = useSpot();
+  const returning = useReturning();
   usePaletteHotkey(setPalette);
 
-  // Seitenwechsel: nach oben, oder zum Anker (z. B. /#projekte).
-  useEffect(() => {
+  // Seitenwechsel: mit „Zurück“ und „Vor“ an die letzte Stelle, sonst zum Anker (z. B. /#projekte) oder nach oben.
+  const shown = useRef("");
+  useLayoutEffect(() => {
+    const inPage = shown.current === pathname;
+    shown.current = pathname;
+    if (type === "POP") {
+      // Sprungmarken und „Zurück“ innerhalb der Seite erledigt der Browser selbst.
+      if (inPage) return;
+      const spot = spots.get(id);
+      if (spot !== undefined) {
+        window.scrollTo({ top: spot, behavior: "instant" });
+        return;
+      }
+    }
     if (hash) {
       const timer = window.setTimeout(() => scrollToId(hash.slice(1)), 80);
       return () => window.clearTimeout(timer);
     }
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, [pathname, hash]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [id, type, pathname, hash]);
+
+  // Während eines Wechsels gehört der Verlauf schon der nächsten Seite: Dann wird nichts gemerkt.
+  useEffect(() => {
+    const save = () => {
+      if (((window.history.state as { key?: string } | null)?.key ?? "default") === key) spots.set(id, window.scrollY);
+    };
+    save();
+    window.addEventListener("scroll", save, { passive: true });
+    return () => window.removeEventListener("scroll", save);
+  }, [id, key]);
 
   return (
-    <div className="pm">
-      <a className="pm-skip" href="#inhalt">Zum Inhalt springen</a>
-      <PremiumNav brand={brand} onPalette={() => setPalette(true)} />
-      <PlayheadRail />
-      <CommandPalette open={palette} onClose={() => setPalette(false)} />
-      <MobileDock />
-      <main id="inhalt">{children}</main>
-      <PremiumFooter brand={brand} />
-      <SupportWidget />
-    </div>
+    <StillContext.Provider value={returning}>
+      <div className="pm">
+        <a className="pm-skip" href="#inhalt">Zum Inhalt springen</a>
+        <PremiumNav brand={brand} onPalette={() => setPalette(true)} />
+        <CommandPalette open={palette} onClose={() => setPalette(false)} />
+        <MobileDock />
+        <main id="inhalt">{children}</main>
+        <PremiumFooter brand={brand} />
+        <SupportWidget />
+      </div>
+    </StillContext.Provider>
   );
 };

@@ -329,14 +329,25 @@ const AHEAD = 0.5;
 // Bis dahin fragt die Anzeige jedes Bild ab, denn ohne diese Abfragen zeigt Chrome das erste Filmbild rund 0,1 s später.
 const TICK = 33;
 
-/** Kapitel, dessen Landschaft zu dieser Abspielzeit frei zu sehen sein soll (siehe `open` in content.ts), sonst -1. */
-const openAt = (reel: Reel, time: number, again: boolean) =>
-  reel.films.findIndex(({ cue, open }) => {
-    if (!open) return false;
-    // Das erste Kapitel hat seinen freien Blick erst ab der zweiten Runde: Beim Laden sollen die Fenster gleich da sein.
-    if (cue === 0) return time >= reel.wrap - open[0] || (again && time < open[1]);
-    return time >= cue - open[0] && time < cue + open[1];
-  });
+/** Kapitel, dessen Szene zu dieser Abspielzeit frei zu sehen sein soll (siehe `open` in content.ts), sonst -1. */
+const openAt = (reel: Reel, time: number) =>
+  reel.films.findIndex(({ cue, open }) => (cue === 0 ? time < open[1] || time >= reel.wrap - open[0] : time >= cue - open[0] && time < cue + open[1]));
+
+// So lange wartet das erste Fenster auf den Film. Kommt er bis dahin nicht in Gang, steht es trotzdem da.
+const PATIENCE = 3500;
+
+// Das Ladebild aus index.html liegt über der Seite, bis Einstellungen und Design da sind. Antwortet die Datenbank langsam, liefe der
+// Film darunter schon los und spränge bei der Übergabe: Er lädt deshalb sofort, startet aber erst, wenn das Ladebild weicht.
+const bootGone = () => document.body.classList.contains("dp-app-ready") || document.getElementById("dp-app-boot") === null;
+const watchBoot = (notify: () => void) => {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+};
+const useBootGone = () => useSyncExternalStore(watchBoot, bootGone, () => true);
+
+// Wo ein Film zuletzt stand: Wer die Seite wechselt und zurückkommt, sieht ihn dort weiterlaufen. Nur im Arbeitsspeicher.
+const lastSpot = new Map<string, number>();
 
 /** Was die Bühne an Elemente weitergibt, die mit dem Film spielen (die Fenster im Hero). */
 export type StageState = {
@@ -344,8 +355,6 @@ export type StageState = {
   front: number;
   /** Freier Blick auf den Film: Gerade soll kein Fenster davor stehen. */
   open: boolean;
-  /** Bewegung ist erwünscht, und die Bühne ist im Bild. */
-  moving: boolean;
   /** Der Film läuft oder ist schon einmal gelaufen. */
   started: boolean;
 };
@@ -355,8 +364,10 @@ export type StageState = {
  * content.ts). Es gibt nur ein Video-Element und keinen Wechsel zwischen Dateien; welches Kapitel gerade zu sehen ist, liest
  * die Anzeige aus der Abspielzeit. Die Auswahl springt im Film an die Stelle. Bei reduzierter Bewegung oder Datenspar-Modus
  * bleibt das erste Bild stehen; lehnt der Browser den Start ab, fährt das Standbild langsam, und die erste Berührung
- * startet den Film. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
- * Abspielleiste und bekommt den Stand der Bühne; `onStage` meldet ihn an Elemente, die außerhalb der Bühne liegen.
+ * startet den Film. Nach einem Seitenwechsel läuft er dort weiter, wo er war: Das Standbild gehört zum Anfang und bleibt dann
+ * weg (is-resumed), das Bild blendet weich ein. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
+ * Abspielleiste und bekommt den Stand der Bühne; `onStage` meldet ihn an Elemente, die außerhalb der Bühne liegen. Steht ein
+ * Fenster vor dem Film, tritt der Film zurück (is-held).
  */
 export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note: string; onStage?: (state: StageState) => void; children?: (state: StageState) => ReactNode }) => {
   const films = reel.films;
@@ -366,15 +377,17 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
   const roomy = useMinWidth(900);
   // Der Hero steht beim Laden oben im Bild: Der Film startet sofort und wartet nicht auf die erste Messung.
   const [rootRef, visible] = useOnScreen<HTMLDivElement>(0.1, "0px", true);
-  const [active, setActive] = useState(0);
-  const [front, setFront] = useState(0);
-  const [open, setOpen] = useState(false);
-  const [started, setStarted] = useState(false);
   const reduce = useReducedMotion();
+  const [begin] = useState(() => (wanted ? lastSpot.get(reel.src) ?? 0 : 0));
+  const [active, setActive] = useState(() => chapterAt(reel, begin));
+  const [front, setFront] = useState(() => chapterAt(reel, begin + AHEAD));
+  // Zu Beginn steht der Film für sich, ohne Film (reduzierte Bewegung, Datensparen) gleich das Fenster.
+  const [open, setOpen] = useState(() => wanted && !reduce && openAt(reel, begin) >= 0);
+  const [started, setStarted] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<Array<HTMLElement | null>>([]);
-  const jump = useRef<number | null>(null);
-  // Wer ein Kapitel anwählt, will dessen Fenster sehen: Dort entfällt der freie Blick.
+  const jump = useRef<number | null>(begin > 0 ? begin : null);
+  // Kapitel ohne freien Blick: Wer es anwählt, will das Fenster sehen.
   const chosen = useRef(-1);
 
   // Einmal gewollt, bleibt der Film geladen, auch wenn pausiert wird.
@@ -383,9 +396,18 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
     if (wanted) setArmed(true);
   }, [wanted]);
 
-  const running = wanted && visible;
+  const running = useBootGone() && wanted && visible;
   useAutoPlay(video, running && armed, armed);
   const blocked = useIsRefused(video);
+
+  // Lehnt der Browser den Start ab oder braucht der Film zu lange, kommt das erste Fenster ohne ihn und bleibt in dieser Runde stehen.
+  useEffect(() => {
+    if (!running || started) return;
+    const timer = window.setTimeout(() => {
+      chosen.current = 0;
+    }, blocked ? 0 : PATIENCE);
+    return () => window.clearTimeout(timer);
+  }, [running, started, blocked]);
 
   // Anzeige und Fortschritt direkt aus der Abspielzeit.
   useEffect(() => {
@@ -393,9 +415,8 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
     let frame = 0;
     let shown = -1;
     let ahead = -1;
-    let free = false;
+    let free: boolean | null = null;
     let last = 0;
-    let again = false;
     let timer = 0;
     const tick = () => {
       const node = video.current;
@@ -408,13 +429,14 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
           ahead = next;
           setFront(next);
         }
-        if (time < last - 5) again = true;
         last = time;
+        if (time > 0) lastSpot.set(reel.src, time);
         if (chosen.current >= 0 && index !== chosen.current && next !== chosen.current) chosen.current = -1;
-        const view = reduce ? -1 : openAt(reel, time, again);
-        if ((view >= 0 && view !== chosen.current) !== free) {
-          free = !free;
-          setOpen(free);
+        const view = reduce ? -1 : openAt(reel, time);
+        const clear = view >= 0 && view !== chosen.current;
+        if (clear !== free) {
+          free = clear;
+          setOpen(clear);
         }
         if (index !== shown) {
           shown = index;
@@ -438,13 +460,12 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
     return () => {
       window.clearTimeout(timer);
       window.cancelAnimationFrame(frame);
-      setOpen(false);
     };
   }, [running, reel, films, total, reduce]);
 
   useEffect(() => {
-    onStage?.({ front, open, moving: running, started });
-  }, [onStage, front, open, running, started]);
+    onStage?.({ front, open, started });
+  }, [onStage, front, open, started]);
 
   const seek = (node: HTMLVideoElement, time: number) => {
     try {
@@ -473,14 +494,14 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
   const label = playing ? "Filme anhalten" : "Filme abspielen";
 
   return (
-    <div className={`pv-stage${blocked ? " is-blocked" : ""}${started ? " is-live" : ""}`} ref={rootRef} role="group" aria-roledescription="Filmfolge" aria-label="Eigene Plattformen von Digital-Perfect">
+    <div className={`pv-stage${blocked ? " is-blocked" : ""}${begin > 0 && !blocked ? ` is-resumed${started ? " is-running" : ""}` : ""}${open || films[front].full ? "" : " is-held"}`} ref={rootRef} role="group" aria-roledescription="Filmfolge" aria-label="Eigene Plattformen von Digital-Perfect">
       <div className="pv-stage__media" aria-hidden="true" style={{ "--deep": films[front].deep ?? 0 } as CSSProperties}>
         <img className="pv-stage__poster" src={reel.poster} alt="" decoding="async" {...({ fetchpriority: "high" } as Record<string, string>)} />
         <video
           ref={video}
           className="pv-stage__video"
           src={armed ? reel.src : undefined}
-          poster={reel.poster}
+          poster={begin > 0 ? undefined : reel.poster}
           muted
           loop
           playsInline
@@ -493,14 +514,14 @@ export const FilmStage = ({ reel, note, onStage, children }: { reel: Reel; note:
           }}
           tabIndex={-1}
         />
+        <i className="pv-stage__dim" />
       </div>
-      {children?.({ front, open, moving: running, started })}
+      {children?.({ front, open, started })}
       <div className="pv-stage__hud">
-        <div className="pv-stage__now" aria-live="off">
-          <span className="pv-stage__tag">Eigene Plattform</span>
+        <p className="pv-stage__now" aria-live="off">
           <strong>{current.title}</strong>
-          <span className="pv-stage__who">{current.short && !roomy ? current.short : current.what}</span>
-        </div>
+          <span>{current.short && !roomy ? current.short : current.what}</span>
+        </p>
         <ol className="pv-stage__list">
           {films.map((item, index) => (
             <li key={item.id}>

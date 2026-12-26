@@ -5,17 +5,32 @@ import { HeroSystems, type Dock } from "./HeroSystems";
 import { FilmStage, useMinWidth, type StageState } from "./media";
 import { Platforms } from "./Platforms";
 import { HERO_NOTE, HERO_TALL, HERO_WIDE } from "./content";
+import { COOKIE_CONSENT_EVENT, readCookieConsent } from "@/lib/cookie-consent";
+
+// Solange der Cookie-Hinweis auf eine Entscheidung wartet, trägt die Seite die Klasse dp-ask (index.html setzt sie schon im
+// Ladebild): Auf kleinen Bildschirmen steht der Text des Einstiegs damit über dem Hinweis. An der Einwilligung ändert das nichts.
+const useRoomForConsent = () =>
+  useLayoutEffect(() => {
+    const page = document.documentElement;
+    const sync = () => void page.classList.toggle("dp-ask", readCookieConsent() === null);
+    sync();
+    window.addEventListener(COOKIE_CONSENT_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
+      window.removeEventListener("storage", sync);
+      page.classList.remove("dp-ask");
+    };
+  }, []);
 
 // Hero: Der Einstieg spricht für die Dachmarke. Dahinter läuft ein Film aus Creator Studio (am Rechner Querformat, am Telefon
-// Hochformat), davor stehen unsere eigenen Plattformen als Fenster im Raum, je Kapitel eine vorn. Beim Scrollen zieht sich die
-// Filmfläche wie ein Fenster zurück, die Plattformen steigen etwas schneller, der Text fährt nach oben weg.
+// Hochformat), davor steht je Kapitel ein Fenster mit einer eigenen Plattform. Beim Scrollen läuft der Einstieg wie eine Seite nach
+// oben weg, der Text blendet dabei aus. Mehr bewegt sich hier nicht: Am Rechner gehört dieser Moment dem Fenster von RankScout,
+// das in die Projektbühne wandert.
 const Hero = ({ wide, onStage }: { wide: boolean; onStage?: (state: StageState) => void }) => {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
-  const radius = useTransform(scrollYProgress, [0, 0.6], [0, 40]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
   // Als Funktion, nicht als Wertepaare: Dafür nimmt framer-motion eine Zeitleiste des Browsers und misst sie über die ganze Seite
   // statt über den Einstieg, weil dessen Element beim Aufbau noch fehlt. Der Text blieb dadurch in Chrome fast voll sichtbar.
   // Auf niedrigen Bildschirmen ist der Einstieg höher als das Fenster: Dort beginnt das Ausblenden erst, wenn der Text ganz zu sehen war.
@@ -23,17 +38,16 @@ const Hero = ({ wide, onStage }: { wide: boolean; onStage?: (state: StageState) 
     const below = ref.current ? Math.max(0, 1 - window.innerHeight / ref.current.offsetHeight) : 0;
     return 1 - Math.min(1, Math.max(0, progress - below) / 0.65);
   });
-  const lift = useTransform(scrollYProgress, [0, 1], [0, -130]);
   const reel = wide ? HERO_WIDE : HERO_TALL;
 
   return (
     <section ref={ref} className="pv-hero" aria-labelledby="pm-h1">
-      <motion.div className="pv-hero__film" style={reduce ? undefined : { scale, borderRadius: radius }}>
+      <div className="pv-hero__film">
         <FilmStage key={wide ? "wide" : "tall"} reel={reel} note={HERO_NOTE} onStage={onStage}>
-          {onStage ? undefined : (stage) => <HeroSystems films={reel.films} wide={wide} lift={reduce ? undefined : lift} {...stage} />}
+          {onStage ? undefined : (stage) => <HeroSystems films={reel.films} wide={wide} {...stage} />}
         </FilmStage>
-      </motion.div>
-      <motion.div className="pm-wrap pv-hero__copy" style={reduce ? undefined : { y: copyY, opacity: copyFade }}>
+      </div>
+      <motion.div className="pm-wrap pv-hero__copy" style={reduce ? undefined : { opacity: copyFade }}>
         <HeroCopy />
       </motion.div>
     </section>
@@ -64,7 +78,7 @@ const useDock = (on: boolean) => {
   const y = useTransform(() => toY.get() * smooth(way.get()));
   const scale = useTransform(() => 1 + (toScale.get() - 1) * smooth(way.get()));
 
-  const settle = (value: number) => setPhase(value * span.get() < 48 ? 0 : value < 0.76 ? 1 : value < 0.999 ? 2 : 3);
+  const settle = (value: number) => setPhase(value * span.get() < 48 ? 0 : value < 0.999 ? 1 : 2);
   useMotionValueEvent(way, "change", settle);
 
   useLayoutEffect(() => {
@@ -96,7 +110,7 @@ const useDock = (on: boolean) => {
   return { root, track, room, setPanel, dock: { phase, x, y, scale } satisfies Dock };
 };
 
-const CALM: StageState = { front: 0, open: false, moving: false, started: false };
+const CALM: StageState = { front: 0, open: true, started: false };
 
 /** Einstieg und Projektbühne. `rest` sagt, ob die Seite unter dem Einstieg schon aufgebaut wird. */
 export const HeroAndPlatforms = ({ rest }: { rest: boolean }) => {
@@ -105,6 +119,7 @@ export const HeroAndPlatforms = ({ rest }: { rest: boolean }) => {
   const docking = wide && !reduce;
   const [stage, setStage] = useState<StageState>(CALM);
   const { root, track, room, setPanel, dock } = useDock(docking);
+  useRoomForConsent();
 
   return (
     <div className={`pv-flight${docking ? " is-docking" : ""}`} ref={root}>

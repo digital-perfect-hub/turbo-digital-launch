@@ -1,64 +1,57 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { AuditTerminal, ServiceLinks } from "./OpsSection";
-import { Pane } from "./Platforms";
 import { useOnScreen } from "./media";
-import { Decrypt, Depth, Reveal } from "./motion";
-import { FIELDS, FLOWS, FLOW_STATIONS, STAGE_VIEWS, projectOf, systemShots } from "./content";
+import { Reveal } from "./motion";
+import { Frame } from "./Window";
+import { FIELDS, FLOWS, FLOW_STATIONS, SOFTWARE_VIEW, projectOf } from "./content";
 
 /**
- * Leistungen auf der Startseite: vier Bereiche, jeder mit einem Beleg statt eines Symbols, dahinter alle Leistungsseiten als
- * Verweise und ein KI-Ablauf zum Ausprobieren. Die Belege sind Beiwerk zum Text der Karte und für Screenreader ausgeblendet.
+ * Leistungen auf der Startseite: vier Bereiche als große Zeilen, Software zuerst und mit einer echten Ansicht. Jede Zeile nennt, was
+ * dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt. Darunter ein KI-Ablauf zum Ausprobieren.
  */
-const CHIPS = [
-  { who: "Eingang", what: "Neue Anfrage", short: "Neue Anfrage" },
-  { who: "KI", what: "Liest und ordnet zu", short: "Ordnet zu" },
-  { who: "Du", what: "Prüfst und gibst frei", short: "Gibst frei" },
-  { who: "System", what: "Versendet und legt ab", short: "Legt ab" },
-] as const;
+type Field = (typeof FIELDS)[number];
 
-// Am Telefon steht eine kürzere Fassung, der volle Text ab 640 px (wie im Hero).
-const Fit = ({ long, short }: { long: string; short: string }) => (
-  <>
-    <span className="pv-more">{long}</span>
-    <span className="pv-less">{short}</span>
-  </>
+const Skills = ({ field }: { field: Field }) => (
+  <ul className="pv-field__skills" aria-label={`Leistungen: ${field.title}`}>
+    {field.skills.map((skill) => <li key={skill}>{skill}</li>)}
+  </ul>
 );
 
-const PROOFS: Record<(typeof FIELDS)[number]["key"], () => ReactNode> = {
-  software: () => (
-    <>
-      <Pane className="pv-piece--rear" host={projectOf("Sternencode").host} src={STAGE_VIEWS.starReports} light="150, 104, 240" />
-      <Pane className="pv-piece--front" host={projectOf("Creator Studio").host} src={systemShots("creator-studio").shotSmall} />
-    </>
-  ),
-  web: () => (
-    <>
-      <Pane className="pv-piece--rear" host={projectOf("TierTarif").host} src={systemShots("tiertarif").shotSmall} light="255, 214, 170" />
-      <Pane className="pv-piece--front" host={projectOf("Pudel Schulz").host} src={STAGE_VIEWS.poodleGuides} light="236, 226, 190" />
-    </>
-  ),
-  ki: () => CHIPS.map((chip) => (
-    <span key={chip.who} className={`pv-piece pv-piece--chip${chip.who === "Du" ? " is-you" : ""}`}><small>{chip.who}</small><Fit long={chip.what} short={chip.short} /></span>
-  )),
-  seo: () => <div className="pv-piece pv-piece--term"><AuditTerminal /></div>,
+// Der Pfeil bleibt beim letzten Wort, auch wenn der Text umbricht.
+const WithArrow = ({ text }: { text: string }) => {
+  const cut = text.lastIndexOf(" ") + 1;
+  return <>{text.slice(0, cut)}<span className="pv-keep">{text.slice(cut)} <ArrowRight size={16} aria-hidden="true" /></span></>;
 };
+
+const Proof = ({ field }: { field: Field }) => (
+  <div className="pv-field__proof">
+    <p>
+      <span>Zu sehen an</span>
+      {field.proof.map((id) => <a key={id} href={`#projekt-${id}`}>{projectOf(id).name}</a>)}
+    </p>
+    <ul>
+      {field.links.map((link) => (
+        <li key={link.href}><Link to={link.href}><WithArrow text={link.label} /></Link></li>
+      ))}
+    </ul>
+  </div>
+);
 
 const Fields = () => (
   <ul className="pv-fields">
-    {FIELDS.map((field, index) => (
-      <li key={field.key}>
-        <Depth delay={(index % 2) * 0.08}>
-          <Link className={`pv-field pv-field--${field.key}`} to={field.href}>
-            <span className="pv-field__room" aria-hidden="true">{PROOFS[field.key]()}</span>
-            <h3>{field.title}</h3>
-            <p><Fit long={field.text} short={field.short} /></p>
-            <span className="pv-field__proof">{field.proof}</span>
-            <span className="pv-field__go">{"ctaShort" in field ? <Fit long={field.cta} short={field.ctaShort} /> : field.cta} <ArrowRight size={16} aria-hidden="true" /></span>
-          </Link>
-        </Depth>
+    {FIELDS.map((field) => (
+      <li key={field.key} className={`pv-field pv-field--${field.key}`}>
+        <Reveal className="pv-field__in">
+          <h3>{field.title}</h3>
+          <div className="pv-field__text">
+            <p>{field.text}</p>
+            <Skills field={field} />
+          </div>
+          <Proof field={field} />
+          {field.key === "software" ? <Frame className="pv-field__view" view={SOFTWARE_VIEW} sizes="(min-width: 960px) 600px, 88vw" /> : null}
+        </Reveal>
       </li>
     ))}
   </ul>
@@ -95,17 +88,18 @@ const Workflow = () => {
 
   return (
     <div className="pv-run" ref={ref} role="group" aria-labelledby="pv-run-title">
-      <Reveal className="pv-run__head">
+      <div className="pv-run__head">
         <div>
           <h3 id="pv-run-title">Ein Ablauf zum Ausprobieren.</h3>
-          <p>Beispiel wählen und zusehen: Die Routine übernimmt die Technik, die Entscheidung triffst du.</p>
+          <p>Die KI bereitet vor, deine vorhandenen Systeme erledigen den Rest. Dazwischen entscheidest du.</p>
         </div>
         <div className="pv-run__tabs" role="group" aria-label="Beispiel wählen">
           {FLOWS.map((item, index) => (
             <button key={item.key} type="button" aria-pressed={index === pick} onClick={() => choose(index)}>{item.tab}{item.more ? <span className="pv-more"> {item.more}</span> : null}</button>
           ))}
         </div>
-      </Reveal>
+      </div>
+      <p className="pv-run__problem"><strong>Ausgangslage</strong> {flow.problem}</p>
       <div className="pv-run__track" style={{ "--at": (at + 0.5) / FLOW_STATIONS.length } as CSSProperties}>
         <ol className="pv-run__list">
           {flow.steps.map((item, index) => (
@@ -114,7 +108,7 @@ const Workflow = () => {
               className={`pv-run__stop${index < step ? " is-done" : ""}${index === step ? " is-now" : ""}${index > step ? " is-next" : ""}${index === WAIT ? " is-you" : ""}`}
               aria-current={index === step ? "step" : undefined}
             >
-              <small>{`${index + 1} · ${FLOW_STATIONS[index]}`}</small>
+              <small>{FLOW_STATIONS[index]}</small>
               <strong>{item.title}</strong>
               {item.text ? <p>{item.text}</p> : null}
               {item.tags ? <span className="pv-run__tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</span> : null}
@@ -124,6 +118,7 @@ const Workflow = () => {
                   {step > WAIT ? <><Check size={16} aria-hidden="true" /> Freigegeben</> : "Freigeben"}
                 </button>
               ) : null}
+              <em>{item.system}</em>
             </li>
           ))}
         </ol>
@@ -141,31 +136,22 @@ const Workflow = () => {
 };
 
 export const Services = () => (
-  <section id="leistungen" className="pm-section pm-ops pv-serv" aria-labelledby="pm-services-title">
-    <div className="pm-ops__bg" aria-hidden="true" />
+  <section id="leistungen" className="pm-section pm-light pv-serv" aria-labelledby="pm-services-title">
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
-          <p className="pm-kicker">Leistungen für Unternehmen</p>
-          <Decrypt as="h2" id="pm-services-title" className="pm-h2" text="Vier Bereiche. Ein Ansprechpartner." />
+          <h2 id="pm-services-title" className="pm-h2">Was wir entwickeln.</h2>
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            Wir entwickeln Software, Websites und KI-Abläufe für Unternehmen. Dahinter stehen rund zehn Jahre Webdesign und SEO
-            aus Linz. Jeder Bereich lässt sich einzeln beauftragen.{" "}
-            <span className="pv-more">Den größten Nutzen bringen Technik, Sichtbarkeit und Abläufe, wenn sie gemeinsam geplant werden.</span>
+            Wir planen und entwickeln digitale Projekte für Unternehmen, vom ersten Konzept bis zum laufenden Betrieb. Jeder Bereich
+            lässt sich einzeln beauftragen, und bei größeren Vorhaben greifen sie ineinander.
           </p>
-          <div className="pm-cta">
-            <a className="pm-btn" href="#kontakt">
-              Projekt besprechen <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <Link className="pm-btn pm-btn--ghost" to="/leistungen">Alle Leistungen</Link>
-          </div>
+          <Link className="pm-textlink" to="/leistungen">Alle Leistungen im Überblick <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>
       </div>
+      <Fields />
+      <Workflow />
     </div>
-    <Fields />
-    <div className="pm-wrap"><ServiceLinks /></div>
-    <Workflow />
   </section>
 );
