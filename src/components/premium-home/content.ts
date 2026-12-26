@@ -540,7 +540,7 @@ export const PROJECTS: readonly Project[] = [
     group: "own",
     ...shots("media-bro"),
     href: "https://media-bro.de",
-    problem: "KI-Werkzeuge ändern sich schnell. Media-Bro erklärt sie mit Quellen und nennt das Datum der letzten Prüfung.",
+    problem: "KI-Werkzeuge ändern sich schnell. Das Magazin erklärt sie mit Quellen und nennt das Datum der letzten Prüfung.",
     built: ["Eigenes WordPress-Theme", "Eigenes Plugin für die Inhalte", "Testumgebung und Auslieferung über Git"],
     share: "Konzept, Gestaltung, Entwicklung und Betrieb",
     tech: ["WordPress", "PHP", "Docker"],

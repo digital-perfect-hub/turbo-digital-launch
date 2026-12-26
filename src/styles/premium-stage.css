@@ -187,7 +187,6 @@
 .pv-field__proof ul { display: flex; flex-wrap: wrap; gap: 2px 22px; margin: 0; padding: 0; list-style: none; }
 .pv-field__proof ul a { display: inline-block; padding-block: 8px; font-weight: 600; color: var(--pm-orange); text-decoration: none; }
 .pv-field__proof ul svg { display: inline-block; margin-left: 5px; vertical-align: -3px; }
-.pv-keep { white-space: nowrap; }
 .pv-field__proof ul a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .pv-field--software .pv-field__in { padding: 26px 22px 28px; border: 0; border-radius: clamp(20px, 2.4vw, 32px); background: #fff; }
 .pv-field--software + .pv-field .pv-field__in { border-top: 0; }
@@ -272,6 +271,9 @@
 /* Das Fenster ist bei allen sieben Vorführungen gleich hoch: Beim Weiterschalten bewegt sich nur sein Inhalt. */
 .pv-studio :is(.pv-steps__grid, .pv-steps__demo) { min-height: 0; }
 .pv-studio .pv-win { display: flex; flex: none; flex-direction: column; height: 462px; border-color: rgba(214, 224, 255, 0.2); box-shadow: 0 50px 90px -50px #000; }
+.pv-studio .pv-win__bar { flex: none; background: linear-gradient(180deg, #141f3a, #0c1427); font: 500 14px/1 var(--pm-body); letter-spacing: 0.01em; color: #c5cee1; }
+.pv-studio .pv-win__bar span { text-transform: none; }
+.pv-studio .pv-win__bar b { font-size: 12.5px; }
 .pv-studio .pv-win__body { display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 0; }
 .pv-studio .pv-win__body > * { flex: none; }
 .pv-studio .pv-win__body > .pv-d-wide { flex: 0 1 auto; min-height: 0; }
@@ -281,7 +283,8 @@
   .pv-studio .pv-steps__list { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
   .pv-studio .pv-step { min-height: 44px; padding: 0 15px; }
   .pv-studio .pv-step__no { display: none; }
-  .pv-studio .pv-step.is-active { border-color: #fff; background: #fff; color: #0b1222; box-shadow: none; }
+  .pv-studio .pv-step.is-active { border-color: var(--pm-orange); background: var(--pm-orange); color: #070b15; box-shadow: none; }
+  .pv-studio .pv-step__timer { display: none; }
   .pv-studio .pv-steps__current { min-height: 194px; margin-top: 24px; }
 }
 @media (max-width: 379px) { .pv-studio .pv-step { padding: 0 12px; } .pv-studio .pv-steps__list { gap: 6px; } .pv-studio .pv-steps__current { min-height: 220px; } }
