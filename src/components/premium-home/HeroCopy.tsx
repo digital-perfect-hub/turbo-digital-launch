@@ -1,4 +1,4 @@
-import { useContext, useState, type CSSProperties } from "react";
+import { useContext, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import { StillContext } from "./motion";
 import { GOOGLE_PROFILE } from "./content";
@@ -10,13 +10,24 @@ const PROOF = [
   { mark: "1", text: "Ansprechpartner" },
 ] as const;
 
-// Steht die Überschrift schon im Ladebild, läuft ihre Einblendung auf der Seite an derselben Stelle weiter, statt neu zu beginnen.
-// Wer mit „Zurück“ kommt, findet sie fertig vor.
-const riseSoFar = (still: boolean): CSSProperties | undefined => {
-  if (still) return { "--rise": "-2s" } as CSSProperties;
-  const last = typeof document === "undefined" ? null : document.querySelector("#dp-app-boot .pm-line:last-child > span");
-  const time = last?.getAnimations?.()[0]?.currentTime;
-  return typeof time === "number" ? ({ "--rise": `${-Math.round(time)}ms` } as CSSProperties) : undefined;
+// Wer mit „Zurück“ kommt, findet die Überschrift fertig vor.
+const RISEN = { "--rise": "-2s" } as CSSProperties;
+
+// Steht die Überschrift schon im Ladebild, bekommt jede Zeile der Seite deren Startzeit. Beide steigen dann Bild für Bild gleich auf,
+// egal wie lange das Gerät bis zum ersten Bild der Seite braucht. Ein beim Aufbau abgelesener Versatz wäre bis dahin veraltet.
+const riseWithBoot = (title: HTMLElement | null) => {
+  const boot = document.querySelectorAll("#dp-app-boot .pm-line > span");
+  title?.querySelectorAll(".pm-line > span").forEach((line, at) => {
+    const shown = boot[at]?.getAnimations?.()[0];
+    const own = line.getAnimations?.()[0];
+    if (!shown || !own) return;
+    const follow = () => {
+      if (shown.startTime !== null) own.startTime = shown.startTime;
+    };
+    follow();
+    // Unter Last läuft die Zeile im Ladebild schon, bevor der Browser ihre Startzeit meldet. Ist das Ladebild bis dahin fort, bleibt es bei der eigenen.
+    shown.ready.then(follow, () => {});
+  });
 };
 
 /**
@@ -25,11 +36,10 @@ const riseSoFar = (still: boolean): CSSProperties | undefined => {
  */
 export const HeroCopy = () => {
   const still = useContext(StillContext);
-  const [rise] = useState(() => riseSoFar(still));
   return (
     <>
       <p className="pm-eyebrow"><span><span className="pv-more">Digital-Perfect · </span>Software, Webdesign, KI und SEO aus Linz</span></p>
-      <h1 id="pm-h1" className="pm-h1 pv-h1 pv-h1--brand" style={rise}>
+      <h1 id="pm-h1" ref={riseWithBoot} className="pm-h1 pv-h1 pv-h1--brand" style={still ? RISEN : undefined}>
         <span className="pm-line"><span>Wir entwickeln.</span></span>
         <span className="pm-line"><span>Wir automatisieren.</span></span>
         <span className="pm-line pm-line--accent"><span>Wir verbinden digitale Systeme</span></span>
