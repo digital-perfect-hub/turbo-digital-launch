@@ -6,6 +6,15 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-12-30 (Abnahme der Startseite) — Freie Bilder genannt, Pinterest ohne festen Takt (Vorschauzweig, nicht live)
+
+- **Abnahme:** Der Inhaber hat die Vorschau am 30.12.2026 abgenommen. Bestätigt sind auch die Beschriftungen der drei Kundenstimmen, die Nennung der beiden Shops und die Einordnung von Sternencode bei den Kundenprojekten. Das GO für `main` steht noch aus, `main` bleibt auf `4071b25`.
+- **Freie Bilder:** Creator Studio erzeugt seit 30.11.2026 auch einzelne Bilder ohne Creator, allein aus einem Satz. Startseite, `/creator-studio` und die Antwort „Geht es auch ohne Creator?“ (auch in den strukturierten Daten) nennen das jetzt. Bewusst nicht behauptet: Ein freies Bild lässt sich im Kalender noch nicht einplanen (das geht nur mit freien Videos) und nimmt keine Vorlage an, etwa ein eigenes Produktfoto.
+- **Pinterest-Poster:** Zahl und Uhrzeiten der Pins wechseln nach neuer Vorgabe. `AUTOMATIONS` und `AGENT_NODES` in `content.ts` nennen deshalb weder eine feste Zahl noch einen Takt und müssen bei einer neuen Vorgabe nicht mehr angepasst werden. Die Angaben zum Facebook-Poster (11, 17 und 20 Uhr) stimmen unverändert.
+- **Prüfungen:** Vitest 69 von 69, TypeScript 106 Altfehler ohne neue, ESLint ohne Befund in den berührten Dateien, Produktionsbuild erfolgreich. Die geänderten Stellen am Rechner und am simulierten Telefon angesehen, ohne Überlauf.
+- **Fallstrick:** Im Bauordner ohne Umgebungsdatei starten zwei Testdateien nicht („supabaseUrl is required“). Das ist kein Fehler im Code, die Tests gehören in den Projektordner.
+- **Offen:** eigenes GO für `main`, Test auf echten Telefonen und in Safari.
+
 ## 2026-12-26 (Korrekturrunde nach Phase 04, Startseite) — Projekte zum Blättern, Aufbau-Grafik, laufende Automatisierungen (Vorschauzweig, nicht live)
 
 - **Auftrag:** Korrekturen des Inhabers vom 26.12.2026 nach der Durchsicht der Vorschau. `main` bleibt auf `4071b25`, die Vorschau steht auf `a88657f`.

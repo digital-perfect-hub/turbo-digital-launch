@@ -333,8 +333,8 @@ export const STEPS = [
   {
     key: "frei",
     tab: "Freie Szenen",
-    title: "Freie Szenen ohne Creator",
-    text: "Nicht jede Szene braucht eine Person. Ein Satz genügt für einen Drohnenflug, eine Landschaft oder eine Filmszene. Du kannst auch mit einem eigenen Bild starten.",
+    title: "Freie Bilder und Videos ohne Creator",
+    text: "Nicht jedes Motiv braucht eine Figur. Ein Satz genügt für ein Bild oder ein Video: eine Landschaft, ein Fahrzeug, ein Drohnenflug. Ein Video kann auch mit einem eigenen Bild starten.",
   },
   {
     key: "szenen",
@@ -402,7 +402,7 @@ export const FIELDS = [
 
 // Zwei Automatisierungen, die bei uns laufen, je fünf Stationen. Ablauf und Zeiten sind im Betrieb nachgesehen (26.12.2026): Der
 // Facebook-Poster läuft als Szenario in Make, der Pinterest-Poster als eigener Dienst auf unserem Server. Beiträge und Pins darunter sind
-// echt und öffentlich, die Texte der Beiträge gekürzt auf den Anfang.
+// echt und öffentlich, die Texte der Beiträge gekürzt auf den Anfang. Zahl und Uhrzeiten der Pins wechseln, deshalb stehen sie hier nicht.
 type AutoStep = { title: string; text: string; system: string };
 export const AUTO_STATIONS = ["Start", "Quelle", "KI schreibt", "Prüfung", "Online"] as const;
 export type Automation = {
@@ -437,10 +437,10 @@ export const AUTOMATIONS: readonly Automation[] = [
   {
     key: "pinterest",
     tab: "Pinterest-Poster",
-    rhythm: "Acht Pins am Tag",
+    rhythm: "Mehrere Pins am Tag",
     text: "Er baut aus denselben Artikeln fertige Pins, vom Text bis zum gestalteten Bild.",
     steps: [
-      { title: "Die Uhr löst aus", text: "Alle zwei Stunden von 8 bis 22 Uhr. Zuerst prüft der Dienst, ob alles bereit ist.", system: "Eigener Server" },
+      { title: "Die Uhr löst aus", text: "Über den Tag verteilt startet ein Lauf nach dem anderen. Zuerst prüft der Dienst, ob alles bereit ist.", system: "Eigener Server" },
       { title: "Artikel wählen", text: "An der Reihe ist der Ratgeber, der am längsten nicht beworben wurde.", system: "WordPress" },
       { title: "Text und Bild entstehen", text: "Die KI schreibt den Text und wählt das Bild. Daraus wird ein Pin in einer von sechs Gestaltungen.", system: "Claude" },
       { title: "Schlussredaktion", text: "Jede Zahl muss im Artikel stehen. Dann prüft ein zweiter KI-Durchgang den fertigen Pin.", system: "Regeln und Claude" },
@@ -533,7 +533,7 @@ export const PROJECTS: readonly Project[] = [
     light: HERO_DOCK.light,
     href: "/creator-studio",
     problem: "KI-Figuren sehen von Bild zu Bild schnell anders aus. Creator Studio hält sie über feste Referenzbilder wiedererkennbar und schneidet aus den Clips fertige Videos.",
-    built: ["KI-Figuren mit fünf festen Ansichten", "Bilder, Videos und freie Szenen", "Automatischer Schnitt und eigener Editor", "Arbeitsbereiche, Rollen und Kostengrenzen"],
+    built: ["KI-Figuren mit fünf festen Ansichten", "Bilder und Videos, mit Figur oder ganz frei", "Automatischer Schnitt und eigener Editor", "Arbeitsbereiche, Rollen und Kostengrenzen"],
     share: "Konzept, Gestaltung, Entwicklung und Betrieb. Die KI-Modelle kommen von externen Anbietern.",
     tech: ["TypeScript", "Node.js", "PostgreSQL", "KI-Schnittstellen"],
     interest: "Creator Studio: Pilotzugang",
@@ -730,7 +730,7 @@ const PROJECT_NOTES: Record<string, Omit<SystemNode, "id" | "name">> = {
 export const PROJECT_NODES: readonly SystemNode[] = PROJECTS.map((project) => ({ id: project.id, name: project.name, ...PROJECT_NOTES[project.id] }));
 export const AGENT_NODES: readonly SystemNode[] = [
   { id: "facebook", name: "Facebook-Poster", line: "Drei Beiträge am Tag", text: "Nimmt einen Ratgeber aus Pudel Schulz, lässt den Text von der KI schreiben und postet ihn auf der Seite von TierTarif.", links: ["pudel-schulz", "tiertarif"] },
-  { id: "pinterest", name: "Pinterest-Poster", line: "Acht Pins am Tag", text: "Macht aus Ratgebern von Pudel Schulz fertige Pins. Ein Agent schreibt, ein zweiter prüft.", links: ["pudel-schulz", "server"] },
+  { id: "pinterest", name: "Pinterest-Poster", line: "Mehrere Pins am Tag", text: "Macht aus Ratgebern von Pudel Schulz fertige Pins. Ein Agent schreibt, ein zweiter prüft.", links: ["pudel-schulz", "server"] },
   { id: "agenten", name: "Entwickler-Agenten", line: "Code, Tests und Prüfungen", text: "KI-Agenten schreiben Code und Tests für unsere Systeme. Markus prüft jede Änderung und gibt sie von Hand frei.", links: ["digital-perfect", "creator-studio"] },
   { id: "import", name: "Produktimport", line: "Neue Artikel als Entwurf", text: "Bereitet Produkte für SeedsnMore vor. Veröffentlicht wird erst nach der Freigabe.", links: ["seedsnmore"] },
 ];

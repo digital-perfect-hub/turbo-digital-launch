@@ -353,7 +353,7 @@ const useTyped = (text: string, enabled: boolean) => {
 };
 
 const WORLD_FACTS = [
-  { icon: Type, title: "Aus einem Satz", text: "Du beschreibst, was zu sehen sein soll. Das Studio erzeugt daraus ein Video im Quer- oder Hochformat." },
+  { icon: Type, title: "Aus einem Satz", text: "Du beschreibst, was zu sehen sein soll. Das Studio erzeugt daraus ein Video im Quer- oder Hochformat, auf Wunsch auch ein einzelnes Bild." },
   { icon: ImagePlay, title: "Oder aus einem Bild", text: "Ein eigenes Bild oder eines aus deiner Bibliothek dient als Startbild für das Video." },
   { icon: FilmIcon, title: "Weiterverwenden", text: "Freie Videos liegen in derselben Bibliothek. Du mischst sie mit Creator-Clips, und das Studio schneidet daraus ein fertiges Video." },
 ] as const;
@@ -512,7 +512,7 @@ const Worlds = () => {
 // anchor: Verweise auf /#creator und /#welten führen hierher und zeigen gleich die passende Ansicht.
 const RESULTS = [
   { anchor: "creator", tab: "KI-Figuren", title: FIGURES_TITLE, text: "Jede Szene ist aus denselben Referenzbildern entstanden: anderer Ort, andere Kleidung, dasselbe Gesicht.", View: Figures },
-  { anchor: "welten", tab: "Freie Videos", title: FREE_TITLE, text: "Nicht jeder Inhalt braucht eine Figur. Du beschreibst die Szene, daraus entsteht das Video.", View: Worlds },
+  { anchor: "welten", tab: "Freie Videos", title: FREE_TITLE, text: "Nicht jeder Inhalt braucht eine Figur. Du beschreibst die Szene, daraus entsteht das Video, auf Wunsch auch ein einzelnes Bild.", View: Worlds },
 ] as const;
 
 export const StudioResults = () => {
