@@ -156,6 +156,29 @@ const SubHero = ({
   </section>
 );
 
+// Der Ablauf in nummerierten Schritten: bei den Leistungen die Zusammenarbeit, bei Creator Studio die Einrichtung (gleich nach den Preisen).
+const Flow = ({ page }: { page: PremiumPageData }) => (
+  <section className="pm-section pv-flow" aria-labelledby="pm-steps-title">
+    <div className="pm-wrap">
+      <Reveal>
+        <p className="pm-kicker">{page.slug === "creator-studio" ? "Einrichtung" : "Ablauf"}</p>
+        <h2 id="pm-steps-title" className="pm-h2">{page.stepsTitle}</h2>
+      </Reveal>
+      <ol className="pm-flow">
+        {page.steps.map((step, index) => (
+          <li key={step.title}>
+            <Depth delay={index * 0.07} className="pm-flow__item">
+              <span className="pm-flow__no" aria-hidden="true">{pad(index + 1)}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </Depth>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+);
+
 const PremiumPage = ({ page }: { page: PremiumPageData }) => {
   const isStudio = page.slug === "creator-studio";
   const name = page.kicker.split(" · ")[0];
@@ -199,6 +222,7 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
       {isStudio ? <FreeWorlds /> : null}
 
       {isStudio ? <CostSection /> : null}
+      {isStudio ? <Flow page={page} /> : null}
 
       <section id={isStudio ? "funktionen" : "mehr"} className={isStudio ? "pm-section pm-ops pv-dark-tiles" : "pm-section pm-light"} aria-labelledby="pm-intro-title">
         {isStudio ? <div className="pm-ops__bg" aria-hidden="true" /> : null}
@@ -226,27 +250,7 @@ const PremiumPage = ({ page }: { page: PremiumPageData }) => {
         </div>
       </section>
 
-      {page.steps.length ? (
-        <section className="pm-section pv-flow" aria-labelledby="pm-steps-title">
-          <div className="pm-wrap">
-            <Reveal>
-              <p className="pm-kicker">Ablauf</p>
-              <h2 id="pm-steps-title" className="pm-h2">{page.stepsTitle}</h2>
-            </Reveal>
-            <ol className="pm-flow">
-              {page.steps.map((step, index) => (
-                <li key={step.title}>
-                  <Depth delay={index * 0.07} className="pm-flow__item">
-                    <span className="pm-flow__no" aria-hidden="true">{pad(index + 1)}</span>
-                    <h3>{step.title}</h3>
-                    <p>{step.text}</p>
-                  </Depth>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      ) : null}
+      {!isStudio && page.steps.length ? <Flow page={page} /> : null}
 
       <Faq title={page.faqTitle} items={page.faq} />
 

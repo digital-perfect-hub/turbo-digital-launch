@@ -357,10 +357,10 @@ export const STEPS = [
 ] as const;
 
 export const COST_POINTS = [
-  { title: "Preis vor dem Start", text: "Jeder Auftrag zeigt vorab seinen Preis. Erst deine Bestätigung startet ihn." },
+  { title: "Preis vor dem Start", text: "Jeder Auftrag zeigt vorab den geschätzten Betrag. Erst deine Bestätigung startet ihn." },
+  { title: "Kein Aufschlag auf die KI", text: "Higgsfield rechnet deine Bilder und Videos direkt mit dir ab. Wir verdienen an der Software, nicht an deinen Aufträgen." },
   { title: "Feste Ausgabengrenzen", text: "Eine Grenze je Auftrag und ein Tagesbudget. Ist eine Grenze erreicht, startet das Studio keinen weiteren Auftrag." },
-  { title: "Jede Ausgabe nachvollziehbar", text: "Verlauf und Protokoll zeigen, was jeder Auftrag gekostet hat. Tarife und Preise erhältst du auf Anfrage." },
-  { title: "Für Teams ausgelegt", text: "Arbeitsbereiche, Rollen und Einladungen, wenn mehrere Personen an denselben Figuren arbeiten." },
+  { title: "Nichts läuft nach", text: "Ist ein Monatskontingent aufgebraucht, pausiert die Funktion bis zum nächsten Monat. Nachberechnet wird nichts." },
 ] as const;
 
 // Die vier Bereiche auf der Startseite, Software zuerst und am größten. `proof` nennt Projekte, an denen sich die Leistung ansehen

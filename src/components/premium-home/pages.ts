@@ -1,5 +1,6 @@
-// Inhalte der Premium-Unterseiten. Nur belegbare Aussagen: keine Preise, keine Fristen, keine Ranking- oder
-// Erwähnungsgarantien. Creator-Studio-Funktionen laut PROJEKTSTATUS des Studios (Stand November 2026).
+// Inhalte der Premium-Unterseiten. Nur belegbare Aussagen: keine eigenen Preise, keine Fristen, keine Ranking- oder
+// Erwähnungsgarantien. Creator-Studio-Funktionen laut PROJEKTSTATUS des Studios (Stand Dezember 2026), Angaben zu Higgsfield laut
+// dessen Hilfeseite „What Is the Higgsfield API“ vom 30.12.2026.
 import type { Interest } from "./content";
 
 export type PremiumPageData = {
@@ -31,7 +32,7 @@ export const PREMIUM_PAGES: Record<string, PremiumPageData> = {
       "Creator Studio von Digital-Perfect: eine wiedererkennbare KI-Figur entwickeln, Bilder und Videos in Serie produzieren, schneiden und planen.",
     kicker: "Creator Studio · in der Pilotphase",
     h1: ["Deine Vision.", "Dein Creator.", "Dein Content"],
-    lead: "Creator Studio ist unsere Plattform für KI-Content. Du entwickelst eine KI-Figur, die in jeder Szene wiedererkennbar bleibt, und produzierst mit ihr Bilder, Videos und fertige Beiträge. Alles läuft im Browser, und du siehst den Preis vor jedem Auftrag.",
+    lead: "Creator Studio ist unsere Plattform für KI-Content. Du entwickelst eine KI-Figur, die in jeder Szene wiedererkennbar bleibt, und produzierst mit ihr Bilder, Videos und fertige Beiträge. Alles läuft im Browser, und du siehst die geschätzten Kosten vor jedem Auftrag.",
     cta: "Pilotzugang anfragen",
     visual: "reel",
     introTitle: "Funktionen im Überblick.",
@@ -43,19 +44,28 @@ export const PREMIUM_PAGES: Record<string, PremiumPageData> = {
       { title: "Freie Bilder und Videos", text: "Ohne Creator: Ein Satz genügt für ein Bild oder ein Video, ein Video startet auch mit einem eigenen Bild. Für Landschaften, Fahrzeuge und Filmszenen." },
       { title: "Szenen und Produktionen", text: "Creator-Szenen und freie Szenen gemischt: Das Studio schneidet die Clips automatisch zu einem Video, auf Wunsch mit Sprecherstimme und eigener Musik." },
       { title: "Schnitt im Browser", text: "Clips kürzen, teilen und ordnen, mit eigener Musik unterlegen und als MP4 exportieren. Ohne zusätzliche Software." },
-      { title: "Kalender", text: "Beiträge für Instagram, TikTok, X und Reddit einplanen und die Warteschlange im Blick behalten." },
-      { title: "Kosten und Team", text: "Preis vor jedem Auftrag, Ausgabengrenzen und Tagesbudget. Dazu Arbeitsbereiche mit Rollen für Teams." },
+      { title: "Kalender", text: "Bilder und Videos für Instagram, TikTok, X und Reddit einplanen, mit Figur oder frei, und die Warteschlange im Blick behalten." },
+      { title: "Kosten und Team", text: "Geschätzter Preis vor jedem Auftrag, Ausgabengrenzen und Tagesbudget. Dazu Arbeitsbereiche mit Rollen für Teams." },
     ],
-    stepsTitle: "",
-    steps: [],
+    stepsTitle: "In vier Schritten startklar.",
+    steps: [
+      { title: "API-Konto bei Higgsfield", text: "Higgsfield liefert die KI-Modelle. Du legst dort ein eigenes Konto für die Schnittstelle (API) an. Ein normales Higgsfield-Abo reicht nicht, beides wird getrennt abgerechnet." },
+      { title: "Guthaben aufladen", text: "Du lädst dort US-Dollar auf, laut Higgsfield mindestens 5 $. Abgezogen wird nur, was erfolgreich entstanden ist." },
+      { title: "Schlüssel eintragen", text: "Du erstellst einen API-Schlüssel und trägst ihn im Studio ein. Es prüft ihn sofort, speichert ihn verschlüsselt und zeigt ihn nie wieder an." },
+      { title: "Loslegen", text: "Du legst deine Figur an oder startest mit einem freien Bild. Eine Anleitung im Studio führt dich durch jeden Schritt, beim Pilotzugang auch wir persönlich." },
+    ],
     faqTitle: "Häufige Fragen zu Creator Studio",
     faq: [
       { q: "Brauche ich Vorkenntnisse?", a: "Nein. Du beschreibst deine Figur in eigenen Worten, das Studio führt dich Schritt für Schritt vom ersten Bild bis zum fertigen Video. Zum Pilotzugang gehört eine persönliche Einführung." },
       { q: "Bleibt meine Figur in jeder Szene wiedererkennbar?", a: "Dafür sorgen das Hauptbild und vier weitere Ansichten: Jede neue Szene nutzt dieselben Referenzbilder. KI-Ergebnisse können dennoch abweichen, deshalb prüfst du jedes Ergebnis, bevor du es verwendest." },
       { q: "Kann mein Creator Tattoos haben?", a: "Derzeit nicht. Heutige KI-Modelle geben Tattoos nicht zuverlässig an derselben Stelle wieder, deshalb unterstützt das Studio sie bewusst nicht. Narben, Muttermale und Piercings kannst du angeben." },
-      { q: "Geht es auch ohne Creator?", a: "Ja. Freie Bilder entstehen aus einem Satz, freie Videos aus einem Satz oder aus einem eigenen Bild. Alles liegt in derselben Bibliothek. Aus einem freien Bild machst du auf Wunsch ein Video, und freie Videos lassen sich schneiden und einplanen." },
+      { q: "Geht es auch ohne Creator?", a: "Ja. Freie Bilder entstehen aus einem Satz, freie Videos aus einem Satz oder aus einem eigenen Bild. Alles liegt in derselben Bibliothek. Aus einem freien Bild machst du auf Wunsch ein Video. Beides lässt sich im Kalender einplanen, Videos kannst du auch schneiden." },
       { q: "Veröffentlicht das Studio automatisch?", a: "Nein. Du planst Beiträge im Kalender, lädst fertige Bilder und Videos herunter und veröffentlichst sie selbst. Das direkte Veröffentlichen auf Instagram ist in Vorbereitung und wird nur mit deiner ausdrücklichen Freigabe erfolgen." },
-      { q: "Was kostet die KI-Erzeugung?", a: "Vor jedem kostenpflichtigen Auftrag siehst du den Preis und bestätigst ihn. Ausgabengrenzen und ein Tagesbudget begrenzen die Kosten. Tarife und Preise erhältst du auf Anfrage." },
+      { q: "Wofür bezahle ich?", a: "Für zwei Dinge, klar getrennt. An uns zahlst du das Abo für die Software, monatlich oder jährlich. Bilder und Videos bezahlst du über dein eigenes API-Konto direkt bei Higgsfield, und wir schlagen nichts auf. Sprecherstimme und Prompt-Assistent sind bis zu einem Monatskontingent im Abo enthalten." },
+      { q: "Was kosten Bilder und Videos bei Higgsfield?", a: "Das hängt vom Modell, von der Auflösung und von der Länge ab. Als Richtwert aus dem November 2026: ein Bild rund 0,10 US-Dollar, ein Video von fünf Sekunden rund 0,50 US-Dollar. Den geschätzten Betrag zeigt das Studio vor jedem Auftrag. Eine Grenze je Auftrag und ein Tagesbudget begrenzen die Ausgaben." },
+      { q: "Reicht mein normales Higgsfield-Abo?", a: "Nein, ein Higgsfield-Abo reicht nicht. Higgsfield rechnet das Abo der eigenen App und die Schnittstelle (API) getrennt ab, und was im Abo steckt, lässt sich nicht übertragen. Du brauchst ein API-Konto mit eigenem Guthaben. Wie das geht, zeigt dir die Anleitung im Studio." },
+      { q: "Ist mein API-Schlüssel bei euch sicher?", a: "Er wird verschlüsselt gespeichert, nur für deinen Arbeitsbereich verwendet und nach dem Speichern niemandem mehr angezeigt. Du kannst ihn jederzeit ersetzen oder entfernen." },
+      { q: "Was passiert, wenn ein Monatskontingent aufgebraucht ist?", a: "Sprecherstimme oder Prompt-Assistent pausieren dann bis zum nächsten Abrechnungsmonat. Nachberechnet wird nichts, alles andere läuft weiter. Nicht genutzte Mengen werden nicht übertragen. Wechselst du in einen größeren Tarif, gilt sofort das größere Kontingent." },
       { q: "Wie bekomme ich Zugang?", a: "Creator Studio ist in der Pilotphase und richtet sich an Unternehmen und Selbstständige. Zugänge vergeben wir derzeit einzeln auf Anfrage, jeweils mit persönlicher Einführung. Beschreib kurz dein Vorhaben, wir melden uns." },
     ],
     contactTitle: "Pilotzugang anfragen.",

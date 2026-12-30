@@ -2,14 +2,13 @@
   "active": true,
   "version": 0,
   "currency": "EUR",
-  "credit_cents": 1,
+  "billing": "own_key",
   "plans": [
     {
       "key": "creator",
       "name": "Creator",
-      "price_month_cents": 4900,
-      "price_year_cents": 46800,
-      "credits_month": 1000,
+      "price_month_cents": 2990,
+      "price_year_cents": 29900,
       "creators": 2,
       "features": {
         "video": true,
@@ -19,17 +18,17 @@
         "music": true,
         "products": false,
         "social": false,
-        "byok": false,
+        "byok": true,
         "reference_pack": true
       },
-      "generation_discount_percent": 0
+      "voice_characters_month": 10000,
+      "text_helps_month": 500
     },
     {
       "key": "studio",
       "name": "Studio",
-      "price_month_cents": 11900,
-      "price_year_cents": 114000,
-      "credits_month": 3000,
+      "price_month_cents": 6990,
+      "price_year_cents": 69900,
       "creators": 5,
       "features": {
         "video": true,
@@ -39,17 +38,17 @@
         "music": true,
         "products": true,
         "social": true,
-        "byok": false,
+        "byok": true,
         "reference_pack": true
       },
-      "generation_discount_percent": 0
+      "voice_characters_month": 30000,
+      "text_helps_month": 1250
     },
     {
       "key": "business",
       "name": "Business",
-      "price_month_cents": 29900,
-      "price_year_cents": 286800,
-      "credits_month": 10000,
+      "price_month_cents": 14990,
+      "price_year_cents": 149900,
       "creators": 15,
       "features": {
         "video": true,
@@ -62,42 +61,8 @@
         "byok": true,
         "reference_pack": true
       },
-      "generation_discount_percent": 15
-    }
-  ],
-  "examples": [
-    {
-      "id": "image",
-      "credits": 17
-    },
-    {
-      "id": "video_5s",
-      "credits": 84
-    },
-    {
-      "id": "video_10s",
-      "credits": 167
-    },
-    {
-      "id": "reel",
-      "credits": 606
-    }
-  ],
-  "packs": [
-    {
-      "price_cents": 1000,
-      "credits": 1000,
-      "bonus_percent": 0
-    },
-    {
-      "price_cents": 2500,
-      "credits": 2650,
-      "bonus_percent": 5
-    },
-    {
-      "price_cents": 5000,
-      "credits": 5500,
-      "bonus_percent": 10
+      "voice_characters_month": 100000,
+      "text_helps_month": 2500
     }
   ]
 }

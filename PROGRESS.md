@@ -6,6 +6,17 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-12-30 (Creator Studio: neues Geschäftsmodell) — Preise, Einrichtung und Fragen auf der Produktseite (Vorschauzweig, nicht live)
+
+- **Auftrag:** Die Produktseite beschreibt das neue Modell: Kunden bezahlen uns nur die Software. Bilder und Videos erzeugen sie über ihr eigenes API-Konto bei Higgsfield und bezahlen sie dort. Guthaben und Nachkaufpakete entfallen. Die Preise sind Zielpreise und vom Inhaber noch nicht freigegeben, der Verkauf bleibt aus.
+- **Preise** (`Pricing.tsx`): Die Seite nimmt nur noch eine Preisliste mit `billing: "own_key"` an. Je Tarif stehen Monats- und Jahrespreis netto, die Monatskontingente (Zeichen der Sprecherstimme, Texte vom Prompt-Assistenten) und der Leistungsumfang aus den Schaltern des Tarifs. Im Code steht weiterhin kein Preis. `pricing-preview.json` ist neu aus dem Modell des Studios erzeugt (`publicPricing` mit eingeschaltetem Modell) und bei jeder Preisänderung vor dem Start neu zu erzeugen.
+- **Sichtbarkeit:** Auf `digital-perfect.com` bleibt die Preistabelle ausgeblendet, bis `VITE_STUDIO_PRICING_RELEASED=true` gesetzt ist. Neu: Die geschützte Vorschau und die lokale Ansicht zeigen die geplanten Preise auch ohne die Variable, mit dem Hinweis „geplante Preise, noch nicht gültig“ (`showsPricing`). Ohne Tabelle steht der Kostenabschnitt ohne Preise, mit denselben vier Zusagen (`CostPoints`).
+- **Einrichtung:** Gleich nach den Preisen erklären vier Schritte, was ein Kunde bei Higgsfield braucht (`steps` in `pages.ts`). Ein normales Higgsfield-Abo reicht nicht. Die Angaben zu Mindestaufladung und Abrechnung stammen von der Hilfeseite von Higgsfield vom 30.12.2026.
+- **Häufige Fragen:** fünf neue Antworten (Wofür bezahle ich, Kosten bei Higgsfield, Abo oder API, Sicherheit des Schlüssels, aufgebrauchtes Kontingent). Die Richtwerte 0,10 und 0,50 US-Dollar sind eigene Beobachtungen vom November 2026. Freie Bilder lassen sich jetzt laut Seite im Kalender einplanen, das kann das Studio erst mit der nächsten Veröffentlichung.
+- **Reihenfolge beim Livegang:** Diese Fassung beschreibt den Stand des Studios nach dessen nächster Veröffentlichung (eigener Schlüssel in jedem Tarif, Kalender mit freien Bildern). Sie gehört deshalb erst danach auf `main`.
+- **Prüfungen:** Vitest 71 von 71, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler in den berührten Dateien, Produktionsbuild erfolgreich. Am Rechner, am Tablet und an zwei simulierten Telefonen (390 und 320 px) angesehen, ohne Überlauf.
+- **Offen:** Freigabe der Preise und Kontingente, eigenes GO für `main`, Test auf echten Telefonen.
+
 ## 2026-12-30 (Abnahme der Startseite) — Freie Bilder genannt, Pinterest ohne festen Takt (Vorschauzweig, nicht live)
 
 - **Abnahme:** Der Inhaber hat die Vorschau am 30.12.2026 abgenommen. Bestätigt sind auch die Beschriftungen der drei Kundenstimmen, die Nennung der beiden Shops und die Einordnung von Sternencode bei den Kundenprojekten. Das GO für `main` steht noch aus, `main` bleibt auf `4071b25`.

@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Star } from "lucide-react";
 import { HeroAndPlatforms } from "./Hero";
 import { VIDEO_TEST } from "./media";
 import { Reveal } from "./motion";
-import { PRICING_RELEASED, PricingSection, usePricing } from "./Pricing";
+import { CostPoints, PRICING_RELEASED, PricingSection, showsPricing, usePricing } from "./Pricing";
 import { Services } from "./Services";
 import { StudioResults } from "./Showcase";
 import { STEPS_NOTE, StudioDemo } from "./StudioSteps";
@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSiteContext } from "@/context/SiteContext";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_ID } from "@/lib/site";
-import { COST_POINTS, FOUNDER, GOOGLE_PROFILE, VOICE_LABELS, WAYS } from "./content";
+import { FOUNDER, GOOGLE_PROFILE, VOICE_LABELS, WAYS } from "./content";
 import "@/styles/premium-stage.css";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
@@ -52,11 +52,10 @@ const StudioChapter = () => (
   </section>
 );
 
-// Kostenkontrolle, ruhig und hell erklärt: vier einfache Zusagen, ohne Beispielbeträge.
-// Preise: Die Preistabelle bleibt auf der öffentlichen Website ausgeblendet, bis der Verkauf ausdrücklich freigegeben ist
-// (PRICING_RELEASED in Pricing.tsx). Bis dahin steht hier der Abschnitt, der beschreibt, wie das Studio abrechnet, und es wird
-// keine Preisliste abgefragt. Nach der Freigabe gilt die bisherige Logik unverändert: Gibt das Studio eine gültige Preisliste aus,
-// zeigt die Seite Tarife, Guthaben und Beispielpreise von dort; solange die Antwort aussteht, hält der Abschnitt nur seinen Platz.
+// Kosten, ruhig und hell erklärt: was die Software kostet, was der Kunde bei Higgsfield bezahlt, und vier Zusagen dazu.
+// Die Preistabelle bleibt auf der öffentlichen Website ausgeblendet, bis der Verkauf ausdrücklich freigegeben ist (PRICING_RELEASED in
+// Pricing.tsx); bis dahin steht hier der Abschnitt ohne Preise, und es wird keine Preisliste abgefragt. Die geschützte Vorschau zeigt die
+// geplanten Preise. Nach der Freigabe kommen Tarife und Kontingente vom Studio; solange die Antwort aussteht, hält der Abschnitt seinen Platz.
 const ReleasedPricing = () => {
   const state = usePricing();
   if (state.status === "ready") return <PricingSection pricing={state.pricing} planned={state.planned} />;
@@ -64,7 +63,7 @@ const ReleasedPricing = () => {
   return <CurrentCost />;
 };
 
-export const CostSection = () => (PRICING_RELEASED ? <ReleasedPricing /> : <CurrentCost />);
+export const CostSection = () => (showsPricing(PRICING_RELEASED, window.location.hostname) ? <ReleasedPricing /> : <CurrentCost />);
 
 const CurrentCost = () => (
   <section id="kosten" className="pm-section pm-light pm-cost" aria-labelledby="pm-cost-title">
@@ -76,22 +75,12 @@ const CurrentCost = () => (
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            KI-Bilder und -Videos werden pro Auftrag abgerechnet. Creator Studio zeigt den Betrag vor jedem Start und hält
-            feste Ausgabengrenzen ein.
+            Für die Software zahlst du einen festen Preis. Bilder und Videos erzeugst du über dein eigenes API-Konto bei Higgsfield und
+            bezahlst sie dort direkt. Das Studio zeigt den geschätzten Betrag vor jedem Start und hält deine Ausgabengrenzen ein.
           </p>
         </Reveal>
       </div>
-      <ul className="pm-cost__points">
-        {COST_POINTS.map((point, index) => (
-          <li key={point.title}>
-            <Reveal delay={(index % 2) * 0.06} className="pm-tile">
-              <span className="pm-tile__check" aria-hidden="true"><Check size={15} /></span>
-              <h3>{point.title}</h3>
-              <p>{point.text}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
+      <CostPoints />
     </div>
   </section>
 );
