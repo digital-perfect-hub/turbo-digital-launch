@@ -9,7 +9,7 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 ## 2026-12-31 (Startseite: neue Filme) — „Ein Mensch“ und „Kein Mensch“ ersetzen die ersten Erklärfilme, neuer Beispielanruf (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber hat die beiden ersten Filme abgelehnt („das passt überhaupt noch nicht“) und Stil und Sprecher neu vorgegeben. „Nach Maß“ und „Sonntag, 14:32 Uhr“ sind samt Dateien entfernt.
-- **Stil:** Schwarz, Weiß und nur das Orange der Marke. Große Schrift, die Wort für Wort mit dem Sprecher kommt, harte Schnitte auf den Takt, Stille vor dem Einschlag. Acht neue Kinoszenen (MiniMax H3), dazu die Nachtszene aus der ersten Runde. Schrift, Fenster, Musik und Geräusche sind selbst gebaut.
+- **Stil:** Schwarz, Weiß und das Orange der Marke, Rot nur bei der Störung. Große Schrift, die Wort für Wort mit dem Sprecher kommt, harte Schnitte auf den Takt, Stille vor dem Einschlag. Acht neue Kinoszenen (MiniMax H3), dazu die Nachtszene aus der ersten Runde. Schrift, Fenster, Musik und Geräusche sind selbst gebaut.
 - **Sprecher:** KI-Stimme aus ElevenLabs (`eleven_v4`), vom Inhaber ausgewählt, in beiden Filmen und im Beispielanruf dieselbe.
 - **Film „Ein Mensch“** (36 s, bei den Leistungen): über zehn eigene Plattformen, ein Entwickler, zwei Hände voll KI-Agenten, und online geht nichts, bevor ein Mensch es freigibt. Ansichten, Code (`sound.ts`, gekürzt) und Testlauf (133 von 133 vom 31.12.2026) sind echt.
 - **Film „Kein Mensch“** (37 s, über den Automatisierungen): Der KI-Leitstand erzählt selbst. Projekt „Polarfuchs“ ist erfunden, das steht im Bild und unter dem Film.
