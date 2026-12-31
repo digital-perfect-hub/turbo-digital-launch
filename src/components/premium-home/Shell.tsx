@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties, type FormEvent, type ReactNode, useRef } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
-import { ArrowRight, ArrowUp, ArrowUpRight, CheckCircle2, FolderKanban, Layers, Menu, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, CheckCircle2, FolderKanban, Layers, Mail, Menu, Phone, Search, X } from "lucide-react";
 import SupportWidget from "@/components/support/SupportWidget";
 import { supabase } from "@/integrations/supabase/client";
 import { useGlobalTheme } from "@/hooks/useGlobalTheme";
@@ -13,7 +13,7 @@ import { DEFAULT_SITE_ID } from "@/lib/site";
 import { Reveal, StillContext, Tilt } from "./motion";
 import { useOnScreen } from "./media";
 import { CommandPalette, INTEREST_EVENT, MobileDock, scrollToId, takePendingInterest, usePaletteHotkey } from "./AppShell";
-import { CREATORS, FOUNDER, INTERESTS, MENU_POSTER, NAV_LINKS, STUDIO_URL } from "./content";
+import { CREATORS, DIRECT_CONTACT, FOUNDER, INTERESTS, MENU_POSTER, NAV_LINKS, STUDIO_URL } from "./content";
 import "@/styles/premium-home.css";
 import "@/styles/premium-v5.css";
 
@@ -152,6 +152,24 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
   );
 };
 
+// Kontaktangaben aus den Einstellungen der Website (dieselben wie in der Fußzeile), sonst die aus content.ts.
+const useDirectContact = () => {
+  const { getJsonSetting } = useSiteSettings();
+  const items = getJsonSetting<FooterContactItem[]>("footer_contact_items", []);
+  const pick = (icon: string) => (Array.isArray(items) ? items : []).find((item) => item?.icon === icon)?.value?.trim();
+  return { phone: pick("phone") || DIRECT_CONTACT.phone, mail: pick("mail") || DIRECT_CONTACT.mail };
+};
+const DirectContact = () => {
+  const { phone, mail } = useDirectContact();
+  return (
+    <div className="pv-direct">
+      <span>Lieber direkt? Ruf an oder schreib.</span>
+      <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Phone size={18} aria-hidden="true" />{phone}</a>
+      <a href={`mailto:${mail}`}><Mail size={18} aria-hidden="true" />{mail}</a>
+    </div>
+  );
+};
+
 // Anfrageformular der Premium-Seiten. Es schreibt dieselben Felder in dieselbe Tabelle (`leads`) wie das
 // bestehende Kontaktformular, damit Admin-Bereich und Benachrichtigungen unverändert weiterlaufen.
 export const PremiumContact = ({ title = "Erzähl uns, was du vorhast.", interest, kicker = true }: { title?: string; interest?: string; kicker?: boolean }) => {
@@ -229,13 +247,14 @@ export const PremiumContact = ({ title = "Erzähl uns, was du vorhast.", interes
         <Reveal className="pm-contact__lead">
           {kicker ? <p className="pm-kicker">Dein nächster Schritt</p> : null}
           <h2 id="pm-contact-title" className="pm-h2">{title}</h2>
-          <p className="pm-body">Software, Plattform, KI-Automatisierung, Website, Sichtbarkeit oder Creator Studio: Ein paar Sätze reichen. Du bekommst eine persönliche Antwort mit einem konkreten nächsten Schritt.</p>
+          <p className="pm-body">Worum geht es, und was soll es dir bringen? Ein paar Sätze reichen. Wir nehmen nicht jedes Projekt an, aber du bekommst eine persönliche Antwort mit einem konkreten nächsten Schritt.</p>
           <ul className="pm-contact__facts">
             <li>Du sprichst direkt mit dem Gründer, ohne Vertriebsteam dazwischen.</li>
             <li>Los geht es mit einem kostenlosen Erstgespräch.</li>
             <li>Wir arbeiten für Unternehmen und Selbstständige, nicht für Privatpersonen.</li>
             <li>Creator Studio ist in der Pilotphase, der Zugang läuft auf Anfrage.</li>
           </ul>
+          <DirectContact />
         </Reveal>
         <Reveal delay={0.1}>
           {sent ? (
@@ -383,7 +402,7 @@ const PremiumFooter = ({ brand }: { brand: string }) => {
               {brand}
               <span className="pm-logo__dot">.</span>
             </Link>
-            <p>Softwareentwicklung, Webdesign, KI-Automatisierung und SEO aus Linz. Dazu eigene Plattformen wie RankScout, TierTarif und Creator Studio. Für Unternehmen und Selbstständige in Österreich.</p>
+            <p>Softwareentwicklung, Webdesign, KI-Automatisierung und SEO aus Linz. Dazu über zehn eigene Plattformen, darunter RankScout, TierTarif und Creator Studio. Für Unternehmen und Selbstständige in Österreich.</p>
             <div className="pv-foot__actions">
               <a className="pm-btn pm-btn--sm" href="#kontakt">Anfrage senden</a>
               <a className="pv-foot__app" href={STUDIO_URL} rel="noopener noreferrer">

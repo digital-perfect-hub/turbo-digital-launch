@@ -223,8 +223,8 @@ export const Platforms = memo((props: Props) => (
       <Reveal>
         <h2 id="pm-projects-title" className="pm-h2">Unser Portfolio. Klick dich durch.</h2>
         <p className="pm-body">
-          Ganz vorn steht Creator Studio, das Hauptprojekt von <span className="pv-keep">Digital-Perfect.</span> Danach kommen unsere anderen
-          eigenen Plattformen und ein paar Kundenprojekte.
+          Über zehn eigene Plattformen haben wir aufgebaut und betreiben sie selbst. Hier siehst du eine Auswahl: vorn Creator Studio, das
+          Hauptprojekt von <span className="pv-keep">Digital-Perfect,</span> danach weitere eigene Plattformen und ein paar Kundenprojekte.
         </p>
         <Link className="pm-textlink" to="/projekte">Alle Referenzen im Detail <ArrowRight size={16} aria-hidden="true" /></Link>
       </Reveal>

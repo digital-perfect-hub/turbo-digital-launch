@@ -401,8 +401,8 @@ export const FIELDS = [
   {
     key: "plattformen",
     title: "Digitale Plattformen & E-Commerce",
-    text: "Portale, Magazine und Onlineshops, in denen Inhalte, Kunden und Zahlungen an einem Ort zusammenlaufen.",
-    skills: ["Vergleichsportale", "Content-Plattformen", "Digitale Geschäftsmodelle", "Websites und Onlineshops", "Kunden- und Verwaltungsbereiche", "Zahlungs- und Buchungssysteme"],
+    text: "Vergleichsportale, Affiliate-Magazine und Onlineshops, in denen Inhalte, Kunden und Zahlungen an einem Ort zusammenlaufen. Mehrere davon betreiben wir selbst.",
+    skills: ["Vergleichsportale", "Affiliate-Plattformen", "Content-Plattformen", "Digitale Geschäftsmodelle", "Websites und Onlineshops", "Kunden- und Verwaltungsbereiche", "Zahlungs- und Buchungssysteme"],
     proof: ["rank-scout", "tiertarif", "mm-pools"],
     links: [{ label: "Webdesign", href: "/webdesign" }, { label: "Webentwicklung und Onlineshops", href: "/webentwicklung" }],
   },
@@ -491,7 +491,7 @@ export const POSTERS: readonly [Poster, Poster] = [
   },
 ];
 
-/** Erklärfilm mit Ton: quer für breite Bildschirme, hoch fürs Telefon. `script` ist der gesprochene Text. */
+/** Film mit Ton: quer für breite Bildschirme, hoch fürs Telefon. `script` ist der gesprochene Text. */
 export type Explainer = {
   id: string;
   title: string;
@@ -507,38 +507,40 @@ const cuts = (file: string) => ({
   wide: { src: `${FILM_PATH}/${file}-quer.mp4`, poster: `/media/filme/${file}-quer.webp` },
   tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
 });
-// Beide Filme vom 31.12.2026: Szenen aus unserem Creator Studio (MiniMax H3), Stimme aus ElevenLabs, Schrift, Grafik, Musik und Geräusche selbst
-// gebaut. Zu sehen sind echte Ansichten unserer Plattformen, echter Code und ein echter Testlauf dieser Website. Auf dem Rundgang stehen genau
-// die Websites, die der Leitstand wirklich prüft, dazu das erfundene Projekt Polarfuchs. Das Schild „läuft“ tragen nur Systeme, die wirklich
-// laufen, das PV Lead System fehlt deshalb.
+// Beide Filme vom 01.01.2027: Raumszenen, Schrift, Musik und Geräusche selbst gebaut, Filmszenen aus unserem Creator Studio (MiniMax H3), Stimmen
+// aus ElevenLabs, eine eigene für Digital-Perfect. Zu sehen sind echte Ansichten unserer Projekte, der Ablauf unseres Pinterest-Posters und Code
+// dieser Website. Um den Leitstand kreisen genau die Plattformen, die er wirklich prüft, dazu das erfundene Projekt Polarfuchs. Die Demo des
+// PV Lead Systems ist nicht freigegeben und fehlt. „Über zehn“ bei Plattformen und Jahren nach Angabe von Markus Schulz (31.12.2026).
 export const FILMS = {
   ein: {
     id: "ein-mensch",
     title: "Ein Mensch",
-    line: "Über zehn eigene Plattformen, ein Entwickler und zwei Hände voll KI-Agenten. So arbeiten wir.",
-    seconds: 36,
-    ...cuts("ein-mensch"),
+    line: "Über zehn eigene Plattformen, ein Mensch mit Verantwortung und eine Armee von KI-Agenten. Und warum eine Website allein noch kein Geschäftsmodell ist.",
+    seconds: 79,
+    ...cuts("ein-mensch-2027"),
     script: [
-      "Über zehn eigene Plattformen. Und ein einziger Mensch. Den Rest machen wir. Zwei Hände voll KI-Agenten.",
-      "Vergleichsportale. Ein KI-Studio. Ein Magazin. Alles läuft, jetzt gerade.",
-      "Wir schreiben den Code. Wir testen ihn. Aber online geht nichts, bevor ein Mensch es freigibt.",
-      "Was frisst bei dir jeden Tag Zeit? Sag es uns. Wir bauen das System, das es dir abnimmt. Digital-Perfect. Sprechen wir über dein Projekt.",
+      "Wir besitzen über zehn digitale Plattformen. Dahinter steht ein Mensch, der Verantwortung trägt. Und eine Armee spezialisierter KI-Agenten.",
+      "Wir entwickeln Websites. Vergleichsportale. Affiliate-Magazine. Intelligente Anwendungen. Und automatisierte Geschäftsprozesse. Doch eine Website allein ist noch kein Geschäftsmodell. Entscheidend ist, was dahintersteckt.",
+      "Seit über zehn Jahren entwickeln und begleiten wir digitale Projekte in den unterschiedlichsten Branchen. Und was wir für unsere Kunden entwickeln, nutzen wir auch selbst. Um Einnahmen zu erzielen. Um Prozesse zu automatisieren. Und um unabhängiger von manueller Arbeit zu werden.",
+      "Künstliche Intelligenz macht unsere Entwicklung schneller. Das Ergebnis bestimmen Erfahrung, Strategie und menschliche Verantwortung. Wir nehmen nicht jedes Projekt an. Wir arbeiten mit Menschen, die bereit sind, in ihre Idee zu investieren. Und die langfristig etwas aufbauen wollen.",
+      "Digital-Perfect. Wir verkaufen nicht einfach Websites. Wir entwickeln digitale Geschäftsmodelle. Und die Systeme dahinter.",
     ],
-    note: "Plattformen, Code und Testlauf im Film sind echt, der Code ist gekürzt. Filmszenen und Stimme sind mit KI erstellt.",
+    note: "Die Ansichten unserer Projekte und der Code sind echt, Meldungen und die Seite „Deine Website“ sind Beispiele. Filmszenen und Stimme sind mit KI erstellt.",
   },
   kein: {
     id: "kein-mensch",
     title: "Kein Mensch",
-    line: "Dein Telefon klingelt, und dran ist unser KI-Leitstand. Er erzählt selbst, was er macht.",
-    seconds: 37,
-    ...cuts("kein-mensch"),
+    line: "Dein Telefon klingelt, und dran ist unser KI-Leitstand. Was er macht, erzählt er selbst.",
+    seconds: 66,
+    ...cuts("kein-mensch-2027"),
     script: [
-      "Dein Telefon klingelt. Dran ist kein Mensch. Sondern ich. Der KI-Leitstand von Digital-Perfect.",
-      "Alle fünf Minuten sehe ich nach, ob unsere Plattformen laufen. Keine Antwort? Ich prüfe noch einmal. Immer noch nichts? Dann rufe ich an.",
-      "Projekt Polarfuchs ist seit 14 Uhr 32 weg. Ich würde beim letzten Update anfangen. Entscheiden darf ich nichts. Das machst du.",
-      "Und nachts? Schlaf ruhig. Ich bin wach. So einen baut dir Digital-Perfect auch. Sprechen wir darüber.",
+      "Deine Website antwortet nicht. Dein Telefon schon. Doch am anderen Ende ist kein Mensch. Ich bin der KI-Leitstand von Digital-Perfect.",
+      "Ich überwache unsere digitalen Plattformen. Ich erkenne Störungen. Und ich prüfe ein zweites Mal, ob wirklich ein Problem vorliegt. Wenn etwas ausfällt, rufe ich dich an.",
+      "„Ja, hallo?“ „Hallo, hier ist dein Leitstand. Projekt Polarfuchs ist seit 14 Uhr 32 nicht erreichbar. Alle anderen Seiten laufen.“ „Weißt du schon, woran es liegt?“ „Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.“ „Okay. Ich kümmere mich drum.“",
+      "Von mir bekommst du die Informationen, die du brauchst. Die Entscheidung triffst du. Und während du dich um dein Unternehmen kümmerst, übernehmen intelligente Systeme einen Teil deiner täglichen Arbeit.",
+      "Solche Systeme entwickeln wir auch für dein Unternehmen. Digital-Perfect.",
     ],
-    note: "So arbeitet der KI-Leitstand bei unseren eigenen Websites. Projekt Polarfuchs ist erfunden, Filmszenen und Stimme sind mit KI erstellt.",
+    note: "So arbeitet der KI-Leitstand bei unseren eigenen Websites. Der Anruf ist nachgestellt, Projekt Polarfuchs und die Personen sind erfunden. Filmszenen und Stimmen sind mit KI erstellt.",
   },
 } as const satisfies Record<string, Explainer>;
 
@@ -574,13 +576,13 @@ export type ExampleCall = {
 // Erfundenes Gespräch, wie der Leitstand es führen würde. Echte Projekte nennt es nicht (Vorgabe von Markus Schulz, 31.12.2026).
 // Gesprochen mit derselben KI-Stimme wie die beiden Filme.
 export const WATCH_CALL: ExampleCall = {
-  sound: `${FILM_PATH}/beispielanruf.mp3`,
+  sound: `${FILM_PATH}/beispielanruf-2027.mp3`,
   lines: [
-    { who: "Leitstand", text: "Hallo, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen.", ms: 13073, at: [0, 644, 834, 949, 1101, 1977, 2206, 2358, 2663, 3501, 3882, 4644, 4796, 5025, 6320, 6549, 7768, 7996, 8377, 8720, 8910, 9063, 9177, 9291, 10244, 10358, 10510, 10739, 10891, 11653, 11920, 12187, 12491] },
+    { who: "Leitstand", text: "Hallo, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen.", ms: 12926, at: [63, 667, 818, 931, 1082, 2026, 2252, 2403, 2743, 3913, 4290, 4969, 5158, 5422, 6630, 6856, 7875, 8063, 8441, 8780, 8931, 9045, 9196, 9309, 10252, 10403, 10592, 10780, 10931, 11611, 11837, 12139, 12441] },
     { who: "Markus", text: "Weißt du schon, woran es liegt?", ms: 1900 },
-    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.", ms: 7682, at: [18, 552, 704, 933, 1695, 1923, 2685, 2990, 3345, 3523, 3752, 4133, 4361, 4818, 5390, 6038, 6190, 6418, 6571, 6952] },
+    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.", ms: 7172, at: [150, 678, 867, 1017, 1810, 1999, 2640, 2942, 3294, 3508, 3697, 4074, 4300, 4678, 5206, 5848, 5961, 6150, 6263, 6640] },
     { who: "Markus", text: "Gut, ich schau rein. Sonst noch was?", ms: 2000 },
-    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen.", ms: 6484, at: [83, 616, 769, 997, 1607, 1759, 2064, 2445, 2559, 2978, 3181, 3511, 4121, 4350, 4502, 5111, 5264, 5543, 5759, 5911] },
+    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen.", ms: 6389, at: [125, 653, 804, 1068, 1634, 1785, 2087, 2389, 2540, 2917, 3118, 3408, 3936, 4200, 4502, 5084, 5182, 5458, 5672, 5823] },
   ],
   after: { time: "14:58", text: "Wieder da: Polarfuchs ist erreichbar." },
   facts: [
@@ -902,7 +904,7 @@ export const CLIENT_PROJECTS = PROJECTS.filter((project) => project.group === "c
 // Drei Ansichten für den Fächer im Kopf der Unterseiten.
 export const FAN_PROJECTS = ["rank-scout", "tiertarif", "media-bro"].map(projectOf);
 
-// Wortlaut nach den Vorgaben von Markus Schulz vom 26.12.2026.
+// Wortlaut nach den Vorgaben von Markus Schulz vom 26. und 31.12.2026.
 export const FOUNDER = {
   name: "Markus Schulz",
   role: "Gründer, Digital-Perfect",
@@ -912,18 +914,19 @@ export const FOUNDER = {
   avatar: "/media/gruender/markus-schulz-digital-perfect-kopf.webp",
   // Der Hinweis gehört überall dazu, wo das Bild groß zu sehen ist.
   note: "Porträt mit KI erstellt",
-  text: "Markus Schulz ist Entwickler, SEO-Spezialist und Gründer von Digital-Perfect und vielen weiteren Projekten.",
+  text: "Markus Schulz ist Entwickler, SEO-Spezialist und Gründer von Digital-Perfect und vielen weiteren Projekten. Seit über zehn Jahren entwickelt und betreut er digitale Projekte, eigene und die von Kunden.",
   quote: [
     "Für ein paar kleine Funktionen habe ich früher Wochen gebraucht, alles von Hand. Heute bin ich eine Ein-Mann-Armee mit zwei Händen voll guter KI-Agenten, und dasselbe geht wesentlich schneller.",
     "Dass der Großteil mit KI entsteht, streite ich gar nicht ab. Sie ist bei mir aber Werkzeug und nicht Entscheider: Jede Änderung prüfe ich selbst und gebe sie von Hand frei.",
     "Hier stehen vor allem unsere eigenen Projekte und ein paar engere Kunden. Die meisten arbeiten mit uns im Hintergrund, darunter richtig große Player mit Riesenprojekten. Die haben es nicht nötig, auf unserer Website zu stehen. Sie arbeiten mit uns, weil wir uns auskennen und Systeme mit Wirkung bauen. Dir zeige ich deshalb unsere eigenen: Daran siehst du, wie ich und meine Agenten arbeiten.",
+    "Ich nehme nicht jedes Projekt an. Am liebsten arbeite ich mit Menschen, die in ihre Idee investieren und langfristig etwas aufbauen wollen.",
   ],
   points: ["10+ eigene Plattformen im laufenden Live-Betrieb", "Konzept, Entwicklung und SEO aus einer Hand", "Direkter Draht zu Markus, vom ersten Gespräch bis zum Betrieb", "Sitz in Linz, tätig für Unternehmen in ganz Österreich"],
 };
 
 // So läuft ein Projekt ab. Beschreibung der Arbeitsweise, keine Zusage zu Fristen, Preisen oder Umfang.
 export const WAYS = [
-  { title: "Gespräch", text: "Du erzählst, was du vorhast und welche Systeme schon im Einsatz sind. Das Erstgespräch ist kostenlos." },
+  { title: "Gespräch", text: "Du erzählst, was du vorhast und was es dir bringen soll. Das Erstgespräch ist kostenlos, und wir sagen offen, ob wir die Richtigen dafür sind." },
   { title: "Konzept", text: "Wir schreiben auf, was gebaut wird, womit und in welcher Reihenfolge. Erst danach geht es los." },
   { title: "Umsetzung", text: "Wir bauen in überschaubaren Schritten und zeigen dir Zwischenstände, bevor etwas online geht." },
   { title: "Betrieb", text: "Wenn du willst, bleiben wir dran: Wartung, Erweiterungen und Sichtbarkeit." },
@@ -974,6 +977,9 @@ export const voicesOf = (entries: unknown): Voice[] =>
     const label = VOICE_LABELS.find((known) => text.startsWith(known.starts));
     return name && text ? [{ name: label?.name ?? name, role: label?.role ?? role, text: label?.text ?? text }] : [];
   });
+
+// Direkter Weg neben dem Formular. Angaben von Markus Schulz (31.12.2026); die E-Mail-Adresse aus den Einstellungen der Website geht vor.
+export const DIRECT_CONTACT = { phone: "+43 676 6668275", mail: "hello@digital-perfect.com" } as const;
 
 /** Anliegen im Kontaktformular: Mit der Anfrage wird der volle Text gespeichert, auf der Seite steht der kurze. */
 export const INTERESTS = [

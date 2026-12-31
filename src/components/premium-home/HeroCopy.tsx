@@ -1,11 +1,11 @@
 import { ArrowRight } from "lucide-react";
 import { GOOGLE_PROFILE } from "./content";
 
-// Drei belegte Angaben unter dem Einstieg: Erfahrung, Bewertungen im Google-Unternehmensprofil, ein Ansprechpartner.
+// Drei Angaben unter dem Einstieg: Erfahrung und eigene Plattformen (Angaben von Markus Schulz, 31.12.2026), Bewertungen im Google-Unternehmensprofil.
 const PROOF = [
-  { mark: "10", text: "Jahre Erfahrung" },
+  { mark: "10+", text: "Jahre Erfahrung" },
+  { mark: "10+", text: "eigene Plattformen" },
   { mark: GOOGLE_PROFILE.rating, text: `Sterne, ${GOOGLE_PROFILE.count} Google-Bewertungen` },
-  { mark: "1", text: "Ansprechpartner" },
 ] as const;
 
 /**
@@ -23,11 +23,11 @@ export const HeroCopy = () => (
     </h1>
     <p className="pm-lead">
       <span className="pv-more">
-        Individuelle Software, Apps, <span className="pv-word">KI-Automatisierungen</span> und digitale Plattformen, von der ersten Idee
-        bis zum laufenden Betrieb. Unsere eigenen laufen schon, schau sie dir an.
+        Individuelle Software, Websites, Vergleichsportale und <span className="pv-word">KI-Automatisierung</span>, von der ersten Idee bis zum
+        laufenden Betrieb. Was wir für Kunden bauen, nutzen wir selbst, auf über zehn eigenen Plattformen.
       </span>
       <span className="pv-less">
-        Individuelle Software, Apps, <span className="pv-word">KI-Automatisierung</span> und digitale Plattformen. Unsere eigenen laufen schon, schau sie dir an.
+        Individuelle Software, Websites, Vergleichsportale und <span className="pv-word">KI-Automatisierung</span>. Was wir für Kunden bauen, nutzen wir selbst.
       </span>
     </p>
     <div className="pm-cta">

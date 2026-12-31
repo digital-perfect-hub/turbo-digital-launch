@@ -5,8 +5,11 @@ import { useMinWidth, useOnScreen } from "./media";
 import { claimSound, releaseSound } from "./sound";
 import type { Explainer } from "./content";
 
+/** Länge zum Lesen: unter einer Minute in Sekunden, sonst als 1:19 Minuten. */
+const lengthOf = (seconds: number) => (seconds < 60 ? `${seconds} Sekunden` : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} Minuten`);
+
 /**
- * Erklärfilm mit Ton. Bis jemand ihn antippt, lädt nur das Standbild. Am Telefon läuft die Fassung im Hochformat, und dabei bleibt es,
+ * Film mit Ton. Bis jemand ihn antippt, lädt nur das Standbild. Am Telefon läuft die Fassung im Hochformat, und dabei bleibt es,
  * auch wenn man das Gerät dreht. Es spricht immer nur einer: Startet der nächste Film oder der Beispielanruf, hält dieser hier an.
  */
 export const Film = ({ film, children }: { film: Explainer; children?: ReactNode }) => {
@@ -49,7 +52,7 @@ export const Film = ({ film, children }: { film: Explainer; children?: ReactNode
             onEnded={end}
           />
         ) : (
-          <button type="button" className="pv-film__start" aria-label={`Film abspielen: ${film.title}, ${film.seconds} Sekunden, mit Ton`} onClick={begin}>
+          <button type="button" className="pv-film__start" aria-label={`Film abspielen: ${film.title}, ${lengthOf(film.seconds)}, mit Ton`} onClick={begin}>
             <picture>
               <source media="(min-width: 560px)" srcSet={film.wide.poster} width={1600} height={900} />
               <img loading="lazy" src={film.tall.poster} alt="" width={864} height={1536} decoding="async" />
@@ -59,7 +62,7 @@ export const Film = ({ film, children }: { film: Explainer; children?: ReactNode
         )}
       </div>
       <figcaption className="pv-film__cap">
-        <p className="pv-film__title"><strong>{film.title}</strong> <span>{film.seconds} Sekunden, mit Ton</span></p>
+        <p className="pv-film__title"><strong>{film.title}</strong> <span>{lengthOf(film.seconds)}, mit Ton</span></p>
         <p>{film.line}</p>
         {children}
         <details>

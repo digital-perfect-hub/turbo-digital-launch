@@ -101,7 +101,7 @@ export const Automations = () => {
     <div id="automatisierungen" className="pv-run" role="group" aria-labelledby="pv-run-title" ref={frame}>
       <div className="pv-run__head">
         <h3 id="pv-run-title">Das läuft bei uns jeden Tag von selbst.</h3>
-        <p>Drei unserer Automatisierungen: Zwei machen aus Artikeln fertige Beiträge, die dritte greift zum Telefon, wenn eine Website ausfällt.</p>
+        <p>Was wir für Kunden automatisieren, nutzen wir selbst. Drei Beispiele: Zwei machen aus Artikeln fertige Beiträge, das dritte greift zum Telefon, wenn eine Website ausfällt.</p>
       </div>
       <Film film={FILMS.kein}>
         <button type="button" className="pv-film__more" onClick={openCall}><PhoneCall size={17} aria-hidden="true" /> Beispielanruf öffnen</button>

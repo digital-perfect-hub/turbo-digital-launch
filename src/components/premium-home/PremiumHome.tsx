@@ -99,8 +99,8 @@ export const TrustCard = () => (
   </a>
 );
 
-export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, redaktionelle Systeme, Automatisierung und KI.";
-export const CLIENTS_TEXT = "Für Kunden arbeiten wir an Software, Websites, Onlineshops und Sichtbarkeit. Alle Google-Bewertungen stehen öffentlich in unserem Unternehmensprofil.";
+export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Über zehn eigene Plattformen gehören zu unserem Portfolio, hier siehst du eine Auswahl. Was sich bei uns im Alltag bewährt, bauen wir auch für Kunden.";
+export const CLIENTS_TEXT = "Wir arbeiten mit ausgewählten Kunden an Software, Websites, Onlineshops und Sichtbarkeit. Alle Google-Bewertungen stehen öffentlich in unserem Unternehmensprofil.";
 
 const VOICES_TEXT = "Die Stimmen hier stammen aus unserem Google-Profil und sind zum Teil gekürzt. Die übrigen kannst du dort nachlesen.";
 

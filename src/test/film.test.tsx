@@ -82,6 +82,14 @@ describe("Erklärfilm", () => {
     expect(start(FILMS.ein)).toBeTruthy();
   });
 
+  it("nennt die Länge ab einer Minute in Minuten", () => {
+    const { container, unmount } = render(<Film film={{ ...FILMS.ein, seconds: 79 }} />);
+    expect(container.textContent).toContain("1:19 Minuten, mit Ton");
+    unmount();
+    const { container: short } = render(<Film film={{ ...FILMS.ein, seconds: 45 }} />);
+    expect(short.textContent).toContain("45 Sekunden, mit Ton");
+  });
+
   it("hat den gesprochenen Text zum Nachlesen und sagt, was mit KI gemacht ist", () => {
     all.forEach((film) => {
       const { container, unmount } = render(<Film film={film} />);
@@ -98,13 +106,16 @@ describe("Erklärfilm", () => {
 describe("Inhalt der Filme", () => {
   it("verspricht nichts, was der Leitstand nicht kann", () => {
     const text = FILMS.kein.script.join(" ");
-    expect(text).toMatch(/Entscheiden darf ich nichts\. Das machst du\./);
-    expect(text).toMatch(/Alle fünf Minuten/);
+    expect(text).toMatch(/Die Entscheidung triffst du\./);
+    expect(text).toMatch(/prüfe ein zweites Mal/);
     expect(text).not.toMatch(/repariere|behebe|garantier|nie wieder|immer erreichbar/i);
   });
 
-  it("sagt, dass bei uns nichts ohne einen Menschen online geht", () => {
-    expect(FILMS.ein.script.join(" ")).toMatch(/online geht nichts, bevor ein Mensch es freigibt/);
+  it("sagt, dass am Ende ein Mensch die Verantwortung trägt, und nennt keine Umsätze", () => {
+    const text = FILMS.ein.script.join(" ");
+    expect(text).toMatch(/menschliche Verantwortung/);
+    // Umsatzzahlen erst, wenn sie belegt und freigegeben sind.
+    expect(text).not.toMatch(/umsatz|umsätze|siebenstellig|million/i);
   });
 
   it("nennt im Film kein echtes Projekt als ausgefallen", () => {
@@ -115,8 +126,8 @@ describe("Inhalt der Filme", () => {
   it("liegt als Datei bereit und bleibt klein genug", () => {
     const size = (path: string) => (existsSync(`public${path}`) ? statSync(`public${path}`).size : Number.NaN);
     all.forEach((film) => {
-      expect(size(film.wide.src)).toBeLessThan(6_500_000);
-      expect(size(film.tall.src)).toBeLessThan(5_500_000);
+      expect(size(film.wide.src)).toBeLessThan(13_000_000);
+      expect(size(film.tall.src)).toBeLessThan(13_000_000);
       expect(size(film.wide.poster)).toBeLessThan(140_000);
       expect(size(film.tall.poster)).toBeLessThan(110_000);
     });

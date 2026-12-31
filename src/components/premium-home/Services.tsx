@@ -62,12 +62,12 @@ export const Services = () => (
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
-          <h2 id="pm-services-title" className="pm-h2">Was wir für dich bauen.</h2>
+          <h2 id="pm-services-title" className="pm-h2">Wir bauen, was hinter der Website steckt.</h2>
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            Vier Bereiche, und du kannst jeden einzeln beauftragen. Bei größeren Projekten greifen sie ineinander, und du hast trotzdem
-            nur einen Ansprechpartner.
+            Eine Website allein ist noch kein Geschäftsmodell. Erst wenn Inhalte, Anfragen, Zahlungen und Abläufe zusammenspielen, kann sie
+            Geld verdienen und dir Arbeit abnehmen. Dafür gibt es vier Bereiche, einzeln oder zusammen, und immer denselben Ansprechpartner.
           </p>
           <Link className="pm-textlink" to="/leistungen">Alle Leistungen im Überblick <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>
