@@ -1,9 +1,10 @@
 /**
- * Tempo des Beispielgesprächs mit dem KI-Leitstand: Erst klingelt es, dann spricht eine Stimme nach der anderen. Wie lange ein Wort
- * dauert, ist aus seiner Länge geschätzt, an Satzzeichen gibt es eine kleine Pause.
+ * Tempo des Beispielgesprächs mit dem KI-Leitstand: Erst klingelt es, dann spricht eine Stimme nach der anderen. Die Zeilen des Leitstands
+ * folgen der Aufnahme Wort für Wort, auch ohne Ton. Markus' Zeilen sind nicht gesprochen, ihre Wörter verteilen sich nach der Länge.
+ * RING, TURN und END stecken genauso in der Tondatei: Wer hier etwas ändert, muss sie neu schneiden.
  */
 const RING = 2600;
-const TURN = 700;
+const TURN = 450;
 const END = 900;
 // Eine Ziffer spricht sich länger, als sie geschrieben ist.
 const lengthOf = (word: string) => 130 + Math.min(word.replace(/\d/g, "ziff").length, 24) * 34 + (/[.?!:]$/.test(word) ? 420 : /,$/.test(word) ? 180 : 0);
@@ -11,17 +12,21 @@ const lengthOf = (word: string) => 130 + Math.min(word.replace(/\d/g, "ziff").le
 /** `words` sind die Zeitpunkte, an denen die Wörter beginnen, in Millisekunden ab dem ersten Klingeln. */
 export type Spoken = { from: number; until: number; words: readonly number[] };
 
-export const speechOf = (lines: readonly { text: string }[]): { lines: Spoken[]; talk: number; total: number } => {
+export const speechOf = (lines: readonly { text: string; ms: number; at?: readonly number[] }[]): { lines: Spoken[]; talk: number; total: number } => {
   let time = RING;
-  const spoken = lines.map(({ text }, index) => {
+  const spoken = lines.map(({ text, ms, at }, index) => {
     if (index) time += TURN;
     const from = time;
-    const words = text.split(" ").map((word) => {
-      const start = time;
-      time += lengthOf(word);
+    const lengths = text.split(" ").map(lengthOf);
+    const share = ms / lengths.reduce((sum, length) => sum + length, 0);
+    let passed = 0;
+    const words = lengths.map((length) => {
+      const start = passed * share;
+      passed += length;
       return start;
     });
-    return { from, until: time, words };
+    time += ms;
+    return { from, until: time, words: (at ?? words).map((start) => from + start) };
   });
   return { lines: spoken, talk: RING, total: time + END };
 };

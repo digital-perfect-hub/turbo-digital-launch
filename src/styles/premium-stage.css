@@ -282,6 +282,46 @@
 /* Hier ist die Textspalte für zwei Reihen langer Wörter zu eng („Suchmaschinenoptimierung“). */
 @media (min-width: 720px) and (max-width: 819px), (min-width: 960px) and (max-width: 1399px) { .pv-field:not(.pv-field--software) .pv-field__skills { grid-template-columns: minmax(0, 1fr); } }
 
+/* ───── Erklärfilme mit Ton: Standbild mit Knopf, nach dem Tippen das Video. --x und --y setzen den Knopf auf eine ruhige Stelle im Bild. ───── */
+.pv-film { display: grid; gap: 18px; margin: 0 0 clamp(20px, 3vw, 40px); }
+.pv-film__stage { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: clamp(16px, 2vw, 26px); background: #070b15; }
+.pv-film__stage video, .pv-film__start, .pv-film__start :is(picture, img) { display: block; width: 100%; height: 100%; }
+.pv-film__stage video { background: #070b15; object-fit: contain; }
+.pv-film__start { position: relative; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.pv-film__start img { object-fit: cover; }
+.pv-film__start:focus-visible { outline: 3px solid #ff8c42; outline-offset: -6px; }
+.pv-film__play { position: absolute; left: var(--x, 50%); top: var(--y, 50%); display: grid; place-items: center; width: clamp(76px, 7.4vw, 104px); aspect-ratio: 1; border: 5px solid rgba(7, 11, 21, 0.4); border-radius: 50%; background: #ff6b2c; background-clip: padding-box; color: #070b15; transform: translate(-50%, -50%); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s; }
+.pv-film__play svg { margin-left: 5px; }
+.pv-film__start:hover .pv-film__play { background-color: #ff8c42; transform: translate(-50%, -50%) scale(1.07); }
+.pv-film--nach-mass { --y: 33%; }
+.pv-film--sonntag { --y: 86%; }
+.pv-film__cap { display: grid; gap: 10px; font: 400 16px/1.6 var(--pm-body); color: var(--pm-muted); }
+.pv-film__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.pv-film__title strong { font: 800 clamp(1.7rem, 2.4vw, 2.1rem)/1.05 var(--pm-display); text-transform: uppercase; color: var(--pm-text); }
+.pv-film__title span { font: 500 14px/1.4 var(--pm-body); }
+.pv-film__cap small { font: 400 13.5px/1.5 var(--pm-body); }
+.pv-film__more { display: inline-flex; align-items: center; justify-self: start; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; font: 600 16px/1.3 var(--pm-body); color: var(--pm-orange); text-align: left; text-decoration: none; cursor: pointer; }
+.pv-film__more:hover { text-decoration: underline; text-underline-offset: 5px; }
+.pv-film__cap details p { max-width: 68ch; margin-top: 8px; }
+.pv-film__cap summary { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 600 15px/1.3 var(--pm-body); color: var(--pm-text); list-style: none; cursor: pointer; }
+.pv-film__cap summary::-webkit-details-marker { display: none; }
+.pv-film__cap summary svg { transition: transform 0.2s; }
+.pv-film__cap details[open] summary svg { transform: rotate(180deg); }
+.pv-run .pv-film { margin: 26px 0 30px; --pm-orange: #ff8c42; }
+.pv-run .pv-film__cap { color: #cbd4e6; }
+.pv-run .pv-film__cap :is(small, .pv-film__title span) { color: #a9b5cd; }
+@media (min-width: 720px) {
+  .pv-film__stage { aspect-ratio: 16 / 9; }
+  .pv-film--nach-mass { --y: 85%; }
+  .pv-film--sonntag { --x: 12%; --y: 82%; }
+}
+@media (min-width: 960px) {
+  .pv-film__cap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: auto auto auto; gap: 8px clamp(32px, 5vw, 80px); align-items: start; }
+  .pv-film__cap > :is(details, small) { grid-column: 2; }
+  .pv-film__cap details { grid-row: 1; }
+  .pv-film__cap small { grid-row: 2 / 4; }
+}
+
 /* ───── Automatisierungen, die bei uns laufen ───── */
 .pv-run { scroll-margin-top: 96px; --pm-text: #f3f5fa; --pm-muted: #9ba7bf; --pm-line: rgba(190, 208, 255, 0.11); --pm-line-strong: rgba(190, 208, 255, 0.22); --pm-orange: #ff6b2c; --pm-orange-hi: #ff8c42; margin-top: clamp(20px, 3vw, 40px); padding: 30px 20px 22px; border-radius: clamp(20px, 2.4vw, 32px); background: radial-gradient(70% 46% at 50% 100%, rgba(56, 104, 255, 0.3), transparent 74%), linear-gradient(160deg, #0c1a33, #080e1d 60%); color: var(--pm-text); }
 .pm-light .pv-run h3 { color: var(--pm-text); }
@@ -309,7 +349,7 @@
 .pv-run__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 20px; }
 .pv-run__foot p { font: 400 13.5px/1.5 var(--pm-body); color: #a9b5cd; }
 /* Ein Beispieltag unter dem Ablauf. */
-.pv-out { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--pm-line-strong); }
+.pv-out { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--pm-line-strong); scroll-margin-top: 78px; }
 .pv-out__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px; }
 .pv-out h4 { text-wrap: balance; font: 700 1.15rem/1.35 var(--pm-body); color: var(--pm-text); }
 .pv-out__head button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--pm-orange-hi); font: 600 14.5px/1 var(--pm-body); cursor: pointer; visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
@@ -370,6 +410,11 @@
 .pv-call__toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 50%; background: rgba(7, 11, 21, 0.6); color: #fff; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
 @media (hover: hover) { .pv-call__toggle:hover { border-color: var(--pm-orange); background: var(--pm-orange); color: #070b15; } }
 /* Die Stimme: Balken, die sich nur in der Höhe strecken. Der Leitstand spricht orange, der Mensch hell. */
+.pv-call__ear { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 12px; font: 400 14px/1.45 var(--pm-body); color: #b4c0da; }
+.pv-call__ear button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px 0 20px; border: 1px solid var(--pm-orange); border-radius: 99px; background: var(--pm-orange); font: 700 16px/1 var(--pm-body); color: #070b15; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.pv-call__ear button.is-on { border-color: rgba(214, 224, 255, 0.36); background: transparent; color: #fff; }
+@media (hover: hover) { .pv-call__ear button:hover { border-color: var(--pm-orange-hi); background: var(--pm-orange-hi); color: #070b15; } }
+@media (max-width: 639px) { .pv-call__ear button { flex: 1 1 100%; } }
 .pv-call__wave { grid-area: 2 / 1 / 3 / 3; display: flex; align-items: center; justify-content: space-between; height: 44px; margin-top: 8px; }
 .pv-call__wave i { flex: none; width: 3px; height: 100%; border-radius: 3px; background: #ff8c42; opacity: 0.45; transform: scaleY(0.07); transition: opacity 0.3s, background 0.3s, transform 0.35s; }
 .pv-call__wave.is-human i { background: #dbe4ff; }
@@ -406,13 +451,13 @@
 /* Am Telefon steht der Name über der Reihe, sonst links davor in der Nacht. */
 @media (min-width: 640px) { .pv-day { --pin: 22px; --sink: 0px; --drop: 0px; } .pv-day__hours em { display: inline; } .pv-day__lane b { left: 18px; font-size: 14.5px; } .pv-day__sum { justify-content: start; column-gap: clamp(48px, 9vw, 130px); } .pv-day__sum dt { font-size: 14px; } .pv-day__sum dd span { font-size: 15.5px; } .pv-day__sum small { font-size: 14.5px; } .pv-day__sum--facts { justify-content: stretch; column-gap: 24px; } }
 @media (min-width: 1100px) { .pv-day { --pin: 34px; padding-top: 34px; } .pv-day__hours span { padding-top: 11px; font-size: 13.5px; } .pv-day__lane b { left: 22px; font-size: 15.5px; } }
-@media (max-width: 639px) { .pv-run__head .pv-run__tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; } .pv-run__head .pv-run__tabs button { padding: 0 4px; font-size: clamp(12.5px, 3.7vw, 14px); white-space: nowrap; } .pv-run__tabs button span { display: none; } }
+@media (max-width: 639px) { .pv-run > .pv-run__tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; } .pv-run > .pv-run__tabs button { padding: 0 4px; font-size: clamp(12.5px, 3.7vw, 14px); white-space: nowrap; } .pv-run__tabs button span { display: none; } }
 @media (min-width: 640px) { .pv-run { padding: 38px 34px 26px; } }
 @media (min-width: 1100px) {
   .pv-run { padding: 48px 52px 30px; }
-  .pv-run__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .pv-run__head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); align-items: end; gap: clamp(32px, 5vw, 80px); }
+  .pv-run__head p { margin: 0; }
   .pv-day__sum--facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pv-run__tabs { flex: none; margin: 0; }
   .pv-run__track { margin-top: 24px; padding-bottom: 44px; }
   .pv-run__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 0; }
   .pv-run__stop { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 224px; padding: 18px 18px 16px; }

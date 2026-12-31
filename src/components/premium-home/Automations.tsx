@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, PhoneCall, RotateCcw } from "lucide-react";
 import { requestInterest } from "./AppShell";
 import { Call, type CallPhase } from "./Call";
+import { Film } from "./Film";
 import { useMinWidth, useOnScreen } from "./media";
-import { AUTOMATIONS, POSTERS, WATCH, WATCH_CALL } from "./content";
+import { useSpeaker } from "./sound";
+import { AUTOMATIONS, FILMS, POSTERS, WATCH, WATCH_CALL } from "./content";
 
 /**
- * Automatisierungen, die bei uns laufen: zwei Poster und der KI-Leitstand. Ein Ablauf läuft einmal von selbst durch fünf Stationen. Bei den
- * Postern folgt darunter ein Beispieltag, zu jeder Uhrzeit leuchtet ein Beitrag auf. Themen und Bilder der Beiträge zeigt der Abschnitt
- * bewusst nicht. Beim Leitstand folgt ein Beispielanruf (Call.tsx). Sind beide zugleich im Bild, führt das Gespräch den Ablauf: Bei „Anruf“
- * klingelt es, und zur Entscheidung geht es erst nach dem Auflegen. Bei reduzierter Bewegung steht alles gleich fertig da.
+ * Automatisierungen, die bei uns laufen: zwei Poster und der KI-Leitstand, dazu ein Film, in dem der Leitstand selbst erzählt. Ein Ablauf
+ * läuft einmal von selbst durch fünf Stationen. Bei den Postern folgt darunter ein Beispieltag, zu jeder Uhrzeit leuchtet ein Beitrag auf.
+ * Themen und Bilder der Beiträge zeigt der Abschnitt bewusst nicht. Beim Leitstand folgt ein Beispielanruf (Call.tsx). Sind beide zugleich
+ * im Bild, führt das Gespräch den Ablauf: Bei „Anruf“ klingelt es, und zur Entscheidung geht es erst nach dem Auflegen. Solange der Film
+ * spricht, ruht alles darunter. Bei reduzierter Bewegung steht alles gleich fertig da.
  */
 const DONE = 5;
 const CALL_AT = WATCH.stations.indexOf("Anruf");
@@ -49,6 +52,8 @@ export const Automations = () => {
   const item = AUTOMATIONS[pick];
   const calling = item === WATCH;
   const led = calling && roomy;
+  const filming = (useSpeaker() ?? "").startsWith("film-");
+  const frame = useRef<HTMLDivElement>(null);
   const at = Math.min(step, DONE - 1);
 
   useEffect(() => {
@@ -57,17 +62,17 @@ export const Automations = () => {
       setStep(DONE);
       return;
     }
-    if (!onScreen || (led && step >= CALL_AT)) return;
+    if (!onScreen || filming || (led && step >= CALL_AT)) return;
     const timer = window.setTimeout(() => setStep((value) => value + 1), 1400);
     return () => window.clearTimeout(timer);
-  }, [step, pick, onScreen, reduce, led]);
+  }, [step, pick, onScreen, reduce, led, filming]);
 
   // Eine Bewegung nach der anderen: Am Rechner sind Ablauf und Tag zugleich im Bild, dort wartet der Tag, bis der Ablauf steht, und der
   // Anruf, bis er an der Reihe ist.
   const due = calling ? !led || step >= CALL_AT : dayOnScreen && (step === DONE || !roomy);
   useEffect(() => {
-    if (!live && due) setLive(true);
-  }, [live, due]);
+    if (!live && due && !filming) setLive(true);
+  }, [live, due, filming]);
   const follow = useCallback((phase: CallPhase) => {
     if (led) setStep(STEP_OF[phase]);
   }, [led]);
@@ -77,6 +82,15 @@ export const Automations = () => {
     setPick(index);
     setStep(0);
   };
+  // Vom Film zum Beispielanruf: Der steht unter dem dritten Knopf.
+  const openCall = () => {
+    choose(AUTOMATIONS.indexOf(WATCH));
+    window.setTimeout(() => {
+      const listen = frame.current?.querySelector<HTMLElement>(".pv-call__ear button");
+      listen?.focus({ preventScroll: true });
+      frame.current?.querySelector(".pv-out")?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }, 0);
+  };
   const again = () => {
     choose(pick);
     setLive(false);
@@ -84,17 +98,18 @@ export const Automations = () => {
   };
 
   return (
-    <div id="automatisierungen" className="pv-run" role="group" aria-labelledby="pv-run-title">
+    <div id="automatisierungen" className="pv-run" role="group" aria-labelledby="pv-run-title" ref={frame}>
       <div className="pv-run__head">
-        <div>
-          <h3 id="pv-run-title">Das läuft bei uns jeden Tag von selbst.</h3>
-          <p>Drei unserer Automatisierungen: Zwei machen aus Artikeln fertige Beiträge, die dritte greift zum Telefon, wenn eine Website ausfällt.</p>
-        </div>
-        <div className="pv-run__tabs" role="group" aria-label="Automatisierung wählen">
-          {AUTOMATIONS.map((entry, index) => (
-            <button key={entry.key} type="button" aria-pressed={index === pick} onClick={() => choose(index)}>{entry.tab[0]}{entry.tab[1] ? <span>{entry.tab[1]}</span> : null}</button>
-          ))}
-        </div>
+        <h3 id="pv-run-title">Das läuft bei uns jeden Tag von selbst.</h3>
+        <p>Drei unserer Automatisierungen: Zwei machen aus Artikeln fertige Beiträge, die dritte greift zum Telefon, wenn eine Website ausfällt.</p>
+      </div>
+      <Film film={FILMS.sonntag}>
+        <button type="button" className="pv-film__more" onClick={openCall}><PhoneCall size={17} aria-hidden="true" /> Beispielanruf öffnen</button>
+      </Film>
+      <div className="pv-run__tabs" role="group" aria-label="Automatisierung wählen">
+        {AUTOMATIONS.map((entry, index) => (
+          <button key={entry.key} type="button" aria-pressed={index === pick} onClick={() => choose(index)}>{entry.tab[0]}{entry.tab[1] ? <span>{entry.tab[1]}</span> : null}</button>
+        ))}
       </div>
       <p className="pv-run__problem"><strong>{item.rhythm}</strong> {item.text}</p>
       <div className="pv-run__track" ref={ref} style={{ "--at": (at + 0.5) / DONE } as CSSProperties}>

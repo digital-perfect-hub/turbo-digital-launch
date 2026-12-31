@@ -8,7 +8,8 @@ afterEach(cleanup);
 describe("Automatisierungen auf der Startseite", () => {
   it("zeigt den Tag beider Poster als Zeitleiste, ohne Bilder aus den Beiträgen", () => {
     const { container } = render(<Automations />);
-    expect(container.querySelector("img")).toBeNull();
+    // Das Standbild des Films darf es geben, Bilder aus Beiträgen nicht.
+    expect(container.querySelector(".pv-run__track img, .pv-out img")).toBeNull();
     expect(screen.getByRole("img", { name: /Beispieltag/ })).toBeTruthy();
     POSTERS.forEach((item) => expect(container.querySelectorAll(`.pv-day__lane--${item.key} i`)).toHaveLength(item.day.times.length));
     expect(container.textContent).toContain("12–18");

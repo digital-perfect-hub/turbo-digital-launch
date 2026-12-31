@@ -49,6 +49,18 @@ describe("Sprechtempo", () => {
     expect(total).toBeLessThan(50_000);
   });
 
+  it("hat zu jedem gesprochenen Wort die Zeit aus der Aufnahme", () => {
+    WATCH_CALL.lines.forEach((line, index) => {
+      expect(Boolean(line.at)).toBe(line.who === "Leitstand");
+      if (!line.at) return;
+      expect(line.at).toHaveLength(line.text.split(" ").length);
+      expect([...line.at]).toEqual([...line.at].sort((a, b) => a - b));
+      expect(line.at[line.at.length - 1]).toBeLessThan(line.ms);
+      expect(lines[index].words).toEqual(line.at.map((at) => lines[index].from + at));
+      expect(lines[index].until).toBe(lines[index].from + line.ms);
+    });
+  });
+
   it("weiß zu jedem Zeitpunkt, wer spricht und bis zu welchem Wort", () => {
     expect(spokenAt(lines, 0)).toEqual({ line: -1, words: 0 });
     expect(spokenAt(lines, lines[1].from + 1)).toEqual({ line: 1, words: 1 });
@@ -133,5 +145,121 @@ describe("Anruf auf der Startseite", () => {
     expect(call.textContent).toContain("aufgelegt");
     fireEvent.click(screen.getByRole("button", { name: "Gespräch abspielen" }));
     expect(call.textContent).toContain("ruft an");
+  });
+});
+
+describe("Anruf mit Ton", () => {
+  class FakeAudio extends EventTarget {
+    static made: FakeAudio[] = [];
+    currentTime = 0;
+    paused = true;
+    constructor(public src: string) {
+      super();
+      FakeAudio.made.push(this);
+    }
+    play = vi.fn(async () => { this.paused = false; });
+    pause = vi.fn(() => { this.paused = true; });
+  }
+  beforeEach(() => {
+    vi.useFakeTimers();
+    FakeAudio.made = [];
+    vi.stubGlobal("Audio", FakeAudio);
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(private tell: (entries: { isIntersecting: boolean; target: Element }[]) => void) {}
+      observe(target: Element) { this.tell([{ isIntersecting: true, target }]); }
+      unobserve() {}
+      disconnect() {}
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    act(() => setMediaChoice(true));
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  const press = (name: string | RegExp) => act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
+  const open = async () => {
+    const { container } = render(<Automations />);
+    await press("KI-Leitstand");
+    await pass(50);
+    return container.querySelector(".pv-call") as HTMLElement;
+  };
+  const said = (call: HTMLElement, line = 0) => call.querySelectorAll(".pv-call__line")[line].querySelector(".is-said")?.textContent ?? "";
+  const { lines } = speechOf(WATCH_CALL.lines);
+
+  it("lädt und spielt keinen Ton, bevor ihn jemand hören will", async () => {
+    await open();
+    await pass(8000);
+    expect(FakeAudio.made).toHaveLength(0);
+  });
+
+  it("beginnt mit Ton von vorn und folgt der Aufnahme Wort für Wort", async () => {
+    const call = await open();
+    await pass(8000);
+    await press("Mit Ton anhören");
+    const [voice] = FakeAudio.made;
+    expect(voice.src).toBe(WATCH_CALL.sound);
+    expect(voice.play).toHaveBeenCalledTimes(1);
+    expect(call.textContent).toContain("ruft an");
+    voice.currentTime = (lines[0].words[1] + 20) / 1000;
+    await pass(200);
+    expect(said(call)).toBe("Hallo Markus,");
+    // Die Aufnahme gibt den Takt vor, nicht die Uhr.
+    await pass(3000);
+    expect(said(call)).toBe("Hallo Markus,");
+    voice.currentTime = (lines[2].words[3] + 20) / 1000;
+    await pass(200);
+    expect(said(call, 2)).toBe("Bestätigt ist noch nichts.");
+  });
+
+  it("lässt sich mitten im Satz anhalten und fortsetzen", async () => {
+    await open();
+    await press("Mit Ton anhören");
+    const [voice] = FakeAudio.made;
+    await press("Gespräch anhalten");
+    expect(voice.pause).toHaveBeenCalled();
+    await press("Gespräch abspielen");
+    expect(voice.play).toHaveBeenCalledTimes(2);
+    expect(FakeAudio.made).toHaveLength(1);
+  });
+
+  it("läuft ohne Ton weiter, wenn man ihn ausschaltet", async () => {
+    const call = await open();
+    await press("Mit Ton anhören");
+    const [voice] = FakeAudio.made;
+    voice.currentTime = (lines[0].words[1] + 20) / 1000;
+    await pass(200);
+    await press("Ton ausschalten");
+    expect(voice.paused).toBe(true);
+    await pass(3000);
+    expect(said(call).startsWith("Hallo Markus, hier ist")).toBe(true);
+    expect(screen.getByRole("button", { name: "Mit Ton anhören" })).toBeTruthy();
+  });
+
+  it("verstummt, wenn man zu einer anderen Automatisierung wechselt", async () => {
+    await open();
+    await press("Mit Ton anhören");
+    const [voice] = FakeAudio.made;
+    await press(/^Facebook/);
+    expect(voice.paused).toBe(true);
+  });
+
+  it("geht auch bei ausgeschalteten Bewegungen und schaltet sie nicht wieder ein", async () => {
+    act(() => setMediaChoice(false));
+    const call = await open();
+    await press("Mit Ton anhören");
+    expect(call.textContent).toContain("ruft an");
+    const [voice] = FakeAudio.made;
+    voice.currentTime = (lines[4].until + 950) / 1000;
+    await pass(200);
+    await act(async () => { voice.dispatchEvent(new Event("ended")); });
+    expect(call.textContent).toContain("aufgelegt");
+    expect(said(call, 4)).toBe(WATCH_CALL.lines[4].text);
+    expect(screen.getByRole("button", { name: "Gespräch abspielen" })).toBeTruthy();
+  });
+
+  it("sagt dazu, dass die Stimme mit KI erzeugt ist", async () => {
+    expect((await open()).textContent).toMatch(/Stimme mit KI erzeugt/);
   });
 });

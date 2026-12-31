@@ -1,13 +1,15 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Automations } from "./Automations";
+import { Film } from "./Film";
 import { Reveal } from "./motion";
 import { Frame } from "./Window";
-import { FIELDS, SOFTWARE_VIEW, projectOf } from "./content";
+import { FIELDS, FILMS, SOFTWARE_VIEW, projectOf } from "./content";
 
 /**
- * Leistungen auf der Startseite: vier Bereiche als große Zeilen, Software zuerst und mit einer echten Ansicht. Jede Zeile nennt, was
- * dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt. Darunter drei Automatisierungen, die bei uns laufen (Automations.tsx).
+ * Leistungen auf der Startseite: zuerst der Film, wie bei uns Software entsteht, dann vier Bereiche als große Zeilen, Software zuerst und
+ * mit einer echten Ansicht. Jede Zeile nennt, was dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt.
+ * Darunter drei Automatisierungen, die bei uns laufen (Automations.tsx).
  */
 type Field = (typeof FIELDS)[number];
 
@@ -70,6 +72,9 @@ export const Services = () => (
           <Link className="pm-textlink" to="/leistungen">Alle Leistungen im Überblick <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>
       </div>
+      <Film film={FILMS.mass}>
+        <a className="pv-film__more" href="#kontakt">Erzähl uns, was du vorhast <ArrowRight size={17} aria-hidden="true" /></a>
+      </Film>
       <Fields />
       <Automations />
     </div>

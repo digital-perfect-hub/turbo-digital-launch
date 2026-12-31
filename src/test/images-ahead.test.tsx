@@ -50,9 +50,12 @@ describe("Bilder hinter einem Klick", () => {
 
   it("Poster kommen ohne Bilder aus, sie würden das Thema verraten", () => {
     const { container } = render(<Automations />);
-    expect(shown(container)).toEqual([]);
+    // Der Film darüber handelt vom Leitstand und darf sein Standbild zeigen.
+    const film = shown(container.querySelector(".pv-film") as HTMLElement);
+    expect(film).toHaveLength(1);
+    expect(shown(container)).toEqual(film);
     fireEvent.click(screen.getByRole("button", { name: /Pinterest/ }));
-    expect(shown(container)).toEqual([]);
+    expect(shown(container)).toEqual(film);
     expect(container.querySelectorAll(".pv-day__lane--pinterest :is(i, s)").length).toBeGreaterThan(11);
   });
 });

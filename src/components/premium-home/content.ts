@@ -491,6 +491,55 @@ export const POSTERS: readonly [Poster, Poster] = [
   },
 ];
 
+/** Erklärfilm mit Ton: quer für breite Bildschirme, hoch fürs Telefon. `script` ist der gesprochene Text. */
+export type Explainer = {
+  id: string;
+  title: string;
+  line: string;
+  seconds: number;
+  wide: { src: string; poster: string };
+  tall: { src: string; poster: string };
+  script: readonly string[];
+  note: string;
+};
+const FILM_PATH = V.replace(/studio$/, "filme");
+const cuts = (file: string) => ({
+  wide: { src: `${FILM_PATH}/${file}-quer.mp4`, poster: `/media/filme/${file}-quer.webp` },
+  tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
+});
+// Beide Filme vom 31.12.2026: Szenen aus unserem Creator Studio (MiniMax H3), Stimme aus ElevenLabs, Schrift, Grafik, Musik und Geräusche selbst
+// gebaut. In der Parade hängen nur Plattformen, die auf dieser Seite als eigene stehen.
+export const FILMS = {
+  mass: {
+    id: "nach-mass",
+    title: "Nach Maß",
+    line: "So entsteht bei uns Software: vom ersten Gespräch bis zur fertigen Plattform.",
+    seconds: 38,
+    ...cuts("nach-mass"),
+    script: [
+      "Software von der Stange passt jedem ein bisschen. Und niemandem richtig. Wir bauen deine nach Maß.",
+      "Erst reden wir. Du erzählst, was dich aufhält. Dann kommt der Plan. Was geht rein, was kommt raus, wer darf was.",
+      "Dann wird gebaut. KI-Agenten arbeiten mit, und jede Änderung prüft ein Mensch.",
+      "Genau so sind unsere eigenen Plattformen entstanden. Und jetzt kommt deine. Digital-Perfect. Erzähl uns, was du vorhast.",
+    ],
+    note: "Filmszenen aus unserem Creator Studio, Stimme mit KI erzeugt. Die Plattformen am Faden sind unsere eigenen, alles andere ist nachgestellt.",
+  },
+  sonntag: {
+    id: "sonntag",
+    title: "Sonntag, 14:32 Uhr",
+    line: "Der KI-Leitstand erzählt selbst, was passiert, wenn eine Website ausfällt.",
+    seconds: 44,
+    ...cuts("sonntag"),
+    script: [
+      "Sonntag. 14 Uhr 32. Du sitzt beim Kaffee. Und deine Website ist weg. Du weißt es noch nicht. Ich schon.",
+      "Ich bin der KI-Leitstand von Digital-Perfect. Alle fünf Minuten sehe ich nach, ob alles läuft. Keine Antwort? Dann prüfe ich ein zweites Mal. Immer noch nichts? Dann klingelt dein Telefon.",
+      "Ich sage dir, was los ist. Du fragst, ich antworte. Entscheiden musst du. Nachts lasse ich dich schlafen. Um neun kommt mein Bericht.",
+      "Digital-Perfect. Wir bauen Systeme, die aufpassen.",
+    ],
+    note: "So arbeitet der KI-Leitstand bei unseren eigenen Websites. Geschichte und Projekt sind erfunden, Filmszenen und Stimme mit KI erzeugt.",
+  },
+} as const satisfies Record<string, Explainer>;
+
 /**
  * Der KI-Leitstand. Abläufe, Zeiten und Grenzen stehen so in seinem Programm (nachgelesen am 31.12.2026): Prüfung alle fünf Minuten, Ausfall
  * erst nach der zweiten gescheiterten Prüfung, höchstens drei Anrufe je Anliegen und keiner in der Nacht, Tagesbericht ab 9 Uhr als Text
@@ -512,19 +561,24 @@ export const WATCH: Automation = {
   note: "Ablauf vereinfacht dargestellt. Das Gespräch ist ein Beispiel, den Projektnamen haben wir erfunden.",
 };
 export type ExampleCall = {
-  lines: readonly { who: "Leitstand" | "Markus"; text: string }[];
+  /** Aufnahme des Gesprächs. Lädt erst, wenn jemand sie hören will. */
+  sound: string;
+  /** `ms` ist die Länge der Zeile. Zeilen des Leitstands sind gesprochen, `at` sagt je Wort, wann es in der Aufnahme beginnt. */
+  lines: readonly { who: "Leitstand" | "Markus"; text: string; ms: number; at?: readonly number[] }[];
   /** Nachricht, die nach dem Gespräch kommt. */
   after: { time: string; text: string };
   facts: readonly { title: string; count: string; unit: string; more: string }[];
 };
 // Erfundenes Gespräch, wie der Leitstand es führen würde. Echte Projekte nennt es nicht (Vorgabe von Markus Schulz, 31.12.2026).
+// Die Stimme ist eine KI-Stimme aus dem ElevenLabs-Katalog, tief und ruhig, ohne Dialekt. Sie ist nicht die Stimme des echten Leitstands.
 export const WATCH_CALL: ExampleCall = {
+  sound: `${FILM_PATH}/leitstand-anruf.mp3`,
   lines: [
-    { who: "Leitstand", text: "Servus Markus, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen." },
-    { who: "Markus", text: "Weißt du schon, woran es liegt?" },
-    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen." },
-    { who: "Markus", text: "Gut, ich schau rein. Sonst noch was?" },
-    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen." },
+    { who: "Leitstand", text: "Hallo Markus, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen.", ms: 16625, at: [0, 302, 871, 1010, 1103, 1265, 2357, 2624, 2740, 2984, 4203, 4644, 5410, 5654, 6327, 8115, 8440, 9868, 10136, 10449, 11041, 11343, 11494, 11622, 11761, 12597, 12806, 13235, 13491, 13688, 14768, 15023, 15348, 15929] },
+    { who: "Markus", text: "Weißt du schon, woran es liegt?", ms: 1900 },
+    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.", ms: 8127, at: [0, 534, 650, 801, 1846, 2009, 2508, 2786, 3193, 3471, 3646, 4423, 4667, 5108, 5573, 6583, 6780, 6989, 7129, 7442] },
+    { who: "Markus", text: "Gut, ich schau rein. Sonst noch was?", ms: 2000 },
+    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen.", ms: 8127, at: [0, 430, 627, 743, 1788, 1985, 2299, 2752, 2926, 3320, 3750, 4331, 4911, 5143, 5341, 6583, 6838, 7129, 7361, 7454] },
   ],
   after: { time: "14:58", text: "Wieder da: Polarfuchs ist erreichbar." },
   facts: [
