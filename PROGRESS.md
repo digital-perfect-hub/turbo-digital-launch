@@ -6,6 +6,22 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-12-31 (Startseite: neue Filme) — „Ein Mensch“ und „Kein Mensch“ ersetzen die ersten Erklärfilme, neuer Beispielanruf (Vorschauzweig, nicht live)
+
+- **Auftrag:** Der Inhaber hat die beiden ersten Filme abgelehnt („das passt überhaupt noch nicht“) und Stil und Sprecher neu vorgegeben. „Nach Maß“ und „Sonntag, 14:32 Uhr“ sind samt Dateien entfernt.
+- **Stil:** Schwarz, Weiß und nur das Orange der Marke. Große Schrift, die Wort für Wort mit dem Sprecher kommt, harte Schnitte auf den Takt, Stille vor dem Einschlag. Acht neue Kinoszenen (MiniMax H3), dazu die Nachtszene aus der ersten Runde. Schrift, Fenster, Musik und Geräusche sind selbst gebaut.
+- **Sprecher:** KI-Stimme aus ElevenLabs (`eleven_v4`), vom Inhaber ausgewählt, in beiden Filmen und im Beispielanruf dieselbe.
+- **Film „Ein Mensch“** (36 s, bei den Leistungen): über zehn eigene Plattformen, ein Entwickler, zwei Hände voll KI-Agenten, und online geht nichts, bevor ein Mensch es freigibt. Ansichten, Code (`sound.ts`, gekürzt) und Testlauf (133 von 133 vom 31.12.2026) sind echt.
+- **Film „Kein Mensch“** (37 s, über den Automatisierungen): Der KI-Leitstand erzählt selbst. Projekt „Polarfuchs“ ist erfunden, das steht im Bild und unter dem Film.
+- **Beim Erneuern beachten:** Auf dem Rundgang stehen genau die fünf Websites aus dem Programm des Leitstands. Das Schild „läuft“ tragen nur Systeme, die wirklich laufen. Das PV Lead System fehlt im Film deshalb absichtlich, seine Demo ist nicht freigegeben.
+- **Einbau** (`Film.tsx`, `FILMS.ein` und `FILMS.kein`): Unter 560 px läuft echtes Hochformat (9:16), nie höher als der Bildschirm, darüber 16:9. Ein laufender Film behält sein Format, auch wenn man das Telefon dreht (`is-tall`, `is-wide`).
+- **Beispielanruf:** neu gesprochen, beginnt mit „Hallo, hier ist dein Leitstand“, 38 s. Klingeln, Pausen und Auflegen stecken in `beispielanruf.mp3`, die Wortzeiten in `WATCH_CALL`.
+- **Beim Zurückgehen** (`usePagePosition` in `Shell.tsx`): Wer zurückging, bevor die nächste Seite geladen war, sah die Startseite von oben an die alte Stelle rollen oder blieb oben stehen. React hatte sie nur versteckt, und das Merken der Stelle hielt das für einen Wechsel innerhalb der Seite. Behoben, neuer Test `page-position`.
+- **Prüfungen:** Vitest 138 von 138 in 24 Dateien, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler, Produktionsbuild erfolgreich. Funktionsprüfung auf der Vorschau am Rechner, am simulierten Tablet und Telefon 354 von 354. Nur in der ersten, überlasteten Runde fielen acht Punkte durch, einzeln wiederholt bestanden sie alle. Wortlaut der Aufnahmen per Spracherkennung geprüft. Ladezeit im Wechsel mit der vorigen Fassung gemessen (je fünf Läufe, stark ausgelasteter Rechner), größtes Element: Telefon mit 4G und vierfach gebremstem Prozessor 4,3 statt 4,8 s bei einer Streuung von 3,5 bis 7,4 s, Rechner 2,9 statt 2,6 s bei 2,5 bis 3,2 s, Datenmenge beim Start 751 statt 761 KB und unverändert 918 KB. Ein messbarer Unterschied ist das nicht.
+- **Kosten:** 3,82 $ bei Higgsfield für acht Szenen. Stimme und Spracherkennung liefen im vorhandenen Monatskontingent (rund 2.000 Zeichen). Keine laufenden Kosten, keine neuen Abhängigkeiten.
+- **Vorschau:** Commit `915577c` läuft auf der Vorschau (Bundle `index-CZ5UN6CC.js`), alle neun neuen Mediendateien Byte für Byte gleich mit dem Repository, Filme und Ton in Teilen abrufbar (Status 206, das braucht das iPhone), ohne Anmeldung Status 401. Live unverändert auf `4071b25`, der Wartungsmodus bleibt an.
+- **Offen:** eigenes GO für `main`, Abnahme von Aussprache, Betonung und Musik durch den Inhaber (Tests können das nicht hören), Test auf echten Telefonen.
+
 ## 2026-12-31 (Startseite: Stimme und zwei Erklärfilme) — Beispielanruf mit Ton, „Nach Maß“ und „Sonntag, 14:32 Uhr“ (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber gibt ElevenLabs, Creator Studio und Higgsfield für die Startseite frei: den Beispielanruf vertonen und an passenden Stellen Erklärvideos bauen, die zu Digital-Perfect passen. Stimme: deutsch, dunkel, seriös, ausdrücklich nicht österreichisch.
