@@ -490,11 +490,12 @@ html.dp-boot-home body:not(.dp-app-ready) :is(.pv-stage__hud, .pv-stage__note, .
 .pv-phone figcaption span { font: 400 11px/1.5 var(--pm-mono); color: var(--pm-muted); }
 
 .pv-person { position: relative; width: min(100%, 360px); margin: 0 auto; overflow: hidden; border: 1px solid rgba(214, 224, 255, 0.2); border-radius: 28px; background: #0b1222; box-shadow: 0 60px 130px -40px rgba(56, 104, 255, 0.55), 0 40px 80px -30px #000; }
-.pv-person img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; }
+.pv-person img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .pv-person figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 3px; padding: 72px 22px 20px; background: linear-gradient(transparent, rgba(7, 11, 21, 0.94)); }
 .pv-person strong { font: 800 1.9rem/1 var(--pm-display); letter-spacing: 0.02em; text-transform: uppercase; }
 .pv-person span { font: 500 11px/1.4 var(--pm-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pm-orange); }
 .pv-person em { margin-top: 6px; font-size: 14px; font-style: normal; color: #cdd5e6; }
+.pv-person small { margin-top: 4px; font: 400 12.5px/1.4 var(--pm-body); color: #a9b5cf; }
 
 .pv-cases { display: grid; gap: clamp(48px, 7vw, 104px); margin: 0; padding: 0; list-style: none; }
 .pv-case { display: grid; gap: 24px; align-items: center; }

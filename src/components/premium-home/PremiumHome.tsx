@@ -180,8 +180,14 @@ const FounderSection = () => (
   <section id="gruender" className="pm-section pv-founder" aria-labelledby="pm-founder-title">
     <div className="pm-wrap">
       <div className="pm-founder">
-        <Reveal className="pm-founder__photo">
-          <img loading="lazy" src={FOUNDER.image} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} decoding="async" />
+        <Reveal className="pm-founder__media">
+          <figure>
+            <picture className="pm-founder__photo">
+              <source media="(min-width: 860px)" srcSet={FOUNDER.image} />
+              <img loading="lazy" src={FOUNDER.portrait} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} decoding="async" />
+            </picture>
+            <figcaption className="pm-caption">{FOUNDER.note}</figcaption>
+          </figure>
         </Reveal>
         <Reveal className="pm-founder__copy" delay={0.08}>
           <h2 id="pm-founder-title" className="pm-h2">Dein Ansprechpartner: {FOUNDER.name}.</h2>

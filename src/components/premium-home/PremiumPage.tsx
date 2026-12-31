@@ -49,11 +49,12 @@ const CardsVisual = () => (
 // Wer antwortet: der Gründer mit Bild (Kontakt).
 const PersonVisual = () => (
   <figure className="pv-person">
-    <img src={FOUNDER.image} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} loading="eager" decoding="async" />
+    <img src={FOUNDER.portrait} alt={`${FOUNDER.name}, Gründer von Digital-Perfect`} loading="eager" decoding="async" />
     <figcaption>
       <strong>{FOUNDER.name}</strong>
       <span>{FOUNDER.role}</span>
       <em>Beantwortet jede Anfrage persönlich.</em>
+      <small>{FOUNDER.note}</small>
     </figcaption>
   </figure>
 );

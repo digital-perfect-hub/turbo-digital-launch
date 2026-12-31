@@ -139,8 +139,7 @@ body:has(.pm), body:has(.pm) #root { overflow-x: clip; }
 .pm-menu__row:active { background: rgba(214, 224, 255, 0.1); }
 .pm-menu__row.is-active { background: rgba(255, 107, 44, 0.08); }
 .pm-menu__icon { display: grid; place-items: center; width: 46px; height: 46px; overflow: hidden; border-radius: 14px; background: linear-gradient(145deg, rgba(56, 104, 255, 0.32), rgba(56, 104, 255, 0.08)); color: #d3deff; }
-/* Das Bild des Gründers zeigt ihn ganz; für das kleine Feld wird auf das Gesicht vergrößert. */
-.pm-menu__icon img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transform: scale(4.2); transform-origin: 52% 21%; }
+.pm-menu__icon img { width: 100%; height: 100%; object-fit: cover; }
 .pm-menu__text { display: grid; gap: 4px; min-width: 0; }
 .pm-menu__text strong { font: 800 1.45rem/1 var(--pm-display); letter-spacing: 0.03em; text-transform: uppercase; }
 .pm-menu__text em { font: 400 12.5px/1.35 var(--pm-body); font-style: normal; color: var(--pm-muted); }
@@ -203,11 +202,17 @@ body:has(.pm), body:has(.pm) #root { overflow-x: clip; }
 
 /* Gründer */
 .pm-founder { display: grid; gap: 40px; align-items: center; }
-.pm-founder__photo { position: relative; max-width: 420px; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--pm-line-strong); border-radius: 6px; }
-.pm-founder__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: grayscale(0.2) contrast(1.05); }
+.pm-founder__media figure { max-width: 480px; margin: 0; }
+.pm-founder__photo { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--pm-line-strong); border-radius: 6px; }
+.pm-founder__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pm-founder__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(255, 107, 44, 0.28)); mix-blend-mode: multiply; pointer-events: none; }
 .pm-founder__copy .pm-label { margin-bottom: 20px; }
-@media (min-width: 860px) { .pm-founder { grid-template-columns: 0.7fr 1.3fr; gap: 72px; } }
+/* Breite Fenster zeigen die ganze Aufnahme. Sie ist so hoch wie der Text daneben, und der Blick geht zu ihm. */
+@media (min-width: 860px) {
+  .pm-founder { grid-template-columns: 0.85fr 1.15fr; gap: 72px; }
+  .pm-founder__media figure { max-width: 520px; }
+  .pm-founder__photo { aspect-ratio: 2 / 3; }
+}
 
 /* Kontakt */
 .pm-contact { background: radial-gradient(70% 80% at 88% 18%, rgba(56, 104, 255, 0.2), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(255, 107, 44, 0.07), transparent 70%), var(--pm-bg); }

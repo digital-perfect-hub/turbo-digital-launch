@@ -6,6 +6,17 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2026-12-31 (Neues Porträt des Inhabers) — ein Bild, drei Zuschnitte (Vorschauzweig, nicht live)
+
+- **Auftrag:** Der Inhaber hat ein neues Bild von sich geliefert. Es ersetzt das alte überall und soll zu einer Geschäftsseite passen.
+- **Zuschnitte** (`public/media/gruender/`, aus dem Original mit 1024 × 1536 px, nur beschnitten): ganz (2:3) im Abschnitt „Dein Ansprechpartner“ ab 860 px Breite, bis zur Hüfte (4:5) am Telefon und auf `/kontakt`, nur der Kopf (192 px) im Menü und in der Aufbau-Grafik. Pfade stehen in `FOUNDER` (`content.ts`).
+- **Layout:** Am Rechner ist das Bild jetzt so hoch wie der Text daneben, und der Blick geht zum Text. Die Entsättigung aus der alten Gestaltung ist entfallen, ebenso die starke Vergrößerung im Menü.
+- **Hinweis:** Unter den großen Ansichten steht „Porträt mit KI erstellt“ (`FOUNDER.note`), wie bei den übrigen KI-Bildern der Seite. Die Bestätigung des Inhabers steht aus.
+- **Alte Adresse:** `/markus-schulz-gruender-ceo-digital-perfect.webp` bleibt bestehen und zeigt jetzt das neue Bild. Die Kontakt-Startseite (`contact-homepage.ts`) und Verweise von außen brauchen deshalb keine Änderung. Das unbenutzte `src/assets/dp-hero-markus.png` mit einem noch älteren Bild ist gelöscht.
+- **Datenbank:** In den öffentlich lesbaren Inhalten (Einstellungen, Hero, Team, Kundenstimmen, Portfolio, Produkte) liegt kein Bild des Inhabers. Nichts geändert.
+- **Prüfungen:** Vitest 71 von 71, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler in den berührten Dateien, Produktionsbuild erfolgreich. In acht Fenstergrößen von 320 bis 2560 px angesehen, ohne Überlauf und ohne Konsolenfehler.
+- **Offen:** Ausrollen auf der Vorschau in Coolify, eigenes GO für `main`, Test auf echten Telefonen.
+
 ## 2026-12-30 (Creator Studio: neues Geschäftsmodell) — Preise, Einrichtung und Fragen auf der Produktseite (Vorschauzweig, nicht live)
 
 - **Auftrag:** Die Produktseite beschreibt das neue Modell: Kunden bezahlen uns nur die Software. Bilder und Videos erzeugen sie über ihr eigenes API-Konto bei Higgsfield und bezahlen sie dort. Guthaben und Nachkaufpakete entfallen. Die Preise sind Zielpreise und vom Inhaber noch nicht freigegeben, der Verkauf bleibt aus.

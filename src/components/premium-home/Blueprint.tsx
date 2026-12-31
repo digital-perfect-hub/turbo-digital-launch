@@ -148,7 +148,7 @@ export const Blueprint = () => {
           setPick(node.id);
         }}
       >
-        {kind === "head" ? <img loading="lazy" src={FOUNDER.image} alt="" decoding="async" /> : null}
+        {kind === "head" ? <img loading="lazy" src={FOUNDER.avatar} alt="" width={64} height={64} decoding="async" /> : null}
         {kind === "main" || kind === "project" ? <img loading="lazy" src={kind === "main" ? projectOf(node.id).shotSmall : projectOf(node.id).shotTiny} alt="" width={300} height={188} decoding="async" /> : null}
         {Icon ? <Icon size={20} aria-hidden="true" /> : null}
         <span><strong>{node.name}</strong><small>{node.line}</small></span>

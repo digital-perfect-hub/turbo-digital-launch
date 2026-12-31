@@ -152,7 +152,7 @@
 .pv-node.is-off img { opacity: 0.42; }
 @media (max-width: 1199px) { .is-home .pv-node.is-linked { border-color: rgba(214, 224, 255, 0.24); } }
 .pv-node--head { gap: 14px; padding: 12px 16px 12px 12px; }
-.pv-node--head img { width: 52px; height: 52px; border-radius: 50%; object-position: 50% 12%; }
+.pv-node--head img { width: 52px; height: 52px; border-radius: 50%; }
 .pv-node--head strong { font: 800 1.7rem/1 var(--pm-display); text-transform: uppercase; letter-spacing: 0.01em; }
 .pv-node--main img { width: 88px; height: 55px; border-radius: 8px; object-position: top; }
 .pv-node--main strong { font-size: 16.5px; }

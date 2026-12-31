@@ -132,7 +132,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
             return (
               <Link key={link.href} to={link.href} className={`pm-menu__row${current ? " is-active" : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)} style={order}>
                 <span className="pm-menu__icon" aria-hidden="true">
-                  {Icon ? <Icon size={20} strokeWidth={1.7} /> : <img loading="lazy" src={FOUNDER.image} alt="" width={46} height={46} decoding="async" />}
+                  {Icon ? <Icon size={20} strokeWidth={1.7} /> : <img loading="lazy" src={FOUNDER.avatar} alt="" width={46} height={46} decoding="async" />}
                 </span>
                 <span className="pm-menu__text">
                   <strong>{link.label}</strong>

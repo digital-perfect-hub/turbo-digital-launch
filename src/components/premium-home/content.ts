@@ -755,7 +755,12 @@ export const FAN_PROJECTS = ["rank-scout", "tiertarif", "media-bro"].map(project
 export const FOUNDER = {
   name: "Markus Schulz",
   role: "Gründer, Digital-Perfect",
-  image: "/markus-schulz-gruender-ceo-digital-perfect.webp",
+  // Eine Aufnahme in drei Zuschnitten: ganz für breite Fenster, bis zur Hüfte für Telefon und Kontaktkarte, nur der Kopf für kleine Flächen.
+  image: "/media/gruender/markus-schulz-digital-perfect.webp",
+  portrait: "/media/gruender/markus-schulz-digital-perfect-portrait.webp",
+  avatar: "/media/gruender/markus-schulz-digital-perfect-kopf.webp",
+  // Der Hinweis gehört überall dazu, wo das Bild groß zu sehen ist.
+  note: "Porträt mit KI erstellt",
   text: "Markus Schulz ist Entwickler, SEO-Spezialist und Gründer von Digital-Perfect und vielen weiteren Projekten.",
   quote: [
     "Für ein paar kleine Funktionen habe ich früher Wochen gebraucht, alles von Hand. Heute bin ich eine Ein-Mann-Armee mit zwei Händen voll guter KI-Agenten, und gemeinsam setzen wir dasselbe wesentlich schneller um.",
