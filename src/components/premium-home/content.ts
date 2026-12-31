@@ -509,7 +509,8 @@ const cuts = (file: string) => ({
 });
 // Beide Filme vom 31.12.2026: Szenen aus unserem Creator Studio (MiniMax H3), Stimme aus ElevenLabs, Schrift, Grafik, Musik und Geräusche selbst
 // gebaut. Zu sehen sind echte Ansichten unserer Plattformen, echter Code und ein echter Testlauf dieser Website. Auf dem Rundgang stehen genau
-// die Websites, die der Leitstand wirklich prüft, dazu das erfundene Projekt Polarfuchs.
+// die Websites, die der Leitstand wirklich prüft, dazu das erfundene Projekt Polarfuchs. Das Schild „läuft“ tragen nur Systeme, die wirklich
+// laufen, das PV Lead System fehlt deshalb.
 export const FILMS = {
   ein: {
     id: "ein-mensch",
