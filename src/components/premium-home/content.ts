@@ -508,35 +508,36 @@ const cuts = (file: string) => ({
   tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
 });
 // Beide Filme vom 31.12.2026: Szenen aus unserem Creator Studio (MiniMax H3), Stimme aus ElevenLabs, Schrift, Grafik, Musik und Geräusche selbst
-// gebaut. In der Parade hängen nur Plattformen, die auf dieser Seite als eigene stehen.
+// gebaut. Zu sehen sind echte Ansichten unserer Plattformen, echter Code und ein echter Testlauf dieser Website. Auf dem Rundgang stehen genau
+// die Websites, die der Leitstand wirklich prüft, dazu das erfundene Projekt Polarfuchs.
 export const FILMS = {
-  mass: {
-    id: "nach-mass",
-    title: "Nach Maß",
-    line: "So entsteht bei uns Software: vom ersten Gespräch bis zur fertigen Plattform.",
-    seconds: 38,
-    ...cuts("nach-mass"),
+  ein: {
+    id: "ein-mensch",
+    title: "Ein Mensch",
+    line: "Über zehn eigene Plattformen, ein Entwickler und zwei Hände voll KI-Agenten. So arbeiten wir.",
+    seconds: 36,
+    ...cuts("ein-mensch"),
     script: [
-      "Software von der Stange passt jedem ein bisschen. Und niemandem richtig. Wir bauen deine nach Maß.",
-      "Erst reden wir. Du erzählst, was dich aufhält. Dann kommt der Plan. Was geht rein, was kommt raus, wer darf was.",
-      "Dann wird gebaut. KI-Agenten arbeiten mit, und jede Änderung prüft ein Mensch.",
-      "Genau so sind unsere eigenen Plattformen entstanden. Und jetzt kommt deine. Digital-Perfect. Erzähl uns, was du vorhast.",
+      "Über zehn eigene Plattformen. Und ein einziger Mensch. Den Rest machen wir. Zwei Hände voll KI-Agenten.",
+      "Vergleichsportale. Ein KI-Studio. Ein Magazin. Alles läuft, jetzt gerade.",
+      "Wir schreiben den Code. Wir testen ihn. Aber online geht nichts, bevor ein Mensch es freigibt.",
+      "Was frisst bei dir jeden Tag Zeit? Sag es uns. Wir bauen das System, das es dir abnimmt. Digital-Perfect. Sprechen wir über dein Projekt.",
     ],
-    note: "Filmszenen aus unserem Creator Studio, Stimme mit KI erzeugt. Die Plattformen am Faden sind unsere eigenen, alles andere ist nachgestellt.",
+    note: "Plattformen, Code und Testlauf im Film sind echt, der Code ist gekürzt. Filmszenen und Stimme sind mit KI erstellt.",
   },
-  sonntag: {
-    id: "sonntag",
-    title: "Sonntag, 14:32 Uhr",
-    line: "Der KI-Leitstand erzählt selbst, was passiert, wenn eine Website ausfällt.",
-    seconds: 44,
-    ...cuts("sonntag"),
+  kein: {
+    id: "kein-mensch",
+    title: "Kein Mensch",
+    line: "Dein Telefon klingelt, und dran ist unser KI-Leitstand. Er erzählt selbst, was er macht.",
+    seconds: 37,
+    ...cuts("kein-mensch"),
     script: [
-      "Sonntag. 14 Uhr 32. Du sitzt beim Kaffee. Und deine Website ist weg. Du weißt es noch nicht. Ich schon.",
-      "Ich bin der KI-Leitstand von Digital-Perfect. Alle fünf Minuten sehe ich nach, ob alles läuft. Keine Antwort? Dann prüfe ich ein zweites Mal. Immer noch nichts? Dann klingelt dein Telefon.",
-      "Ich sage dir, was los ist. Du fragst, ich antworte. Entscheiden musst du. Nachts lasse ich dich schlafen. Um neun kommt mein Bericht.",
-      "Digital-Perfect. Wir bauen Systeme, die aufpassen.",
+      "Dein Telefon klingelt. Dran ist kein Mensch. Sondern ich. Der KI-Leitstand von Digital-Perfect.",
+      "Alle fünf Minuten sehe ich nach, ob unsere Plattformen laufen. Keine Antwort? Ich prüfe noch einmal. Immer noch nichts? Dann rufe ich an.",
+      "Projekt Polarfuchs ist seit 14 Uhr 32 weg. Ich würde beim letzten Update anfangen. Entscheiden darf ich nichts. Das machst du.",
+      "Und nachts? Schlaf ruhig. Ich bin wach. So einen baut dir Digital-Perfect auch. Sprechen wir darüber.",
     ],
-    note: "So arbeitet der KI-Leitstand bei unseren eigenen Websites. Geschichte und Projekt sind erfunden, Filmszenen und Stimme mit KI erzeugt.",
+    note: "So arbeitet der KI-Leitstand bei unseren eigenen Websites. Projekt Polarfuchs ist erfunden, Filmszenen und Stimme sind mit KI erstellt.",
   },
 } as const satisfies Record<string, Explainer>;
 
@@ -570,15 +571,15 @@ export type ExampleCall = {
   facts: readonly { title: string; count: string; unit: string; more: string }[];
 };
 // Erfundenes Gespräch, wie der Leitstand es führen würde. Echte Projekte nennt es nicht (Vorgabe von Markus Schulz, 31.12.2026).
-// Die Stimme ist eine KI-Stimme aus dem ElevenLabs-Katalog, tief und ruhig, ohne Dialekt. Sie ist nicht die Stimme des echten Leitstands.
+// Gesprochen mit derselben KI-Stimme wie die beiden Filme.
 export const WATCH_CALL: ExampleCall = {
-  sound: `${FILM_PATH}/leitstand-anruf.mp3`,
+  sound: `${FILM_PATH}/beispielanruf.mp3`,
   lines: [
-    { who: "Leitstand", text: "Hallo Markus, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen.", ms: 16625, at: [0, 302, 871, 1010, 1103, 1265, 2357, 2624, 2740, 2984, 4203, 4644, 5410, 5654, 6327, 8115, 8440, 9868, 10136, 10449, 11041, 11343, 11494, 11622, 11761, 12597, 12806, 13235, 13491, 13688, 14768, 15023, 15348, 15929] },
+    { who: "Leitstand", text: "Hallo, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen.", ms: 13073, at: [0, 644, 834, 949, 1101, 1977, 2206, 2358, 2663, 3501, 3882, 4644, 4796, 5025, 6320, 6549, 7768, 7996, 8377, 8720, 8910, 9063, 9177, 9291, 10244, 10358, 10510, 10739, 10891, 11653, 11920, 12187, 12491] },
     { who: "Markus", text: "Weißt du schon, woran es liegt?", ms: 1900 },
-    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.", ms: 8127, at: [0, 534, 650, 801, 1846, 2009, 2508, 2786, 3193, 3471, 3646, 4423, 4667, 5108, 5573, 6583, 6780, 6989, 7129, 7442] },
+    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.", ms: 7682, at: [18, 552, 704, 933, 1695, 1923, 2685, 2990, 3345, 3523, 3752, 4133, 4361, 4818, 5390, 6038, 6190, 6418, 6571, 6952] },
     { who: "Markus", text: "Gut, ich schau rein. Sonst noch was?", ms: 2000 },
-    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen.", ms: 8127, at: [0, 430, 627, 743, 1788, 1985, 2299, 2752, 2926, 3320, 3750, 4331, 4911, 5143, 5341, 6583, 6838, 7129, 7361, 7454] },
+    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen.", ms: 6484, at: [83, 616, 769, 997, 1607, 1759, 2064, 2445, 2559, 2978, 3181, 3511, 4121, 4350, 4502, 5111, 5264, 5543, 5759, 5911] },
   ],
   after: { time: "14:58", text: "Wieder da: Polarfuchs ist erreichbar." },
   facts: [

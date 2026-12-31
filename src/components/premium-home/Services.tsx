@@ -72,7 +72,7 @@ export const Services = () => (
           <Link className="pm-textlink" to="/leistungen">Alle Leistungen im Überblick <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>
       </div>
-      <Film film={FILMS.mass}>
+      <Film film={FILMS.ein}>
         <a className="pv-film__more" href="#kontakt">Erzähl uns, was du vorhast <ArrowRight size={17} aria-hidden="true" /></a>
       </Film>
       <Fields />

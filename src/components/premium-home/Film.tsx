@@ -10,7 +10,7 @@ import type { Explainer } from "./content";
  * auch wenn man das Gerät dreht. Es spricht immer nur einer: Startet der nächste Film oder der Beispielanruf, hält dieser hier an.
  */
 export const Film = ({ film, children }: { film: Explainer; children?: ReactNode }) => {
-  const roomy = useMinWidth(720);
+  const roomy = useMinWidth(560);
   const [ref, near] = useOnScreen<HTMLElement>(0.1, "0px", true);
   const [cut, setCut] = useState<Explainer["wide"] | null>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -33,8 +33,8 @@ export const Film = ({ film, children }: { film: Explainer; children?: ReactNode
   };
 
   return (
-    <figure ref={ref} className={`pv-film pv-film--${film.id}`}>
-      <div className="pv-film__stage" style={cut ? { aspectRatio: cut === film.wide ? "16 / 9" : "4 / 5" } : undefined}>
+    <figure ref={ref} className="pv-film">
+      <div className={`pv-film__stage${cut ? (cut === film.wide ? " is-wide" : " is-tall") : ""}`}>
         {cut ? (
           <video
             ref={video}
@@ -51,8 +51,8 @@ export const Film = ({ film, children }: { film: Explainer; children?: ReactNode
         ) : (
           <button type="button" className="pv-film__start" aria-label={`Film abspielen: ${film.title}, ${film.seconds} Sekunden, mit Ton`} onClick={begin}>
             <picture>
-              <source media="(min-width: 720px)" srcSet={film.wide.poster} width={1600} height={900} />
-              <img loading="lazy" src={film.tall.poster} alt="" width={864} height={1080} decoding="async" />
+              <source media="(min-width: 560px)" srcSet={film.wide.poster} width={1600} height={900} />
+              <img loading="lazy" src={film.tall.poster} alt="" width={864} height={1536} decoding="async" />
             </picture>
             <span className="pv-film__play" aria-hidden="true"><Play size={34} fill="currentColor" strokeWidth={0} /></span>
           </button>

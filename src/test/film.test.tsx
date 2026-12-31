@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Automations } from "@/components/premium-home/Automations";
-import { FILMS, WATCH_CALL, type Explainer } from "@/components/premium-home/content";
+import { FILMS, PROJECTS, WATCH_CALL, type Explainer } from "@/components/premium-home/content";
 import { Film } from "@/components/premium-home/Film";
 
 // Erklärfilme mit Ton: Vor dem Antippen lädt nur das Standbild, danach läuft genau einer, und nichts davon startet von selbst.
@@ -28,17 +28,17 @@ afterEach(() => {
 
 describe("Erklärfilm", () => {
   it("lädt vor dem Antippen nur das Standbild, und das erst in der Nähe", () => {
-    const { container } = render(<Film film={FILMS.mass} />);
+    const { container } = render(<Film film={FILMS.ein} />);
     expect(container.querySelector("video")).toBeNull();
     expect(container.querySelector("img")?.getAttribute("loading")).toBe("lazy");
     expect(container.innerHTML).not.toContain(".mp4");
   });
 
   it("startet mit einem Tipp, mit Ton und mit Bedienknöpfen", () => {
-    const { container } = render(<Film film={FILMS.mass} />);
-    fireEvent.click(start(FILMS.mass));
+    const { container } = render(<Film film={FILMS.ein} />);
+    fireEvent.click(start(FILMS.ein));
     const video = container.querySelector("video") as HTMLVideoElement;
-    expect(video.getAttribute("src")).toBe(FILMS.mass.wide.src);
+    expect(video.getAttribute("src")).toBe(FILMS.ein.wide.src);
     expect([video.controls, video.muted, video.autoplay]).toEqual([true, false, false]);
     expect(video.hasAttribute("playsinline")).toBe(true);
     // Noch im Tipp selbst: Nur dann lässt ein iPhone den Ton zu.
@@ -47,29 +47,39 @@ describe("Erklärfilm", () => {
 
   it("nimmt am Telefon das Hochformat und bleibt dabei, auch wenn man das Gerät dreht", () => {
     wide = false;
-    const { container, rerender } = render(<Film film={FILMS.sonntag} />);
-    fireEvent.click(start(FILMS.sonntag));
-    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.sonntag.tall.src);
+    const { container, rerender } = render(<Film film={FILMS.kein} />);
+    fireEvent.click(start(FILMS.kein));
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.tall.src);
+    const stage = container.querySelector(".pv-film__stage") as HTMLElement;
+    expect(stage.classList.contains("is-tall")).toBe(true);
     wide = true;
-    rerender(<Film film={FILMS.sonntag} />);
-    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.sonntag.tall.src);
+    rerender(<Film film={FILMS.kein} />);
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.tall.src);
+    expect(stage.classList.contains("is-tall")).toBe(true);
+  });
+
+  it("nimmt am Rechner das Querformat", () => {
+    const { container } = render(<Film film={FILMS.kein} />);
+    fireEvent.click(start(FILMS.kein));
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.wide.src);
+    expect(container.querySelector(".pv-film__stage")?.className).toBe("pv-film__stage is-wide");
   });
 
   it("hält den ersten Film an, wenn der zweite startet", () => {
-    render(<><Film film={FILMS.mass} /><Film film={FILMS.sonntag} /></>);
-    fireEvent.click(start(FILMS.mass));
+    render(<><Film film={FILMS.ein} /><Film film={FILMS.kein} /></>);
+    fireEvent.click(start(FILMS.ein));
     expect(pause).not.toHaveBeenCalled();
-    fireEvent.click(start(FILMS.sonntag));
+    fireEvent.click(start(FILMS.kein));
     expect(pause).toHaveBeenCalledTimes(1);
-    expect((pause.mock.instances[0] as unknown as HTMLVideoElement).getAttribute("src")).toBe(FILMS.mass.wide.src);
+    expect((pause.mock.instances[0] as unknown as HTMLVideoElement).getAttribute("src")).toBe(FILMS.ein.wide.src);
   });
 
   it("zeigt nach dem Ende wieder das Standbild", () => {
-    const { container } = render(<Film film={FILMS.mass} />);
-    fireEvent.click(start(FILMS.mass));
+    const { container } = render(<Film film={FILMS.ein} />);
+    fireEvent.click(start(FILMS.ein));
     fireEvent.ended(container.querySelector("video") as HTMLVideoElement);
     expect(container.querySelector("video")).toBeNull();
-    expect(start(FILMS.mass)).toBeTruthy();
+    expect(start(FILMS.ein)).toBeTruthy();
   });
 
   it("hat den gesprochenen Text zum Nachlesen und sagt, was mit KI gemacht ist", () => {
@@ -81,20 +91,25 @@ describe("Erklärfilm", () => {
       expect(container.textContent).toContain(film.note);
       unmount();
     });
-    expect(FILMS.sonntag.note).toMatch(/erfunden/);
+    expect(FILMS.kein.note).toMatch(/erfunden/);
   });
 });
 
 describe("Inhalt der Filme", () => {
   it("verspricht nichts, was der Leitstand nicht kann", () => {
-    const text = FILMS.sonntag.script.join(" ");
-    expect(text).toMatch(/Entscheiden musst du/);
+    const text = FILMS.kein.script.join(" ");
+    expect(text).toMatch(/Entscheiden darf ich nichts\. Das machst du\./);
     expect(text).toMatch(/Alle fünf Minuten/);
     expect(text).not.toMatch(/repariere|behebe|garantier|nie wieder|immer erreichbar/i);
   });
 
-  it("sagt, dass bei uns ein Mensch jede Änderung prüft", () => {
-    expect(FILMS.mass.script.join(" ")).toMatch(/jede Änderung prüft ein Mensch/);
+  it("sagt, dass bei uns nichts ohne einen Menschen online geht", () => {
+    expect(FILMS.ein.script.join(" ")).toMatch(/online geht nichts, bevor ein Mensch es freigibt/);
+  });
+
+  it("nennt im Film kein echtes Projekt als ausgefallen", () => {
+    const text = JSON.stringify(FILMS.kein).toLowerCase();
+    PROJECTS.forEach((project) => expect(text).not.toContain(project.name.toLowerCase()));
   });
 
   it("liegt als Datei bereit und bleibt klein genug", () => {
@@ -127,7 +142,7 @@ describe("Film und Automatisierungen", () => {
     const { container } = render(<Automations />);
     await pass(1500);
     const before = now(container);
-    fireEvent.click(start(FILMS.sonntag));
+    fireEvent.click(start(FILMS.kein));
     await pass(6000);
     expect(now(container)).toBe(before);
     fireEvent.ended(container.querySelector("video") as HTMLVideoElement);

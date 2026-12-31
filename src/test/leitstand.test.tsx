@@ -204,10 +204,10 @@ describe("Anruf mit Ton", () => {
     expect(call.textContent).toContain("ruft an");
     voice.currentTime = (lines[0].words[1] + 20) / 1000;
     await pass(200);
-    expect(said(call)).toBe("Hallo Markus,");
+    expect(said(call)).toBe("Hallo, hier");
     // Die Aufnahme gibt den Takt vor, nicht die Uhr.
     await pass(3000);
-    expect(said(call)).toBe("Hallo Markus,");
+    expect(said(call)).toBe("Hallo, hier");
     voice.currentTime = (lines[2].words[3] + 20) / 1000;
     await pass(200);
     expect(said(call, 2)).toBe("Bestätigt ist noch nichts.");
@@ -233,7 +233,7 @@ describe("Anruf mit Ton", () => {
     await press("Ton ausschalten");
     expect(voice.paused).toBe(true);
     await pass(3000);
-    expect(said(call).startsWith("Hallo Markus, hier ist")).toBe(true);
+    expect(said(call).startsWith("Hallo, hier ist")).toBe(true);
     expect(screen.getByRole("button", { name: "Mit Ton anhören" })).toBeTruthy();
   });
 
