@@ -274,7 +274,7 @@ const SceneThumbs = ({ creator, scenes, index, total, pickScene }: Scenes) => (
 );
 
 const FIGURES_TITLE = "Vier Figuren. Jede bleibt wiedererkennbar.";
-const FREE_TITLE = "Ein Satz genügt für eine ganze Szene.";
+const FREE_TITLE = "Ein Satz reicht für eine ganze Szene.";
 
 /** Creator-Galerie der Produktseite: Figur wählen, Kartenstapel, alle Szenen zum Anklicken und darunter der Bilderring. */
 export const CreatorGallery = () => {
@@ -512,7 +512,7 @@ const Worlds = () => {
 // anchor: Verweise auf /#creator und /#welten führen hierher und zeigen gleich die passende Ansicht.
 const RESULTS = [
   { anchor: "creator", tab: "KI-Figuren", title: FIGURES_TITLE, text: "Jede Szene ist aus denselben Referenzbildern entstanden: anderer Ort, andere Kleidung, dasselbe Gesicht.", View: Figures },
-  { anchor: "welten", tab: "Freie Videos", title: FREE_TITLE, text: "Nicht jeder Inhalt braucht eine Figur. Du beschreibst die Szene, daraus entsteht das Video, auf Wunsch auch ein einzelnes Bild.", View: Worlds },
+  { anchor: "welten", tab: "Freie Videos", title: FREE_TITLE, text: "Du beschreibst, was zu sehen sein soll, und bekommst das Video dazu, ganz ohne Figur. Wenn du nur ein Bild brauchst, geht das auch.", View: Worlds },
 ] as const;
 
 export const StudioResults = () => {

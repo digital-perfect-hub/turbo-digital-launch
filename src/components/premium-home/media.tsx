@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { ArrowDown, Pause, Play } from "lucide-react";
 import { motion, useReducedMotion, type MotionValue } from "framer-motion";
 import type { Reel } from "./content";
@@ -354,8 +354,11 @@ const openAt = (reel: Reel, time: number) =>
 // So lange wartet das erste Fenster auf den Film. Kommt er bis dahin nicht in Gang, steht es trotzdem da.
 const PATIENCE = 3500;
 
-// Das Ladebild aus index.html liegt über der Seite, bis Einstellungen und Design da sind. Antwortet die Datenbank langsam, liefe der
-// Film darunter schon los und spränge bei der Übergabe: Er lädt deshalb sofort, startet aber erst, wenn das Ladebild weicht.
+// So lange bleibt der Einstieg hinter dem Text dunkel, wenn der Film noch lädt. Danach blendet sein Standbild ein.
+const GRACE = 700;
+
+// Das Ladebild aus index.html liegt über der Seite, bis Einstellungen und Design da sind. Der Film läuft darunter schon an, damit er bei
+// der Übergabe gleich da ist (ein Telefon lädt ihn erst, wenn er laufen soll), und beginnt dann von vorn. Anzeige und Fenster starten mit ihm.
 const bootGone = () => document.body.classList.contains("dp-app-ready") || document.getElementById("dp-app-boot") === null;
 const watchBoot = (notify: () => void) => {
   const observer = new MutationObserver(notify);
@@ -366,6 +369,14 @@ const useBootGone = () => useSyncExternalStore(watchBoot, bootGone, () => true);
 
 // Wo ein Film zuletzt stand: Wer die Seite wechselt und zurückkommt, sieht ihn dort weiterlaufen. Nur im Arbeitsspeicher.
 const lastSpot = new Map<string, number>();
+
+const seek = (node: HTMLVideoElement, time: number) => {
+  try {
+    node.currentTime = time;
+  } catch {
+    /* noch keine Metadaten: wird nach dem Laden nachgeholt */
+  }
+};
 
 /** Was die Bühne an Elemente weitergibt, die mit dem Film spielen (die Fenster im Hero). */
 export type StageState = {
@@ -382,8 +393,10 @@ export type StageState = {
  * content.ts). Es gibt nur ein Video-Element und keinen Wechsel zwischen Dateien; welches Kapitel gerade zu sehen ist, liest
  * die Anzeige aus der Abspielzeit. Die Auswahl springt im Film an die Stelle. Bei reduzierter Bewegung oder Datenspar-Modus
  * bleibt das erste Bild stehen; lehnt der Browser den Start ab, fährt das Standbild langsam, und die erste Berührung
- * startet den Film. Nach einem Seitenwechsel läuft er dort weiter, wo er war: Das Standbild gehört zum Anfang und bleibt dann
- * weg (is-resumed), das Bild blendet weich ein. Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
+ * startet den Film. Beim Laden steht zuerst nur der Text auf dunklem Grund, dann blendet der Film ein (is-lit), und zwar erst, wenn
+ * er läuft: Ein Standbild blitzt so nie auf. Es kommt nur, wenn der Film nicht darf, nicht soll oder zu lange braucht (GRACE).
+ * Nach einem Seitenwechsel läuft er dort weiter, wo er war: Das Standbild gehört zum Anfang und bleibt dann
+ * weg (is-resumed). Abspielen, Pause und die Kapitelwahl sind immer bedienbar. `children` liegt zwischen Film und
  * Abspielleiste und bekommt den Stand der Bühne; `onStage` meldet ihn an Elemente, die außerhalb der Bühne liegen. Steht ein
  * Fenster vor dem Film, tritt der Film zurück (is-held). `fade` blendet Kapitelsteuerung und Hinweis beim Scrollen aus. Über den
  * Kapiteln steht `own` und führt zu den Projekten: Was hier vorbeizieht, gehört uns.
@@ -415,9 +428,23 @@ export const FilmStage = ({ reel, own, note, fade, onStage, children }: { reel: 
     if (wanted) setArmed(true);
   }, [wanted]);
 
-  const running = useBootGone() && wanted && visible;
-  useAutoPlay(video, running && armed, armed);
+  const gone = useBootGone();
+  const running = gone && wanted && visible;
+  useAutoPlay(video, wanted && visible && armed, armed);
+  useLayoutEffect(() => {
+    const node = video.current;
+    if (gone && begin === 0 && node && node.currentTime > 0.5) seek(node, 0);
+  }, [gone, begin]);
   const blocked = useIsRefused(video);
+
+  const [stillReady, setStillReady] = useState(false);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!running || started) return;
+    const timer = window.setTimeout(() => setLate(true), GRACE);
+    return () => window.clearTimeout(timer);
+  }, [running, started]);
+  const lit = gone && (started || (stillReady && (blocked || (begin === 0 && (late || !wanted)))));
 
   // Lehnt der Browser den Start ab oder braucht der Film zu lange, kommt das erste Fenster ohne ihn und bleibt in dieser Runde stehen.
   useEffect(() => {
@@ -486,14 +513,6 @@ export const FilmStage = ({ reel, own, note, fade, onStage, children }: { reel: 
     onStage?.({ front, open, started });
   }, [onStage, front, open, started]);
 
-  const seek = (node: HTMLVideoElement, time: number) => {
-    try {
-      node.currentTime = time;
-    } catch {
-      /* noch keine Metadaten: wird nach dem Laden nachgeholt */
-    }
-  };
-
   const pick = (index: number) => {
     if (choice === false || !wanted) setMediaChoice(true);
     const node = video.current;
@@ -513,9 +532,21 @@ export const FilmStage = ({ reel, own, note, fade, onStage, children }: { reel: 
   const label = playing ? "Filme anhalten" : "Filme abspielen";
 
   return (
-    <div className={`pv-stage${blocked ? " is-blocked" : ""}${begin > 0 && !blocked ? ` is-resumed${started ? " is-running" : ""}` : ""}${open || films[front].full ? "" : " is-held"}`} ref={rootRef} role="group" aria-roledescription="Filmfolge" aria-label="Eigene Plattformen von Digital-Perfect">
+    <div className={`pv-stage${lit ? " is-lit" : ""}${blocked ? " is-blocked" : ""}${begin > 0 && !blocked ? " is-resumed" : ""}${open || films[front].full ? "" : " is-held"}`} ref={rootRef} role="group" aria-roledescription="Filmfolge" aria-label="Eigene Plattformen von Digital-Perfect">
       <div className="pv-stage__media" aria-hidden="true" style={{ "--deep": films[front].deep ?? 0 } as CSSProperties}>
-        <img className="pv-stage__poster" src={reel.poster} alt="" decoding="async" {...({ fetchpriority: "high" } as Record<string, string>)} />
+        <img
+          className="pv-stage__poster"
+          src={reel.poster}
+          alt=""
+          decoding="async"
+          onLoad={(event) => {
+            // Erst zeigen, wenn das Bild entpackt ist: Sonst blendet für einen Moment eine leere Fläche ein.
+            const ready = () => setStillReady(true);
+            const unpacked = event.currentTarget.decode?.();
+            if (unpacked) unpacked.then(ready, ready);
+            else ready();
+          }}
+        />
         <video
           ref={video}
           className="pv-stage__video"

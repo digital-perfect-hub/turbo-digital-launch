@@ -154,7 +154,7 @@ const PremiumNav = ({ brand, onPalette }: { brand: string; onPalette: () => void
 
 // Anfrageformular der Premium-Seiten. Es schreibt dieselben Felder in dieselbe Tabelle (`leads`) wie das
 // bestehende Kontaktformular, damit Admin-Bereich und Benachrichtigungen unverändert weiterlaufen.
-export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", interest, kicker = true }: { title?: string; interest?: string; kicker?: boolean }) => {
+export const PremiumContact = ({ title = "Erzähl uns, was du vorhast.", interest, kicker = true }: { title?: string; interest?: string; kicker?: boolean }) => {
   const { activeSiteId } = useSiteContext();
   const { toast } = useToast();
   const siteId = activeSiteId || DEFAULT_SITE_ID;
@@ -229,10 +229,10 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
         <Reveal className="pm-contact__lead">
           {kicker ? <p className="pm-kicker">Dein nächster Schritt</p> : null}
           <h2 id="pm-contact-title" className="pm-h2">{title}</h2>
-          <p className="pm-body">Software, Plattform, KI-Automatisierung, Website, Sichtbarkeit oder Creator Studio: Beschreib kurz, was du vorhast. Du erhältst eine persönliche Antwort mit einem konkreten nächsten Schritt.</p>
+          <p className="pm-body">Software, Plattform, KI-Automatisierung, Website, Sichtbarkeit oder Creator Studio: Ein paar Sätze reichen. Du bekommst eine persönliche Antwort mit einem konkreten nächsten Schritt.</p>
           <ul className="pm-contact__facts">
-            <li>Du sprichst direkt mit dem Gründer, nicht mit einem Vertriebsteam.</li>
-            <li>Projekte beginnen mit einem kostenlosen Erstgespräch.</li>
+            <li>Du sprichst direkt mit dem Gründer, ohne Vertriebsteam dazwischen.</li>
+            <li>Los geht es mit einem kostenlosen Erstgespräch.</li>
             <li>Wir arbeiten für Unternehmen und Selbstständige, nicht für Privatpersonen.</li>
             <li>Creator Studio ist in der Pilotphase, der Zugang läuft auf Anfrage.</li>
           </ul>
@@ -241,7 +241,7 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
           {sent ? (
             <div className="pm-form pm-form--done" role="status">
               <CheckCircle2 size={44} aria-hidden="true" />
-              <h3>Vielen Dank. Deine Anfrage ist eingegangen.</h3>
+              <h3>Danke, deine Anfrage ist angekommen.</h3>
               <p>Wir melden uns persönlich bei dir.</p>
             </div>
           ) : (
@@ -275,7 +275,7 @@ export const PremiumContact = ({ title = "Sprechen wir über dein Vorhaben.", in
               <label>
                 <span>Deine Nachricht</span>
                 <textarea required maxLength={4000} rows={5} aria-describedby="pm-form-hint" value={form.description} onChange={(e) => update("description", e.target.value)} />
-                <small id="pm-form-hint">Bei größeren Vorhaben hilft uns: Was soll das System leisten, was ist schon im Einsatz, und bis wann brauchst du es?</small>
+                <small id="pm-form-hint">Bei größeren Projekten hilft uns: Was soll das System können, was ist schon im Einsatz, und bis wann brauchst du es?</small>
               </label>
               {/* Kein Einwilligungstext: Die Datenschutzerklärung (Abschnitt 9.3) stützt die Bearbeitung der Anfrage auf vorvertragliche
                   Maßnahmen und berechtigtes Interesse (Art. 6 Abs. 1 lit. b und f DSGVO), nicht auf eine Einwilligung. Das Häkchen

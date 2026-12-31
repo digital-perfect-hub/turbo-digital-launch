@@ -170,7 +170,7 @@ export const Blueprint = () => {
             ) : null}
             <div className="pv-map__intro">
               <h3 id="pv-map-title">So hängt alles zusammen.</h3>
-              <p>Oben steht Digital-Perfect. Darunter hängen unsere Projekte, die Agenten, die mitarbeiten, und die Server, auf denen alles läuft. {roomy ? "Klick" : "Tippe"} auf einen Baustein, dann siehst du seine Verbindungen.</p>
+              <p>Ganz oben Digital-Perfect, darunter unsere Projekte, die Agenten, die mitarbeiten, und die Server, auf denen alles läuft. {roomy ? "Klick" : "Tippe"} auf einen Baustein, dann siehst du, womit er verbunden ist.</p>
             </div>
             <div className="pv-map__root">
               {button(HEAD_NODE, "head")}

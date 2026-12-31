@@ -40,15 +40,12 @@
         box-shadow: 0 0 36px rgba(255, 107, 44, 0.2);
       }
 
-      /* Eigene Startseite von Digital-Perfect: statt nur eines Ladekreises steht sofort das erste Bild des Hero-Films da, unter
-         demselben Verlauf wie auf der Seite (--shade in premium-v5.css). Danach kommt der Text des Einstiegs dazu (Skript unten). */
+      /* Eigene Startseite von Digital-Perfect: derselbe dunkle Grund wie im Einstieg der Seite, darauf steht nur sein Text (Skripte unten).
+         Kein Bild: Es stünde allein da, bis die Seite fertig ist. Der Film blendet erst ein, wenn er läuft (FilmStage in media.tsx). */
       html.dp-boot-home #dp-app-boot {
         align-items: flex-end;
         padding-bottom: 28px;
-        background:
-          var(--shade, none),
-          var(--dp-boot-poster) center / cover no-repeat,
-          #070b15;
+        background: #070b15;
       }
 
       /* Eine Systemschrift, sonst lädt schon der leere Ladekreis die Textschrift und nimmt dem Skript die Leitung weg. */
@@ -58,6 +55,9 @@
         border-width: 2px;
         box-shadow: none;
         font-family: system-ui, sans-serif;
+        /* Der Kreis kommt nur, wenn es länger dauert: Sonst blitzt er bei jedem schnellen Aufruf kurz auf. */
+        opacity: 0;
+        animation: dp-app-boot-spin 0.9s linear infinite, dp-app-boot-late 0.3s ease-out 1.2s forwards;
       }
 
       body.dp-app-ready #dp-app-boot {
@@ -71,12 +71,20 @@
           transform: rotate(360deg);
         }
       }
+
+      @keyframes dp-app-boot-late {
+        to {
+          opacity: 1;
+        }
+      }
     </style>
     <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <!-- Schrift der Überschrift: Der Bau trägt hier die richtige Adresse ein, geladen wird sie nur auf der eigenen Startseite (Skript unten). -->
+    <link id="dp-boot-font" rel="dp-font" href="/src/assets/fonts/big-shoulders-display-latin.woff2" />
     <script>
-      // Eigene Adressen von Digital-Perfect (gleiche Liste wie HOME_HOSTNAMES in src/lib/site.ts): Das erste Bild des Hero-Films
-      // (gleiche Dateien wie die Standbilder von HERO_WIDE und HERO_TALL in content.ts) wird geholt, bevor das Skript der Seite da ist, und
-      // steht im Ladebild. Mandanten-Adressen bleiben unberührt.
+      // Eigene Adressen von Digital-Perfect (gleiche Liste wie HOME_HOSTNAMES in src/lib/site.ts): Einstellungen, Design und das Standbild
+      // des Hero-Films werden geholt, bevor das Skript der Seite da ist, und der Text des Einstiegs steht schon im Ladebild.
+      // Mandanten-Adressen bleiben unberührt.
       (function () {
         var host = location.hostname.replace(/^www\./, "");
         var home = host === "digital-perfect.com" || host === "preview.digital-perfect.com" || host === "localhost" || host === "127.0.0.1";
@@ -102,14 +110,23 @@
           };
         }
         if (location.pathname !== "/" || /[?&]design=classic/.test(location.search)) return;
+        // Standbild des Hero-Films (gleiche Dateien wie bei HERO_WIDE und HERO_TALL in content.ts), nachrangig: Gebraucht wird es nur, wenn
+        // der Browser den Film nicht von selbst startet.
         var poster = "/media/studio/" + (window.matchMedia("(min-width: 900px)").matches ? "hero-film-v4-quer" : "hero-film-v4-hoch") + ".webp";
-        var link = document.createElement("link");
-        link.rel = "preload";
-        link.as = "image";
-        link.href = poster;
-        link.setAttribute("fetchpriority", "high");
-        document.head.appendChild(link);
-        document.documentElement.style.setProperty("--dp-boot-poster", "url(" + poster + ")");
+        var preload = function (href, kind) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.setAttribute("as", kind);
+          if (kind === "font") {
+            link.type = "font/woff2";
+            link.crossOrigin = "anonymous";
+          } else link.setAttribute("fetchpriority", "low");
+          link.href = href;
+          document.head.appendChild(link);
+        };
+        var font = document.getElementById("dp-boot-font");
+        if (font) preload(font.href, "font");
+        preload(poster, "image");
         document.documentElement.classList.add("dp-boot-home");
         // Erster Besuch: Gleich kommt der Cookie-Hinweis. Auf kleinen Bildschirmen steht der Text deshalb von Anfang an über ihm
         // (premium-v5.css, Hero.tsx nimmt die Klasse nach der Entscheidung weg).
@@ -118,9 +135,8 @@
         } catch (error) {
           /* Speicher gesperrt: Der Text steht an seinem gewohnten Platz. */
         }
-        // Dazu der Text des Einstiegs (derselbe wie in HeroCopy.tsx, src/test/boot-hero.test.tsx vergleicht beide): Er ist damit
-        // zu lesen, bevor das Skript der Seite geladen ist. Er wartet auf die Einstellungen, denn im Wartungsmodus sehen Besucher
-        // die Seite nicht; Vorschau und lokaler Rechner zeigen sie immer (isReviewHost in App.tsx).
+        // Der Text des Einstiegs (derselbe wie in HeroCopy.tsx, src/test/boot-hero.test.tsx vergleicht beide): Er ist damit zu lesen,
+        // bevor das Skript der Seite geladen ist.
         var copy = [
           '<div class="pm pv-boot"><div class="pv-hero"><div class="pm-wrap pv-hero__copy">',
           '<p class="pm-eyebrow"><span><span class="pv-more">Digital-Perfect · </span>Software, Webdesign, KI und SEO aus Linz</span></p>',
@@ -128,29 +144,40 @@
           '<span class="pm-line"><span>Wir entwickeln.</span></span>',
           '<span class="pm-line"><span>Wir automatisieren.</span></span>',
           '<span class="pm-line pm-line--accent"><span>Wir verbinden digitale Systeme</span></span></p>',
-          '<p class="pm-lead"><span class="pv-more">Digital-Perfect entwickelt individuelle Software, Apps, <span class="pv-word">KI-Automatisierungen</span> und digitale ',
-          'Plattformen, von der Idee bis zum laufenden Betrieb. Unsere eigenen Plattformen zeigen, wie wir arbeiten.</span>',
-          '<span class="pv-less">Individuelle Software, Apps, <span class="pv-word">KI-Automatisierung</span> und digitale Plattformen. Unsere eigenen zeigen, wie wir arbeiten.</span></p>',
+          '<p class="pm-lead"><span class="pv-more">Individuelle Software, Apps, <span class="pv-word">KI-Automatisierungen</span> und digitale ',
+          'Plattformen, von der ersten Idee bis zum laufenden Betrieb. Unsere eigenen laufen schon, schau sie dir an.</span>',
+          '<span class="pv-less">Individuelle Software, Apps, <span class="pv-word">KI-Automatisierung</span> und digitale Plattformen. Unsere eigenen laufen schon, schau sie dir an.</span></p>',
           '<div class="pm-cta"><span class="pm-btn">Projekt besprechen </span><span class="pm-btn pm-btn--ghost"><span>',
           '<span class="pv-more">Unsere </span>Projekte entdecken</span></span></div>',
           '<ul class="pv-quick"><li><b>10</b>Jahre Erfahrung</li><li><b>5,0</b>Sterne, 24 Google-Bewertungen</li><li><b>1</b>Ansprechpartner</li></ul>',
           "</div></div></div>",
         ].join("");
-        var settings = window.__dpBoot && window.__dpBoot.settings;
-        if (!settings) return;
-        settings.then(function (rows) {
-          var closed = rows.some(function (row) {
-            return row.key === "is_maintenance_mode" && /^(true|1|yes|on)$/i.test(String(row.value).trim());
-          });
-          if (closed && host === "digital-perfect.com") return;
-          // Erst das Bild, ein Bild später der Text: Gemeinsam käme beides am langsamen Telefon gut 0,2 Sekunden später.
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              var boot = document.getElementById("dp-app-boot");
-              if (boot && !document.body.classList.contains("dp-app-ready")) boot.innerHTML = copy;
+        var show = function () {
+          var boot = document.getElementById("dp-app-boot");
+          if (boot && !document.body.classList.contains("dp-app-ready")) boot.innerHTML = copy;
+        };
+        // Vorschau und lokaler Rechner zeigen die Seite immer (isReviewHost in App.tsx): Dort kommt der Text sofort. Auf der
+        // öffentlichen Adresse wartet er auf die Einstellungen, denn im Wartungsmodus sehen Besucher die Seite nicht.
+        var open = Promise.resolve();
+        if (host === "digital-perfect.com") {
+          open = (window.__dpBoot ? window.__dpBoot.settings : Promise.reject()).then(function (rows) {
+            var closed = rows.some(function (row) {
+              return row.key === "is_maintenance_mode" && /^(true|1|yes|on)$/i.test(String(row.value).trim());
             });
+            if (closed) throw new Error("Wartung");
           });
-        }).catch(function () {});
+          open.catch(function () {});
+        }
+        // Aufgerufen direkt hinter dem Ladebild, da ist das Stylesheet schon da. Der Text kommt erst mit der richtigen Schrift, sonst
+        // steht die Überschrift kurz in einer Ersatzschrift und springt um. Nach 0,8 Sekunden kommt er auch ohne sie.
+        window.__dpBootText = function () {
+          var ready = new Promise(function (done) {
+            setTimeout(done, 800);
+            if (document.fonts && document.fonts.load) document.fonts.load("800 40px 'Big Shoulders Display'").then(done, done);
+            else done();
+          });
+          Promise.all([open, ready]).then(show, function () {});
+        };
       })();
     </script>
     <meta
@@ -170,6 +197,9 @@
 
   <body>
     <div id="dp-app-boot" aria-hidden="true"></div>
+    <script>
+      if (window.__dpBootText) window.__dpBootText();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

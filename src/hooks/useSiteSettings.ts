@@ -296,9 +296,9 @@ export const defaultTestimonials: TestimonialItem[] = [
     text: "Digital-Perfect betreut uns seit mehreren Monaten im Bereich Webdesign & SEO – modern, effizient und klar ergebnisorientiert. Wir sind sehr zufrieden und würden jederzeit wieder beauftragen.",
   },
   {
-    name: "Stephanie Eisenhuber",
-    role: "KRAFTSTAMM",
-    text: "Wir werden seit über 1,5 Jahren von Markus betreut und sind zu 100 Prozent zufrieden. Unser altes Design war fehlerhaft, langsam und hat trotz hoher Kosten keinerlei Bestellungen gebracht.",
+    name: "Gregor",
+    role: "SEO",
+    text: "Ich bin absolut begeistert von der Zusammenarbeit mit digital-perfect.com! Die SEO-Optimierung wurde auf höchstem Niveau umgesetzt und hat meine Erwartungen sogar übertroffen. Schon nach kurzer Zeit waren deutliche Verbesserungen sichtbar – sowohl bei der Sichtbarkeit als auch bei der Performance meiner Website. …",
   },
   {
     name: "Firmenkunde",

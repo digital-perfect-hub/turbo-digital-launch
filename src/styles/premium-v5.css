@@ -37,7 +37,7 @@
    Einstiegs, --text die des Textblocks unten: Danach richten sich am Telefon der Verlauf und die Größe der Fenster. */
 .pv-flight, .pv-hero, #dp-app-boot {
   --vh: 100vh; --hero: max(660px, var(--vh)); --text: calc(302px + clamp(0px, calc((var(--vh) - 740px) * 100), 82px));
-  /* Verlauf über dem Film. Das Ladebild (index.html) legt denselben über das Standbild: Beim Wechsel springt die Helligkeit nicht. */
+  /* Verlauf über dem Film. */
   --shade: linear-gradient(180deg, rgba(7, 11, 21, 0.8) 0, rgba(7, 11, 21, 0.56) 96px, rgba(7, 11, 21, 0.1) 176px, transparent 250px), linear-gradient(0deg, #070b15 0, rgba(7, 11, 21, 0.94) calc(var(--text) - 96px), rgba(7, 11, 21, 0.8) calc(var(--text) - 28px), rgba(7, 11, 21, 0.4) calc(var(--text) + 44px), rgba(7, 11, 21, 0.1) calc(var(--text) + 136px), rgba(7, 11, 21, 0.05) 100%);
 }
 .pv-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: var(--hero); overflow: clip; background: #070b15; }
@@ -45,11 +45,16 @@
 .pv-hero__film { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
 .pv-stage, .pv-stage__media { position: absolute; inset: 0; }
 .pv-stage__poster, .pv-stage__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.pv-stage__video { z-index: 1; }
+/* Zuerst steht nur der Text auf dunklem Grund, dann blendet der Film dahinter ein (is-lit in media.tsx). */
+.pv-stage__media { opacity: 0; transition: opacity 0.9s ease-out; }
+.pv-stage.is-lit .pv-stage__media { opacity: 1; }
+/* Startet der Browser den Film nicht, fährt das Standbild langsam. Mit der ersten Berührung blendet der Film darüber ein, das Standbild
+   hält dabei an, statt zurückzuspringen. */
+.pv-stage__poster { animation: pm-kenburns 14s ease-in-out infinite alternate paused; }
+.pv-stage.is-blocked .pv-stage__poster { animation-play-state: running; }
+.pv-stage__video { z-index: 1; transition: opacity 0.6s ease-out; }
 .pv-stage.is-blocked .pv-stage__video { opacity: 0; }
-.pv-stage.is-resumed .pv-stage__poster, .pv-stage.is-resumed .pv-stage__video { opacity: 0; }
-.pv-stage.is-resumed.is-running .pv-stage__video { opacity: 1; transition: opacity 0.6s ease-out; }
-.pv-stage.is-blocked .pv-stage__poster { animation: pm-kenburns 14s ease-in-out infinite alternate; }
+.pv-stage.is-resumed .pv-stage__poster { opacity: 0; }
 .pv-stage__media::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--shade); }
 /* Steht ein Fenster vor dem Film, tritt der Film zurück: Der Blick hat immer nur ein Ziel. */
 .pv-stage__dim { position: absolute; inset: 0; z-index: 2; background: #070b15; opacity: 0; transition: opacity 0.9s ease-in-out; }
@@ -79,8 +84,9 @@
 .pv-hero__copy > * { pointer-events: auto; }
 .pv-h1 { margin-bottom: 18px; font-size: clamp(3rem, 14vw, 7.4rem); text-shadow: 0 2px 40px rgba(7, 11, 21, 0.55); }
 .pv-h1 .pm-line--accent { font-size: 0.56em; letter-spacing: 0.02em; padding-top: 0.2em; -webkit-text-stroke-width: 1.2px; }
-/* Der Text steht schon im Ladebild (index.html). Kommt die Seite dazu, läuft die Einblendung der Überschrift dort weiter, wo sie ist. */
+/* Der Text steht schon im Ladebild (index.html). Kommt die Seite dazu, steht er dort an derselben Stelle: Die Überschrift fährt nicht ein. */
 .pm.pv-boot { position: absolute; inset: 0; min-height: 0; background: none; }
+.pm.pv-boot::before { content: none; }
 .pv-boot .pv-hero { background: none; }
 .pv-boot .pm-cta { visibility: hidden; }
 /* Im Ladebild lädt nur die Schrift der Überschrift. Absatz und kleine Zeile stehen bis zur Übergabe in gleich breiten Ersatzschriften,
@@ -89,9 +95,7 @@
 .pv-boot { --pm-mono: "Mono Ersatz", Menlo, "Roboto Mono", monospace; --pm-body: "Inter Ersatz", system-ui, sans-serif; }
 /* Etwas weiterer Schatten als auf der Seite: Der Browser zählt denselben Absatz dort sonst als neues, größeres Element. */
 .pv-boot .pv-hero .pm-lead { font-family: var(--pm-body); text-shadow: 0 1px 24px rgba(7, 11, 21, 0.8); }
-.pv-h1 .pm-line > span { animation-delay: var(--rise, 0s); }
-.pv-h1 .pm-line:nth-child(2) > span { animation-delay: calc(0.12s + var(--rise, 0s)); }
-.pv-h1 .pm-line:nth-child(3) > span { animation-delay: calc(0.24s + var(--rise, 0s)); }
+.pv-h1 .pm-line > span { animation: none; }
 /* Am Telefon steht eine kürzere Fassung, der volle Text ab 640 px. Auf niedrigen Bildschirmen weicht der Absatz den Fenstern. */
 .pv-more { display: none; }
 .pv-word { white-space: nowrap; }
@@ -120,6 +124,11 @@ html.dp-ask .pv-hero__copy { translate: 0 calc(-1 * var(--lift, 0px)); }
   html.dp-ask .pv-hero .pv-sys { opacity: 0; }
   html.dp-ask .pv-stage.is-held .pv-stage__dim { opacity: 0; }
   .pv-hero .pv-sys { transition: opacity 0.6s ease-in-out; }
+}
+/* Auf höheren Telefonen passt die Überschrift über den Hinweis, der Absatz darunter nur halb: Er kommt erst nach der Entscheidung. */
+@media (max-width: 639px) and (min-height: 741px) {
+  .pv-hero .pm-lead { transition: opacity 0.5s ease-out; }
+  html.dp-ask .pv-hero .pm-lead { opacity: 0; }
 }
 /* Bedienung und kleine Zeilen kommen beim Aufbau weich dazu, statt nach dem Ladebild aufzuspringen. */
 .pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta { animation: pv-soft 0.7s ease-out backwards; }
@@ -154,7 +163,7 @@ html.dp-boot-home body:not(.dp-app-ready) :is(.pv-stage__hud, .pv-stage__note, .
 @media (min-width: 900px) {
   /* --hud: Breite der Abspielleiste, --edge: Abstand zum rechten Rand. Leiste, Fenster und Text richten sich danach. */
   .pv-flight, .pv-hero { --hud: min(43vw, 620px); --edge: max(var(--pm-gutter), calc((100% - 1320px) / 2)); --hero: max(720px, var(--vh)); }
-  .pv-hero, #dp-app-boot { --shade: linear-gradient(90deg, rgba(7, 11, 21, 0.93) 0%, rgba(7, 11, 21, 0.78) 30%, rgba(7, 11, 21, 0.6) 47%, rgba(7, 11, 21, 0.14) 62%, rgba(7, 11, 21, 0.1) 100%), linear-gradient(180deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0) 22%, rgba(7, 11, 21, 0) 58%, rgba(7, 11, 21, 0.92) 100%); }
+  .pv-hero { --shade: linear-gradient(90deg, rgba(7, 11, 21, 0.93) 0%, rgba(7, 11, 21, 0.78) 30%, rgba(7, 11, 21, 0.6) 47%, rgba(7, 11, 21, 0.14) 62%, rgba(7, 11, 21, 0.1) 100%), linear-gradient(180deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0) 22%, rgba(7, 11, 21, 0) 58%, rgba(7, 11, 21, 0.92) 100%); }
   /* Helle Szenen (Wasserfall, Polarlicht) werden hinter dem Text zusätzlich abgedunkelt, siehe `deep` in content.ts. */
   .pv-stage__media::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgba(7, 11, 21, 0.7) 0, rgba(7, 11, 21, 0.66) 40%, transparent 64%); opacity: var(--deep, 0); transition: opacity 0.9s ease-in-out; }
   .pv-stage__hud { top: auto; bottom: 50px; left: auto; right: var(--edge); width: var(--hud); align-items: end; gap: 14px 16px; }
@@ -250,7 +259,7 @@ html.dp-boot-home body:not(.dp-app-ready) :is(.pv-stage__hud, .pv-stage__note, .
   .pv-sys__back { display: block; position: absolute; inset: 1px; border-radius: calc(var(--round) * var(--u)); background: linear-gradient(90deg, #26365f, #0b1224 40%); box-shadow: 0 calc(70 * var(--u)) calc(90 * var(--u)) calc(-40 * var(--u)) rgba(0, 0, 0, 0.9), 0 calc(24 * var(--u)) calc(50 * var(--u)) calc(-18 * var(--u)) rgba(0, 0, 0, 0.7); transform: translateZ(calc(-13 * var(--u))); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pv-sys__win, .pv-sys__win.is-here, .pv-sys__look, .pv-stage__dim, .pv-hero__copy { transition: none; }
+  .pv-sys__win, .pv-sys__win.is-here, .pv-sys__look, .pv-stage__media, .pv-stage__video, .pv-stage__dim, .pv-hero__copy { transition: none; }
   .pv-stage__hud, .pv-stage__note, .pv-hero .pm-cta { animation: none; }
 }
 
@@ -511,7 +520,7 @@ html.dp-boot-home body:not(.dp-app-ready) :is(.pv-stage__hud, .pv-stage__note, .
 .pv-founder .pm-founder__photo img { box-shadow: 0 60px 120px -50px rgba(56, 104, 255, 0.5); }
 
 @media (prefers-reduced-motion: reduce) {
-  .pv-stage.is-blocked .pv-stage__poster, .pv-world__prompt i, .pv-step__timer { animation: none; }
+  .pv-stage__poster, .pv-world__prompt i, .pv-step__timer { animation: none; }
 }
 
 /* ───── Feinschliff (12.11.2026) ───── */

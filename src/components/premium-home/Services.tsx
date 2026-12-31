@@ -60,12 +60,12 @@ export const Services = () => (
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
-          <h2 id="pm-services-title" className="pm-h2">Was wir entwickeln.</h2>
+          <h2 id="pm-services-title" className="pm-h2">Was wir für dich bauen.</h2>
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            Wir planen und entwickeln digitale Projekte für Unternehmen, vom ersten Konzept bis zum laufenden Betrieb. Jeder Bereich
-            lässt sich einzeln beauftragen, und bei größeren Vorhaben greifen sie ineinander.
+            Vier Bereiche, und du kannst jeden einzeln beauftragen. Bei größeren Projekten greifen sie ineinander, und du hast trotzdem
+            nur einen Ansprechpartner.
           </p>
           <Link className="pm-textlink" to="/leistungen">Alle Leistungen im Überblick <ArrowRight size={16} aria-hidden="true" /></Link>
         </Reveal>

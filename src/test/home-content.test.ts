@@ -3,8 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as content from "@/components/premium-home/content";
 import { PREMIUM_PAGES } from "@/components/premium-home/pages";
+import { defaultTestimonials } from "@/hooks/useSiteSettings";
 
-const { AUTOMATIONS, AUTO_STATIONS, CLIENT_PROJECTS, FIELDS, GROUPS, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PRODUCTION, PROJECTS, SYSTEM_NODES } = content;
+const { AUTOMATIONS, AUTO_STATIONS, CLIENT_PROJECTS, FIELDS, GROUPS, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PRODUCTION, PROJECTS, SYSTEM_NODES, voicesOf } = content;
 
 // Alle Medienpfade, die irgendwo in den Inhalten stehen, auch in verschachtelten Listen.
 const mediaPaths = (value: unknown, found = new Set<string>()): Set<string> => {
@@ -77,13 +78,51 @@ describe("Inhalte der Startseite", () => {
     expect(OWN_PLATFORMS.length + CLIENT_PROJECTS.length).toBeGreaterThan(7);
   });
 
-  it("zeigt je Automatisierung einen Schritt pro Station und echte Ergebnisse", () => {
-    expect(AUTOMATIONS.map((item) => item.key)).toEqual(["facebook", "pinterest"]);
-    AUTOMATIONS.forEach((item) => {
+  it("verlinkt keinen Shop, der noch geschlossen ist, und sagt es dazu", () => {
+    const shop = PROJECTS.find((project) => project.id === "mm-pools");
+    expect(shop?.href).toBeUndefined();
+    expect(shop?.soon).toMatch(/in Kürze/);
+    PROJECTS.filter((project) => project.soon).forEach((project) => expect(project.href).toBeUndefined());
+  });
+
+  it("zeigt je Automatisierung einen Schritt pro Station und einen Beispieltag, der zur genannten Zahl passt", () => {
+    const [facebook, pinterest] = AUTOMATIONS;
+    expect([facebook.key, pinterest.key]).toEqual(["facebook", "pinterest"]);
+    [facebook, pinterest].forEach((item) => {
       expect(item.steps).toHaveLength(AUTO_STATIONS.length);
-      expect(item.results.length).toBeGreaterThan(2);
-      item.results.forEach((result) => expect(result.when).toMatch(/^\d{2}\.\d{2}\.\d{4}/));
+      expect([...item.day.times]).toEqual([...item.day.times].sort((a, b) => a - b));
+      item.day.times.forEach((time) => expect(time > 0 && time < 24).toBe(true));
     });
+    expect(facebook.day.times).toEqual([11, 17, 20]);
+    expect(pinterest.rhythm).toBe("12 bis 18 Pins am Tag, pro Account");
+    expect(pinterest.day.times.length).toBeGreaterThanOrEqual(12);
+    expect(pinterest.day.times.length).toBeLessThanOrEqual(18);
+  });
+
+  it("verrät bei den Postern keine Nische und keine Seite, für die sie arbeiten", () => {
+    const posters = SYSTEM_NODES.filter((node) => ["facebook", "pinterest"].includes(node.id));
+    expect(posters).toHaveLength(2);
+    expect(JSON.stringify([AUTOMATIONS, posters])).not.toMatch(/hund|pudel|\btier|rasse|katze/i);
+    expect(JSON.stringify(PROJECTS)).not.toMatch(/poster|facebook|pinterest/i);
+    SYSTEM_NODES.filter((node) => PROJECTS.some((project) => project.id === node.id)).forEach((node) => {
+      expect(node.links).not.toContain("facebook");
+      expect(node.links).not.toContain("pinterest");
+      expect(node.text).not.toMatch(/poster/i);
+    });
+  });
+
+  it("zeigt Kundenstimmen im Wortlaut der Google-Bewertungen und ersetzt die von Kraftstamm", () => {
+    const [replaced, original] = voicesOf([
+      { name: "Marcel D.", role: "KRAFTSTAMM", text: "Wir werden seit über 1,5 Jahren von Markus betreut und sind zufrieden." },
+      { name: "Renate G.", role: "Webentwicklung", text: "Habe eine SEO-Optimierung sowie Shopify-Shop-Erstellung gekauft." },
+    ]);
+    expect(replaced).toMatchObject({ name: "Gregor", role: "SEO" });
+    expect(replaced.text).toMatch(/^Ich bin absolut begeistert/);
+    expect(original.name).toBe("Renate G.");
+    expect(original.text).toContain("Wahnsinn bin sehr zufrieden :) hier ist ein Profi am Werk.");
+    const all = voicesOf(defaultTestimonials);
+    expect(all).toHaveLength(5);
+    expect(JSON.stringify([all, defaultTestimonials])).not.toMatch(/Eisenhuber|kraftstamm|Marcel D/i);
   });
 
   it("verbindet in der Aufbau-Grafik nur Bausteine, die es gibt, und hängt jedes Projekt an Digital-Perfect", () => {

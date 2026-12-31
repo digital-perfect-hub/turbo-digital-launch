@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSiteContext } from "@/context/SiteContext";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { DEFAULT_SITE_ID } from "@/lib/site";
-import { FOUNDER, GOOGLE_PROFILE, VOICE_LABELS, WAYS } from "./content";
+import { FOUNDER, GOOGLE_PROFILE, WAYS, voicesOf } from "./content";
 import "@/styles/premium-stage.css";
 
 // Prüfansicht für ein echtes Gerät, nur mit ?videotest in der Adresse geladen.
@@ -32,8 +32,8 @@ const StudioChapter = () => (
         </Reveal>
         <Reveal delay={0.08}>
           <p className="pm-body">
-            Du entwickelst eine KI-Figur, die in jeder Szene wiedererkennbar bleibt, erstellst mit ihr Bilder und Videos, mischst freie
-            Szenen dazu, und das Studio schneidet alles zu einem fertigen Video. Es läuft im Browser und ist derzeit in der Pilotphase.
+            Du baust dir eine KI-Figur, die in jeder Szene wiedererkennbar bleibt. Mit ihr machst du Bilder und Videos, mischst freie Szenen
+            dazu, und das Studio schneidet daraus das fertige Video. Es läuft im Browser und ist gerade in der Pilotphase.
           </p>
           <div className="pm-cta">
             <a className="pm-btn" href="#kontakt" onClick={() => requestInterest("Creator Studio: Pilotzugang")}>
@@ -85,7 +85,7 @@ const CurrentCost = () => (
   </section>
 );
 
-// Bewertungen aus dem Google-Unternehmensprofil: nur die Summe mit Datum und der Verweis auf das Profil, keine Zitate.
+// Bewertungen aus dem Google-Unternehmensprofil: die Summe mit Datum und der Verweis auf das Profil.
 export const TrustCard = () => (
   <a className="pm-figure pv-trust" href={GOOGLE_PROFILE.url} target="_blank" rel="noopener noreferrer">
     <span className="pv-trust__stars" aria-hidden="true">
@@ -102,18 +102,7 @@ export const TrustCard = () => (
 export const OWN_PLATFORMS_TEXT = "Hier sind wir Entwickler und Betreiber zugleich. Die Plattformen belegen unsere technische Bandbreite: Datenbanken, redaktionelle Systeme, Automatisierung und KI.";
 export const CLIENTS_TEXT = "Für Kunden arbeiten wir an Software, Websites, Onlineshops und Sichtbarkeit. Alle Google-Bewertungen stehen öffentlich in unserem Unternehmensprofil.";
 
-type Voice = { name: string; role: string; text: string };
-
-const toVoices = (entries: unknown): Voice[] =>
-  (Array.isArray(entries) ? entries : []).flatMap((entry) => {
-    const item = (entry ?? {}) as Record<string, unknown>;
-    const pick = (key: string) => (typeof item[key] === "string" ? (item[key] as string).trim() : "");
-    const name = pick("name");
-    const text = pick("quote") || pick("text") || pick("content");
-    const role = [pick("role"), pick("company")].filter(Boolean).join(", ");
-    const label = VOICE_LABELS.find((entry) => text.startsWith(entry.starts));
-    return name && text ? [{ name: label?.name ?? name, role: label?.role ?? role, text }] : [];
-  });
+const VOICES_TEXT = "Die Stimmen hier stammen aus unserem Google-Profil und sind zum Teil gekürzt. Die übrigen kannst du dort nachlesen.";
 
 // Kundenstimmen aus der Verwaltung der Website, in derselben Rangfolge wie auf der bisherigen Startseite: zuerst die sichtbaren
 // Einträge des Bereichs „Testimonials“, sonst die Kundenstimmen aus den Einstellungen (home_testimonials, Voreinstellung in
@@ -125,15 +114,15 @@ export const ClientVoices = ({ lead }: { lead?: ReactNode }) => {
   const { data: rows = [] } = useQuery({
     queryKey: ["premium-testimonials", siteId],
     queryFn: async (): Promise<unknown[]> => {
-      // Ohne die erzeugten Tabellentypen abgefragt: Die Zeilen werden unten ohnehin Feld für Feld geprüft (toVoices).
+      // Ohne die erzeugten Tabellentypen abgefragt: Die Zeilen werden unten ohnehin Feld für Feld geprüft (voicesOf).
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data, error } = await (supabase as any).from("testimonials").select("*").eq("site_id", siteId).eq("is_visible", true).order("sort_order", { ascending: true });
       if (error) throw error;
       return (data as unknown[] | null) ?? [];
     },
   });
-  const managed = toVoices(rows);
-  const voices = managed.length > 0 ? managed : toVoices(getJsonSetting<unknown>("home_testimonials", []));
+  const managed = voicesOf(rows);
+  const voices = managed.length > 0 ? managed : voicesOf(getJsonSetting<unknown>("home_testimonials", []));
   if (voices.length === 0 && !lead) return null;
   return (
     <ul className="pm-tiles pv-voices" aria-label="Kundenstimmen">
@@ -161,10 +150,10 @@ const VoicesSection = () => (
     <div className="pm-wrap">
       <div className="pv-head">
         <Reveal>
-          <h2 id="pm-clients-title" className="pm-h2">Was Kunden über die Zusammenarbeit sagen.</h2>
+          <h2 id="pm-clients-title" className="pm-h2">Das sagen unsere Kunden.</h2>
         </Reveal>
         <Reveal delay={0.08}>
-          <p className="pm-body">{CLIENTS_TEXT}</p>
+          <p className="pm-body">{VOICES_TEXT}</p>
         </Reveal>
       </div>
       <ClientVoices lead={<TrustCard />} />

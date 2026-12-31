@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3 } from "lucide-react";
 import { requestInterest } from "./AppShell";
 import { Blueprint } from "./Blueprint";
 import { Reveal, useInViewOnce } from "./motion";
@@ -102,7 +102,9 @@ const Visit = ({ project }: { project: Project }) => {
   return (
     <div className="pv-pan__links">
       <a className="pm-btn" href="#kontakt" onClick={() => requestInterest(project.interest)}>{own ? "Pilotzugang anfragen" : "Ähnliches Projekt besprechen"}</a>
-      {!project.href ? null : project.href.startsWith("/") ? (
+      {!project.href ? (
+        project.soon ? <span className="pv-soon"><Clock3 size={16} aria-hidden="true" /> {project.soon}</span> : null
+      ) : project.href.startsWith("/") ? (
         <Link className="pv-site" to={project.href}>Mehr über {project.name} <ArrowRight size={16} aria-hidden="true" /></Link>
       ) : (
         <a className="pv-site" href={project.href} target="_blank" rel="noopener noreferrer">{project.host} <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -203,10 +205,10 @@ export const Platforms = memo((props: Props) => (
   <section id="projekte" className="pv-plat" aria-labelledby="pm-projects-title">
     <div className="pm-wrap pv-plat__head">
       <Reveal>
-        <h2 id="pm-projects-title" className="pm-h2">Unser Portfolio: gebaut, betrieben, überprüfbar.</h2>
+        <h2 id="pm-projects-title" className="pm-h2">Unser Portfolio. Klick dich durch.</h2>
         <p className="pm-body">
-          Unser Hauptprojekt ist Creator Studio, es hängt direkt an <span className="pv-keep">Digital-Perfect.</span> Daneben stehen weitere
-          eigene Plattformen und eine Auswahl unserer Kundenprojekte.
+          Ganz vorn steht Creator Studio, das Hauptprojekt von <span className="pv-keep">Digital-Perfect.</span> Danach kommen unsere anderen
+          eigenen Plattformen und ein paar Kundenprojekte.
         </p>
         <Link className="pm-textlink" to="/projekte">Alle Referenzen im Detail <ArrowRight size={16} aria-hidden="true" /></Link>
       </Reveal>

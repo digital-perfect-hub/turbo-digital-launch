@@ -247,7 +247,7 @@ export const StudioDemo = ({ calm = false }: { calm?: boolean }) => {
   );
 };
 
-export const STEPS_NOTE = "Vereinfachte Darstellung der Oberfläche. Bilder und Clips sind echte Ergebnisse aus Creator Studio, zusammengesetzt mit seiner Schnittfunktion.";
+export const STEPS_NOTE = "Die Oberfläche ist vereinfacht dargestellt. Bilder und Clips sind echte Ergebnisse aus Creator Studio, und geschnitten hat sie das Studio selbst.";
 
 /** Eigener Abschnitt mit den Vorführungen, für die Seite „Creator Studio“. */
 export const StudioSteps = ({ id }: { id: string }) => (

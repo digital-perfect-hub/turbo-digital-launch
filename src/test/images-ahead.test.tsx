@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Automations } from "@/components/premium-home/Automations";
 import { StudioDemo } from "@/components/premium-home/StudioSteps";
 
-// Vorführungen und Poster zeigen ihre Bilder erst nach einem Klick. Was nicht vorab geholt wird, fehlt beim ersten Öffnen kurz:
+// Die Vorführungen zeigen ihre Bilder erst nach einem Klick. Was nicht vorab geholt wird, fehlt beim ersten Öffnen kurz:
 // Dann stehen dort leere Felder. Neue Bilder in einer Vorführung gehören deshalb auch in die Liste, die vorab geladen wird.
 
 const fetched = new Set<string>();
@@ -48,12 +48,11 @@ describe("Bilder hinter einem Klick", () => {
     expect([...new Set(later)].filter((src) => !first.includes(src) && !fetched.has(src))).toEqual([]);
   });
 
-  it("Ergebnisse des Pinterest-Posters", () => {
+  it("Poster kommen ohne Bilder aus, sie würden das Thema verraten", () => {
     const { container, getByText } = render(<Automations />);
-    const first = shown(container);
+    expect(shown(container)).toEqual([]);
     fireEvent.click(getByText("Pinterest-Poster"));
-    const later = shown(container).filter((src) => !first.includes(src));
-    expect(later).toHaveLength(6);
-    expect(later.filter((src) => !fetched.has(src))).toEqual([]);
+    expect(shown(container)).toEqual([]);
+    expect(container.querySelectorAll(".pv-day__lane--pinterest :is(i, s)").length).toBeGreaterThan(11);
   });
 });

@@ -52,6 +52,8 @@
 .pv-pan__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: auto; padding-top: 24px; }
 .pv-site { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 600 15.5px/1.2 var(--pm-body); color: var(--pm-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; transition: color 0.2s; }
 .pv-site:hover { color: var(--pm-orange-hi); }
+/* Steht statt des Verweises, solange eine Seite noch nicht offen ist. */
+.pv-soon { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 600 15.5px/1.2 var(--pm-body); color: #c6d0e4; }
 
 /* Was umgesetzt ist, dazu Anteil und Technik. */
 .pv-built { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
@@ -289,30 +291,55 @@
 .pv-run__line b { position: absolute; left: 50%; top: calc(var(--at) * 100%); width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 5px solid #ff7a3d; border-radius: 50%; background: #fff; transition: top 0.9s cubic-bezier(0.65, 0, 0.35, 1), left 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
 .pv-run__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 20px; }
 .pv-run__foot p { font: 400 13.5px/1.5 var(--pm-body); color: #a9b5cd; }
-/* Echte Ergebnisse unter dem Ablauf. */
+/* Ein Beispieltag unter dem Ablauf. */
 .pv-out { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--pm-line-strong); }
 .pv-out__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px; }
 .pv-out h4 { font: 700 1.15rem/1.35 var(--pm-body); color: var(--pm-text); }
 .pv-out__head button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--pm-orange-hi); font: 600 14.5px/1 var(--pm-body); cursor: pointer; visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
+.pv-out__head button b { font-weight: inherit; }
 .pv-out__head button.is-on { visibility: visible; opacity: 1; transition: opacity 0.4s; }
 .pv-out__head button:hover { text-decoration: underline; text-underline-offset: 4px; }
-.pv-out__list { display: grid; gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; }
-.pv-out__list img { display: block; width: 100%; border-radius: 12px; object-fit: cover; }
-.pv-out__list p { font: 400 15px/1.5 var(--pm-body); color: #dfe5f2; }
-.pv-out__list span { display: block; font: 400 13.5px/1.4 var(--pm-body); color: #a9b5cd; }
-.pv-out__list--facebook li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 5px 14px; align-content: start; }
-.pv-out__list--facebook img { grid-row: 1 / 3; aspect-ratio: 1; }
-@media (max-width: 359px) { .pv-out__list--facebook li { grid-template-columns: 92px minmax(0, 1fr); } }
-.pv-out__list--pinterest { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
-.pv-out__list--pinterest img { aspect-ratio: 2 / 3; margin-bottom: 7px; }
-@media (max-width: 639px) { .pv-out__head button:not(.is-on) { display: none; } }
-@media (min-width: 760px) {
-  .pv-out__list { gap: 22px; margin-top: 16px; }
-  .pv-out__list--facebook { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pv-out__list--facebook li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .pv-out__list--facebook img { grid-row: auto; aspect-ratio: 3 / 2; margin-bottom: 4px; }
-  .pv-out__list--pinterest { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-}
+@media (max-width: 639px) { .pv-out__head button span { display: none; } }
+/* Zeitleiste von 0 bis 24 Uhr, --t ist der Anteil am Tag. In der Nacht links ist Platz für die Namen der Reihen. Die Uhr ist eine Fläche in
+   voller Breite, von der nur die rechte Kante zu sehen ist: So bewegt sich allein ihre Lage. */
+.pv-day { --pin: 12px; --run: 7s; --sink: 10px; --drop: 12px; position: relative; margin-top: 14px; padding-top: 30px; overflow: hidden; border: 1px solid rgba(214, 224, 255, 0.16); border-radius: 16px; background: linear-gradient(90deg, rgba(5, 9, 20, 0.7), rgba(70, 112, 230, 0.26) 34% 74%, rgba(5, 9, 20, 0.7)); }
+.pv-day__hours span { position: absolute; top: 0; bottom: 0; left: calc(var(--t) * 100%); padding: 8px 0 0 7px; border-left: 1px solid rgba(214, 224, 255, 0.13); font: 500 12.5px/1.2 var(--pm-body); color: #b4c0da; }
+.pv-day__hours span:first-child { padding-left: 12px; border: 0; }
+.pv-day__hours span:last-child { left: auto; right: 0; padding-right: 12px; border: 0; }
+.pv-day__hours em { display: none; font-style: normal; }
+.pv-day__lane { position: relative; height: calc(var(--pin) * 1.5 + 14px + var(--sink) * 2); opacity: 0.6; transition: opacity 0.4s; }
+.pv-day__lane.is-pick { opacity: 1; }
+.pv-day__lane b { position: absolute; left: 12px; top: calc(50% - var(--drop)); transform: translateY(-50%); font: 600 13px/1.2 var(--pm-body); color: #fff; white-space: nowrap; }
+.pv-day__lane :is(i, s) { position: absolute; left: calc(var(--t) * 100%); top: calc(50% + var(--sink)); width: var(--pin); aspect-ratio: 2 / 3; border-radius: calc(var(--pin) * 0.16); background: var(--look); opacity: 0.2; transform: translate(-50%, -50%) scale(0.84); }
+/* Sechs Gestaltungen, wie beim echten Poster. */
+.pv-day__lane :is(i, s) { --look: linear-gradient(#5b86ff 0 60%, #f1f4fc 60%); }
+.pv-day__lane :is(i, s):nth-of-type(6n + 2) { --look: linear-gradient(#fff, #fff) 50% 50% / 68% 24% no-repeat, linear-gradient(#ff6b2c, #e2521a); }
+.pv-day__lane :is(i, s):nth-of-type(6n + 3) { --look: radial-gradient(circle at 50% 38%, #ffd2a6 0 26%, transparent 28%), linear-gradient(#24439a, #14285f); }
+.pv-day__lane :is(i, s):nth-of-type(6n + 4) { --look: linear-gradient(#f1f4fc 0 36%, #8ea9ff 36%); }
+.pv-day__lane :is(i, s):nth-of-type(6n + 5) { --look: linear-gradient(140deg, #ffb27a 0 50%, #ff7a3d 50%); }
+.pv-day__lane :is(i, s):nth-of-type(6n) { --look: linear-gradient(#ffb27a, #ffb27a) 50% 80% / 62% 9% no-repeat, linear-gradient(#4763c4, #1b2c66); }
+.pv-day__lane--facebook i { width: calc(var(--pin) * 2.3); aspect-ratio: 3 / 2; }
+.pv-day__lane--others { height: calc(var(--pin) * 1.5 + 6px + var(--sink) * 2); }
+.pv-day__lane--others b { font-weight: 500; color: #cbd4e6; }
+.pv-day__lane--others s { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.8), transparent); mask-image: linear-gradient(rgba(0, 0, 0, 0.8), transparent); }
+.pv-day__clock { position: absolute; inset: 0; border-right: 2px solid var(--pm-orange-hi); background: linear-gradient(90deg, transparent 86%, rgba(255, 122, 61, 0.22)); opacity: 0; transform: translateX(-100%); }
+.pv-day.is-live :is(i, s) { animation: pv-day-post 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(var(--t) * var(--run)) forwards; }
+.pv-day.is-live .pv-day__clock { animation: pv-day-clock var(--run) linear; }
+@keyframes pv-day-post { to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes pv-day-clock { 0% { opacity: 1; transform: translateX(-100%); } 96% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+.pv-day__sum { display: grid; grid-template-columns: auto auto; align-items: end; justify-content: space-between; gap: 18px 16px; margin: 20px 0 0; }
+.pv-day__sum :is(dt, span, small) { white-space: nowrap; }
+.pv-day__sum dt { font: 500 13px/1.4 var(--pm-body); color: #b4c0da; }
+.pv-day__sum dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 0; }
+.pv-day__sum strong { font: 800 clamp(2.7rem, 5.4vw, 4.4rem)/0.95 var(--pm-display); color: #fff; transition: color 0.4s; }
+.pv-day__sum .is-pick strong { color: var(--pm-orange-hi); }
+.pv-day__sum dd span { font: 600 14.5px/1.35 var(--pm-body); color: #fff; }
+.pv-day__sum small { display: block; font: 400 13.5px/1.4 var(--pm-body); color: #cbd4e6; }
+@media (max-width: 349px) { .pv-day__sum { grid-template-columns: minmax(0, 1fr); } }
+/* Am Telefon steht der Name über der Reihe, sonst links davor in der Nacht. */
+@media (min-width: 640px) { .pv-day { --pin: 22px; --sink: 0px; --drop: 0px; } .pv-day__hours em { display: inline; } .pv-day__lane b { left: 18px; font-size: 14.5px; } .pv-day__sum { justify-content: start; column-gap: clamp(48px, 9vw, 130px); } .pv-day__sum dt { font-size: 14px; } .pv-day__sum dd span { font-size: 15.5px; } .pv-day__sum small { font-size: 14.5px; } }
+@media (min-width: 1100px) { .pv-day { --pin: 34px; padding-top: 34px; } .pv-day__hours span { padding-top: 11px; font-size: 13.5px; } .pv-day__lane b { left: 22px; font-size: 15.5px; } }
+@media (max-width: 639px) { .pv-run__head .pv-run__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .pv-run__head .pv-run__tabs button { padding: 0 4px; font-size: clamp(12.5px, 3.7vw, 14px); white-space: nowrap; } }
 @media (min-width: 640px) { .pv-run { padding: 38px 34px 26px; } }
 @media (min-width: 1100px) {
   .pv-run { padding: 48px 52px 30px; }
@@ -447,5 +474,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pv-run__stop, .pv-run__line i, .pv-run__line b, .pv-rail, .pv-pan { transition: none; }
+  .pv-day :is(i, s) { opacity: 1; transform: translate(-50%, -50%); }
+  .pv-day.is-live :is(i, s), .pv-day.is-live .pv-day__clock { animation: none; }
   .pv-map__lit, .pv-map__info { animation: none; }
 }

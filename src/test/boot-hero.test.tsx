@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, render, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeroCopy } from "@/components/premium-home/HeroCopy";
 import { HERO_TALL, HERO_WIDE } from "@/components/premium-home/content";
 import { COOKIE_CONSENT_STORAGE_KEY } from "@/lib/cookie-consent";
@@ -48,47 +47,80 @@ describe("Ladebild der Startseite", () => {
   });
 });
 
-describe("Übergabe der Überschrift vom Ladebild an die Seite", () => {
-  afterEach(() => {
-    cleanup();
-    document.body.innerHTML = "";
-    delete (Element.prototype as { getAnimations?: unknown }).getAnimations;
-  });
+// Das Skript im Kopf der Seite läuft, bevor es das Ladebild gibt; ein zweites, winziges direkt dahinter setzt den Text ein.
+describe("Text im Ladebild", () => {
+  const scripts = [...index.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  const settings = (value: string) => [{ key: "is_maintenance_mode", value }];
+  let answer: (rows: unknown) => void;
+  let fontLoaded: () => void;
 
-  // jsdom kennt keine laufenden Einblendungen. Jede Zeile bekommt deshalb eine nachgestellte mit eigener Startzeit.
-  // reported: Der Browser meldet die Startzeit im Ladebild erst später, obwohl die Zeile dort schon läuft.
-  const withAnimations = (bootStart: number | null, reported?: Promise<void>) => {
-    const running = new Map<Element, { startTime: number | null; ready: Promise<unknown> }>();
-    Element.prototype.getAnimations = function (this: Element) {
-      if (!this.matches(".pm-line > span")) return [];
-      if (!running.has(this)) {
-        const line = { startTime: this.closest("#dp-app-boot") && !reported ? bootStart : null, ready: Promise.resolve() as Promise<unknown> };
-        if (this.closest("#dp-app-boot") && reported) line.ready = reported.then(() => { line.startTime = bootStart; });
-        running.set(this, line);
-      }
-      return [running.get(this)] as unknown as Animation[];
-    };
+  // fonts: Der Browser kennt die Schrift schon oder lädt sie noch.
+  const load = (hostname: string, fonts: "da" | "unterwegs" = "da") => {
+    document.head.innerHTML = '<link id="dp-boot-font" href="/assets/schrift.woff2">';
+    document.body.innerHTML = '<div id="dp-app-boot"></div>';
+    const loading = fonts === "da" ? Promise.resolve([]) : new Promise((done) => { fontLoaded = () => done([]); });
+    Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => loading } });
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    vi.stubGlobal("fetch", (url: string) => new Promise((done) => {
+      if (url.includes("/site_settings?")) answer = (rows) => done({ ok: true, json: () => Promise.resolve(rows) });
+    }));
+    const source = scripts.join(";\n").replace("%VITE_SUPABASE_URL%", "https://beispiel.test").replace("%VITE_SUPABASE_PUBLISHABLE_KEY%", "oeffentlich");
+    new Function("location", source)({ hostname, pathname: "/", search: "" });
   };
-  const starts = (root: Element) => [...root.querySelectorAll(".pm-line > span")].map((line) => line.getAnimations()[0].startTime);
-
-  it("lässt jede Zeile dort weiterlaufen, wo sie im Ladebild gerade ist", () => {
-    withAnimations(1234);
-    document.body.innerHTML = `<div id="dp-app-boot">${bootMarkup()}</div>`;
-    expect(starts(render(<HeroCopy />).container)).toEqual([1234, 1234, 1234]);
+  const shown = () => document.querySelector("#dp-app-boot .pv-h1") !== null;
+  const settle = () => new Promise((done) => setTimeout(done, 0));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (document as { fonts?: unknown }).fonts;
+    document.head.innerHTML = "";
+    document.body.innerHTML = "";
+    document.documentElement.className = "";
+    delete (window as { __dpBoot?: unknown }).__dpBoot;
+    delete (window as { __dpBootText?: unknown }).__dpBootText;
   });
 
-  it("holt die Startzeit nach, wenn der Browser sie unter Last erst später meldet", async () => {
-    let report = () => {};
-    withAnimations(1234, new Promise((done) => { report = done; }));
-    document.body.innerHTML = `<div id="dp-app-boot">${bootMarkup()}</div>`;
-    const { container } = render(<HeroCopy />);
-    expect(starts(container)).toEqual([null, null, null]);
-    report();
-    await waitFor(() => expect(starts(container)).toEqual([1234, 1234, 1234]));
+  it("zeigt kein Bild", () => {
+    expect(index.match(/<style>[\s\S]*?<\/style>/)?.[0]).not.toMatch(/url\(|poster/);
+    expect(index).not.toContain("--dp-boot-poster");
   });
 
-  it("beginnt von selbst, wenn das Ladebild keinen Text gezeigt hat", () => {
-    withAnimations(null);
-    expect(starts(render(<HeroCopy />).container)).toEqual([null, null, null]);
+  it("steht auf der Vorschau sofort da, ohne auf die Datenbank zu warten", async () => {
+    load("preview.digital-perfect.com");
+    await settle();
+    expect(shown()).toBe(true);
+  });
+
+  it("holt die Schrift der Überschrift vorab und zeigt den Text erst mit ihr", async () => {
+    load("preview.digital-perfect.com", "unterwegs");
+    expect(document.querySelector('link[rel="preload"][as="font"]')?.getAttribute("href")).toContain("/assets/schrift.woff2");
+    await settle();
+    expect(shown()).toBe(false);
+    fontLoaded();
+    await settle();
+    expect(shown()).toBe(true);
+  });
+
+  it("wartet nicht ewig auf die Schrift", async () => {
+    vi.useFakeTimers();
+    load("preview.digital-perfect.com", "unterwegs");
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
+    expect(shown()).toBe(true);
+  });
+
+  it("wartet auf der öffentlichen Adresse auf die Einstellungen und kommt dann ohne Umweg", async () => {
+    load("digital-perfect.com");
+    await settle();
+    expect(shown()).toBe(false);
+    answer(settings("false"));
+    await settle();
+    expect(shown()).toBe(true);
+  });
+
+  it("bleibt im Wartungsmodus für Besucher weg", async () => {
+    load("digital-perfect.com");
+    answer(settings("true"));
+    await settle();
+    expect(shown()).toBe(false);
   });
 });

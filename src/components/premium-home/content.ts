@@ -12,8 +12,8 @@ export const NAV_LINKS = [
   { label: "Kontakt", href: "/kontakt", hint: "Direkter Kontakt zum Gründer" },
 ] as const;
 
-// Google-Unternehmensprofil von Digital-Perfect, abgelesen am 26.12.2026. Die Zahlen stehen mit Datum auf der Seite und
-// werden von Hand nachgezogen; einzelne Bewertungen zitiert die Seite nicht.
+// Google-Unternehmensprofil von Digital-Perfect, abgelesen am 31.12.2026. Die Zahlen stehen mit Datum auf der Seite und
+// werden von Hand nachgezogen; die Kundenstimmen (VOICE_LABELS) sind daraus zitiert.
 export const GOOGLE_PROFILE = {
   rating: "5,0",
   count: 24,
@@ -78,14 +78,14 @@ export type Reel = {
   films: readonly Film[];
 };
 
-// Ansichten der Projekte: Aufnahmen der echten Seiten vom 25. und 26.12.2026. TierTarif hat seit dem 25.12.2026 eine neue
-// Gestaltung und ist neu aufgenommen. Das Fenster von Creator Studio zeigt die echte Oberfläche der App (Fassung 8b7bb3d) mit
+// Ansichten der Projekte: Aufnahmen der echten Seiten vom 25. und 26.12.2026, am 31.12.2026 mit den Seiten verglichen. RankScout hat seit dem
+// 30.12.2026 eine neue Gestaltung und ist neu aufgenommen, TierTarif schon seit dem 25.12.2026. Das Fenster von Creator Studio zeigt die echte Oberfläche der App (Fassung 8b7bb3d) mit
 // unseren KI-Figuren, das von Kraftstamm den dort eingesetzten eigenen Baustein (der Shop selbst fragt zuerst nach dem Alter).
 const shots = (file: string) => ({ shot: `${M}/system-${file}.webp`, shotSmall: `${M}/system-${file}-720.webp` });
 
 // Die eigenen Plattformen im Hero, je eine pro Kapitel. Das Licht passt zur Szene, die dahinter läuft.
 const PLATFORMS = {
-  "rank-scout": { title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", ...shots("rank-scout"), light: "255, 118, 40" },
+  "rank-scout": { title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", ...shots("rank-scout-regal"), light: "255, 118, 40" },
   tiertarif: { title: "TierTarif", what: "Portal für Tierversicherungen", short: "Tierversicherungen", host: "tiertarif.com", ...shots("tiertarif-rechnung"), light: "255, 212, 160" },
   "creator-studio": { title: "Creator Studio", what: "Software für KI-Content", short: "KI-Content", host: "Creator Studio", ...shots("creator-studio"), light: "255, 190, 130", full: true },
   "pudel-schulz": { title: "Pudel Schulz", what: "Hundemagazin", host: "pudelschulz.de", ...shots("pudel-schulz"), light: "236, 226, 190", deep: 0.7 },
@@ -174,7 +174,7 @@ export const CREATORS = [
     name: "Maria Noelle",
     avatar: `${M}/maria-cafe-thumb.webp`,
     line: "Reisen, Mode, Alltag",
-    about: "Maria ist unsere erste Figur: braunes, welliges Haar, blaue Augen, Sommersprossen. Sie bleibt in jeder Szene wiedererkennbar, ob im Café, auf dem Berggipfel oder im Fotostudio.",
+    about: "Maria war unsere erste Figur: braunes, welliges Haar, blaue Augen, Sommersprossen. Ob im Café, auf dem Berggipfel oder im Fotostudio, du erkennst sie überall wieder.",
     scenes: [
       clip("maria-studio", "Lachen im Studio"),
       clip("maria-cafe", "Cappuccino am Fenster"),
@@ -189,7 +189,7 @@ export const CREATORS = [
     name: "Laura Bellame",
     avatar: `${M}/laura-strand-thumb.webp`,
     line: "Fitness, Business, Lifestyle",
-    about: "Laura hat langes schwarzes Haar und helle blaue Augen. An ihr ist zu sehen, wie dieselbe Figur vom Fitnessstudio ins Büro und an den Strand wechselt.",
+    about: "Laura hat langes schwarzes Haar und helle blaue Augen. Morgens Fitnessstudio, dann Büro, abends Strand, und es ist immer dieselbe Laura.",
     scenes: [
       clip("laura-strand", "Abend am Strand"),
       clip("laura-gym", "Morgens im Studio"),
@@ -202,7 +202,7 @@ export const CREATORS = [
     name: "Maya MaBelle",
     avatar: `${M}/maya-lesen-thumb.webp`,
     line: "Kochen, Garten, Zuhause",
-    about: "Maya ist älter als Maria und Laura und steht für ruhigere Themen: Küche, Garten, ein gutes Buch. Auch für solche Inhalte eignet sich eine KI-Figur.",
+    about: "Maya ist älter als Maria und Laura und steht für die ruhigeren Themen: Küche, Garten, ein gutes Buch.",
     scenes: [
       clip("maya-teig", "Brotteig am Morgen"),
       still("maya-garten", "Im Garten"),
@@ -214,7 +214,7 @@ export const CREATORS = [
     name: "Leon Marlow",
     avatar: `${M}/leon-cafe-thumb.webp`,
     line: "Sport, Reisen, Alltag",
-    about: "Leon ist unsere jüngste Figur: kurzes dunkles Haar, graugrüne Augen, Dreitagebart. Er wurde an einem Tag angelegt, mit Referenzbildern ausgestattet und in drei Szenen umgesetzt.",
+    about: "Leon ist zuletzt dazugekommen: kurzes dunkles Haar, graugrüne Augen, Dreitagebart. Figur, Referenzbilder und drei Szenen waren an einem Tag fertig.",
     scenes: [
       still("leon-cafe", "Espresso in der Altstadt"),
       still("leon-kueste", "Abend an der Küste"),
@@ -316,43 +316,43 @@ export const STEPS = [
     key: "creator",
     tab: "Creator",
     title: "Creator anlegen",
-    text: "Du beschreibst deine Figur in eigenen Worten. Das Studio erstellt ein Hauptbild und vier weitere Ansichten. Diese fünf Bilder sind die Vorlage für alles, was danach entsteht.",
+    text: "Du beschreibst deine Figur in eigenen Worten. Das Studio macht daraus ein Hauptbild und vier weitere Ansichten. Diese fünf Bilder sind die Vorlage für alles, was danach kommt.",
   },
   {
     key: "bilder",
     tab: "Bilder",
     title: "Neue Bilder derselben Person",
-    text: "Du beschreibst Ort, Kleidung und Stimmung. Das Studio nimmt die Referenzbilder als Vorlage, deshalb erkennst du Maria in jeder Szene wieder.",
+    text: "Du sagst, wo sie ist, was sie trägt und wie die Stimmung sein soll. Das Studio hält sich an die Referenzbilder, deshalb erkennst du Maria in jeder Szene wieder.",
   },
   {
     key: "videos",
     tab: "Videos",
     title: "Aus dem Bild wird ein Video",
-    text: "Ein fertiges Bild genügt als Start. Du wählst Länge und Format und siehst den Preis, bevor etwas entsteht.",
+    text: "Ein fertiges Bild reicht als Start. Du wählst Länge und Format und siehst den Preis, bevor es losgeht.",
   },
   {
     key: "frei",
     tab: "Freie Szenen",
     title: "Freie Bilder und Videos ohne Creator",
-    text: "Nicht jedes Motiv braucht eine Figur. Ein Satz genügt für ein Bild oder ein Video: eine Landschaft, ein Fahrzeug, ein Drohnenflug. Ein Video kann auch mit einem eigenen Bild starten.",
+    text: "Es geht auch ganz ohne Figur. Ein Satz reicht für ein Bild oder ein Video: eine Landschaft, ein Auto, ein Drohnenflug. Ein Video kannst du auch mit einem eigenen Bild starten.",
   },
   {
     key: "szenen",
     tab: "Produktion",
     title: "Szenen zu einer Produktion planen",
-    text: "Du legst fest, was nacheinander passiert, und mischst Szenen mit deiner Figur und freie Szenen. Fehlt ein Clip, erstellt ihn das Studio auf Knopfdruck.",
+    text: "Du legst fest, was nacheinander passiert, und mischst Szenen mit und ohne Figur. Fehlt ein Clip, erstellt ihn das Studio auf Knopfdruck.",
   },
   {
     key: "autoschnitt",
     tab: "Autoschnitt",
     title: "Automatisch zusammenschneiden",
-    text: "Sind alle Clips da, schneidet das Studio daraus das fertige Video. Auf Wunsch spricht die feste Stimme deiner Figur, dazu läuft eigene Musik. Das passiert auf dem Server, die Seite kannst du schließen.",
+    text: "Sind alle Clips da, schneidet das Studio daraus das fertige Video. Wenn du willst, spricht deine Figur mit ihrer festen Stimme, und dazu läuft deine eigene Musik. Das passiert auf dem Server, du kannst die Seite einfach zumachen.",
   },
   {
     key: "editor",
     tab: "Editor",
     title: "Feinschliff im Editor",
-    text: "Wer mehr Kontrolle will, öffnet den Schnitt im Editor: kürzen, teilen, ordnen, mit Musik unterlegen und als MP4 exportieren. Fertige Videos lassen sich im Kalender vormerken.",
+    text: "Willst du selbst ran, öffnest du den Schnitt im Editor: kürzen, teilen, umsortieren, Musik drunterlegen, als MP4 exportieren. Fertige Videos merkst du im Kalender vor.",
   },
 ] as const;
 
@@ -369,7 +369,7 @@ export const FIELDS = [
   {
     key: "software",
     title: "Individuelle Software & Apps",
-    text: "Gibt es für deinen Ablauf kein passendes Werkzeug, entwickeln wir es: Datenbank, Schnittstellen und eine Oberfläche, die im Browser läuft, am Rechner wie am Telefon.",
+    text: "Gibt es für deinen Ablauf kein passendes Programm, bauen wir es: Datenbank, Schnittstellen und eine Oberfläche, die im Browser läuft, am Rechner genauso wie am Handy.",
     skills: ["Webanwendungen", "Datenbanken", "Individuelle Apps", "Dashboards", "SaaS-Lösungen", "Kundenportale", "Schnittstellen und API-Integrationen"],
     proof: ["creator-studio", "pv-lead-system", "sternencode"],
     links: [{ label: "Softwareentwicklung ansehen", href: "/webentwicklung" }],
@@ -377,7 +377,7 @@ export const FIELDS = [
   {
     key: "ki",
     title: "KI-Entwicklung & Automatisierung",
-    text: "KI liest, ordnet und bereitet vor, deine vorhandenen Systeme erledigen den Rest. Entscheidungen und Freigaben bleiben bei deinem Team.",
+    text: "Die KI liest, sortiert und bereitet vor, deine vorhandenen Systeme erledigen den Rest. Was am Ende rausgeht, entscheidet weiter dein Team.",
     skills: ["Individuelle KI-Anwendungen", "Automatisierte Geschäftsprozesse", "Dokumentenverarbeitung", "KI-Agenten", "Leadmanagement", "Systemübergreifende Automatisierungen"],
     proof: ["creator-studio", "seedsnmore"],
     links: [{ label: "KI-Automatisierung ansehen", href: "/ki-automatisierung" }],
@@ -385,7 +385,7 @@ export const FIELDS = [
   {
     key: "plattformen",
     title: "Digitale Plattformen & E-Commerce",
-    text: "Portale, Magazine und Onlineshops, die Inhalte, Kunden und Zahlungen an einem Ort zusammenführen.",
+    text: "Portale, Magazine und Onlineshops, in denen Inhalte, Kunden und Zahlungen an einem Ort zusammenlaufen.",
     skills: ["Vergleichsportale", "Content-Plattformen", "Digitale Geschäftsmodelle", "Websites und Onlineshops", "Kunden- und Verwaltungsbereiche", "Zahlungs- und Buchungssysteme"],
     proof: ["rank-scout", "tiertarif", "mm-pools"],
     links: [{ label: "Webdesign", href: "/webdesign" }, { label: "Webentwicklung und Onlineshops", href: "/webentwicklung" }],
@@ -393,16 +393,17 @@ export const FIELDS = [
   {
     key: "seo",
     title: "SEO & digitale Sichtbarkeit",
-    text: "Was wir bauen, soll gefunden werden: bei Google, in der lokalen Suche und in KI-Antworten. Dafür arbeiten wir an Technik und Inhalten und messen, was sich verändert.",
+    text: "Die beste Website bringt nichts, wenn sie keiner findet. Wir arbeiten an Technik und Inhalten, damit du bei Google, in der lokalen Suche und in KI-Antworten auftauchst, und messen, was sich tut.",
     skills: ["Technische SEO", "KI-Sichtbarkeit", "Suchmaschinenoptimierung", "Local SEO", "Messbare Analyse und Weiterentwicklung"],
     proof: ["rank-scout", "kraftstamm"],
     links: [{ label: "SEO und Local SEO", href: "/seo" }, { label: "Technische SEO", href: "/technische-seo" }, { label: "KI-Sichtbarkeit", href: "/ki-sichtbarkeit" }],
   },
 ] as const;
 
-// Zwei Automatisierungen, die bei uns laufen, je fünf Stationen. Ablauf und Zeiten sind im Betrieb nachgesehen (26.12.2026): Der
-// Facebook-Poster läuft als Szenario in Make, der Pinterest-Poster als eigener Dienst auf unserem Server. Beiträge und Pins darunter sind
-// echt und öffentlich, die Texte der Beiträge gekürzt auf den Anfang. Zahl und Uhrzeiten der Pins wechseln, deshalb stehen sie hier nicht.
+// Zwei Automatisierungen, die bei uns laufen, je fünf Stationen. Die Abläufe sind im Betrieb nachgesehen (26.12.2026): Der Facebook-Poster
+// läuft als Szenario in Make, der Pinterest-Poster als eigener Dienst auf unserem Server. Zahl der Pins und „mehrere Accounts“ nach Angabe von
+// Markus Schulz (31.12.2026), ebenso die Vorgabe, hier keine Themen und keine Seiten zu nennen, für die die Poster arbeiten.
+// `day` ist ein Beispieltag. Die Uhrzeiten auf Facebook sind echt, die der Pins wechseln und sind hier nur verteilt.
 type AutoStep = { title: string; text: string; system: string };
 export const AUTO_STATIONS = ["Start", "Quelle", "KI schreibt", "Prüfung", "Online"] as const;
 export type Automation = {
@@ -411,50 +412,53 @@ export type Automation = {
   rhythm: string;
   text: string;
   steps: readonly [AutoStep, AutoStep, AutoStep, AutoStep, AutoStep];
-  resultTitle: string;
-  results: readonly { image: string; alt: string; text?: string; when: string }[];
+  day: {
+    /** Beschriftung in der Zeitleiste und darunter bei den Zahlen. */
+    lane: string;
+    title: string;
+    count: string;
+    unit: string;
+    /** Hochgerechnet auf 30 Tage. */
+    month: string;
+    /** Uhrzeiten als Stunde des Tages, 13.5 ist halb zwei. */
+    times: readonly number[];
+  };
 };
 export const AUTOMATIONS: readonly Automation[] = [
   {
     key: "facebook",
     tab: "Facebook-Poster",
     rhythm: "Drei Beiträge am Tag",
-    text: "Er macht aus Artikeln unseres Hundemagazins Pudel Schulz Beiträge für die Facebook-Seite von TierTarif.",
+    text: "Der Facebook-Poster macht aus vorhandenen Artikeln fertige Beiträge, mit Text, Bild und Link.",
     steps: [
-      { title: "Die Uhr löst aus", text: "Um 11, 17 und 20 Uhr. Der Ablauf legt selbst fest, was an der Reihe ist.", system: "Make" },
-      { title: "Artikel holen", text: "Ein Ratgeber aus Pudel Schulz, mit Text, Bild und Link.", system: "WordPress" },
-      { title: "Beitragstext entsteht", text: "Die KI liest den Artikel und schreibt daraus einen Text für Facebook.", system: "KI-Modell" },
+      { title: "Die Uhr löst aus", text: "Um 11, 17 und 20 Uhr. Was an der Reihe ist, sucht sich der Ablauf selbst aus.", system: "Make" },
+      { title: "Artikel holen", text: "Ein fertiger Artikel, samt Text, Bild und Link.", system: "WordPress" },
+      { title: "Beitrag schreiben", text: "Die KI liest den Artikel und schreibt daraus einen Text für Facebook.", system: "KI-Modell" },
       { title: "Regeln prüfen", text: "Stimmen Link, Bild und Länge? Fehlt etwas, geht der Beitrag nicht raus.", system: "Feste Regeln" },
-      { title: "Beitrag geht online", text: "Mit Bild und Link auf der Seite von TierTarif. Der Verlauf wird gespeichert.", system: "Facebook" },
+      { title: "Beitrag geht online", text: "Mit Bild und Link. Der Ablauf merkt sich, was schon gelaufen ist.", system: "Facebook" },
     ],
-    resultTitle: "Drei Beiträge aus dem laufenden Betrieb",
-    results: [
-      { image: `${M}/post-aussie.webp`, alt: "Australian Shepherd auf einem Waldweg", text: "Du sitzt zu Hause auf dem Sofa, während dein Australian Shepherd jede Bewegung im Raum aufmerksam verfolgt.", when: "26.12.2026, 17 Uhr" },
-      { image: `${M}/post-chihuahua.webp`, alt: "Chihuahua im Wohnzimmer", text: "Du gehst mit deinem Chihuahua spazieren und merkst schnell: An jeder Ecke gibt es etwas zu entdecken!", when: "25.12.2026, 17 Uhr" },
-      { image: `${M}/post-rottweiler.webp`, alt: "Rottweiler auf einem Waldweg", text: "Freundlich, friedlich und anhänglich: So beschreibt der Rassestandard den Rottweiler.", when: "24.12.2026, 11 Uhr" },
-    ],
+    day: { lane: "Facebook", title: "Facebook", count: "3", unit: "Beiträge am Tag", month: "rund 90 im Monat", times: [11, 17, 20] },
   },
   {
     key: "pinterest",
     tab: "Pinterest-Poster",
-    rhythm: "Mehrere Pins am Tag",
-    text: "Er baut aus denselben Artikeln fertige Pins, vom Text bis zum gestalteten Bild.",
+    rhythm: "12 bis 18 Pins am Tag, pro Account",
+    text: "Der Pinterest-Poster versorgt mehrere Accounts und baut jeden Pin selbst, vom Text bis zum gestalteten Bild.",
     steps: [
-      { title: "Die Uhr löst aus", text: "Über den Tag verteilt startet ein Lauf nach dem anderen. Zuerst prüft der Dienst, ob alles bereit ist.", system: "Eigener Server" },
-      { title: "Artikel wählen", text: "An der Reihe ist der Ratgeber, der am längsten nicht beworben wurde.", system: "WordPress" },
+      { title: "Die Uhr löst aus", text: "Den ganzen Tag über startet ein Lauf nach dem anderen, sobald alles bereit ist.", system: "Eigener Server" },
+      { title: "Artikel wählen", text: "An der Reihe ist der Artikel, der am längsten nicht beworben wurde.", system: "WordPress" },
       { title: "Text und Bild entstehen", text: "Die KI schreibt den Text und wählt das Bild. Daraus wird ein Pin in einer von sechs Gestaltungen.", system: "Claude" },
       { title: "Schlussredaktion", text: "Jede Zahl muss im Artikel stehen. Dann prüft ein zweiter KI-Durchgang den fertigen Pin.", system: "Regeln und Claude" },
-      { title: "Pin geht online", text: "Erledigt ist der Lauf erst, wenn der Pin auf Pinterest öffentlich zu sehen ist.", system: "Pinterest" },
+      { title: "Pin geht online", text: "Erledigt ist er erst, wenn er auf Pinterest wirklich zu sehen ist.", system: "Pinterest" },
     ],
-    resultTitle: "Sechs Pins aus dem laufenden Betrieb",
-    results: [
-      { image: `${M}/pin-1.webp`, alt: "Pin: Verstanden hat er es, er diskutiert nur", when: "25.12.2026" },
-      { image: `${M}/pin-2.webp`, alt: "Pin: Moment, hier riecht es spannend", when: "26.12.2026" },
-      { image: `${M}/pin-3.webp`, alt: "Pin: Der Brei braucht noch, der Hund wartet", when: "26.12.2026" },
-      { image: `${M}/pin-4.webp`, alt: "Pin: Erst mal gucken, wer da klingelt", when: "24.12.2026" },
-      { image: `${M}/pin-5.webp`, alt: "Pin: Nur ein Scheibchen? Da fehlt doch was", when: "26.12.2026" },
-      { image: `${M}/pin-6.webp`, alt: "Pin: Und der Schönste ist natürlich deiner", when: "24.12.2026" },
-    ],
+    day: {
+      lane: "Pinterest",
+      title: "Pinterest, pro Account",
+      count: "12–18",
+      unit: "Pins am Tag",
+      month: "bis zu 540 im Monat",
+      times: [7, 8.2, 9.2, 10.4, 11.5, 12.5, 13.7, 14.7, 15.9, 17, 18.1, 19.1, 20.3, 21.4, 22.5],
+    },
   },
 ];
 
@@ -510,6 +514,8 @@ export type Project = {
   light: string;
   /** Nur bei öffentlichen Seiten. */
   href?: string;
+  /** Steht anstelle des Verweises, solange die Seite noch nicht offen ist. */
+  soon?: string;
   /** Welche Aufgabe das Projekt löst. */
   problem: string;
   built: readonly string[];
@@ -532,7 +538,7 @@ export const PROJECTS: readonly Project[] = [
     glow: "255, 107, 44",
     light: HERO_DOCK.light,
     href: "/creator-studio",
-    problem: "KI-Figuren sehen von Bild zu Bild schnell anders aus. Creator Studio hält sie über feste Referenzbilder wiedererkennbar und schneidet aus den Clips fertige Videos.",
+    problem: "KI-Figuren sehen von Bild zu Bild gern ein bisschen anders aus. Hier bleiben sie über feste Referenzbilder wiedererkennbar, und aus den Clips schneidet das Studio gleich das fertige Video.",
     built: ["KI-Figuren mit fünf festen Ansichten", "Bilder und Videos, mit Figur oder ganz frei", "Automatischer Schnitt und eigener Editor", "Arbeitsbereiche, Rollen und Kostengrenzen"],
     share: "Konzept, Gestaltung, Entwicklung und Betrieb. Die KI-Modelle kommen von externen Anbietern.",
     tech: ["TypeScript", "Node.js", "PostgreSQL", "KI-Schnittstellen"],
@@ -544,13 +550,13 @@ export const PROJECTS: readonly Project[] = [
     host: "rank-scout.com",
     kind: "Vergleichsportal für Versicherungen, Finanzen und Energie",
     group: "own",
-    ...views("rank-scout"),
+    ...views("rank-scout-regal"),
     glow: "46, 96, 255",
     light: "110, 160, 255",
     href: "https://rank-scout.com",
-    problem: "Wer Strom, Kredit oder Versicherung vergleichen will, sucht sonst auf vielen einzelnen Seiten. RankScout bündelt Vergleiche und Rechner an einem Ort.",
-    built: ["Vergleichsseiten aus einer gemeinsamen Datenbank", "Verwaltung für Inhalte, Weiterleitungen und Anfragen", "Fertig ausgelieferte Seiten für Suchmaschinen", "Forum für Rückfragen"],
-    share: "Konzept, Entwicklung und Betrieb",
+    problem: "Auch Verträge haben Nebenwirkungen. Bei RankScout liegt deshalb jedem Vergleich ein Beipackzettel bei: Er sagt, was fehlt und wer daran verdient.",
+    built: ["Vergleichsseiten aus einer gemeinsamen Datenbank", "Sechs feste Fragen zu jedem Vertrag", "Verwaltung für Inhalte, Weiterleitungen und Anfragen", "Fertig ausgelieferte Seiten für Suchmaschinen"],
+    share: "Konzept, Entwicklung und Betrieb. Die Rechner und Anfragen laufen über Partner.",
     tech: ["React", "TypeScript", "Supabase"],
     interest: "Plattform oder Portal",
   },
@@ -564,7 +570,7 @@ export const PROJECTS: readonly Project[] = [
     glow: "24, 128, 108",
     light: "255, 214, 170",
     href: "https://tiertarif.com",
-    problem: "Was eine Tierversicherung zahlt, steht im Kleingedruckten. TierTarif rechnet an Beispielen vor, welcher Betrag am Halter hängen bleibt.",
+    problem: "Was eine Tierversicherung wirklich zahlt, steht im Kleingedruckten. TierTarif rechnet an Beispielen vor, was am Halter hängen bleibt.",
     built: ["Beispielrechnung nach Gebührensatz", "Ratgeber für Hund, Katze und Pferd", "Vergleiche zu Wartezeit und Jahresgrenze", "Fertig ausgelieferte Seiten für Suchmaschinen"],
     // Der Tarifrechner auf tiertarif.com ist von einem externen Anbieter eingebunden, er ist keine eigene Entwicklung.
     share: "Konzept, Gestaltung, Entwicklung und Betrieb. Den Tarifrechner liefert ein externer Anbieter.",
@@ -581,11 +587,11 @@ export const PROJECTS: readonly Project[] = [
     glow: "206, 142, 38",
     light: "255, 214, 150",
     href: "https://pudelschulz.de",
-    problem: "Hundehalter suchen Antworten zu Gesundheit, Futter und Erziehung. Das Magazin ordnet sie nach Themen und versorgt nebenbei unsere Social-Media-Poster mit Stoff.",
-    built: ["Magazin für alle Rassen", "Suche über alle Beiträge", "Rechner für den Alltag mit Hund", "Automatische Beiträge für Facebook und Pinterest"],
+    problem: "Wer einen Hund hat, hat ständig Fragen, zur Gesundheit, zum Futter, zur Erziehung. Das Magazin sammelt die Antworten und sortiert sie nach Themen.",
+    built: ["Magazin für alle Rassen", "Suche über alle Beiträge", "Rechner für den Alltag mit Hund"],
     share: "Konzept, Aufbau, Inhalte und Betrieb",
-    tech: ["WordPress", "Make", "KI-Schnittstellen"],
-    interest: "KI-Automatisierung & KI-Agenten",
+    tech: ["WordPress"],
+    interest: "Webdesign oder Webentwicklung",
   },
   {
     id: "media-bro",
@@ -597,7 +603,7 @@ export const PROJECTS: readonly Project[] = [
     glow: "128, 178, 32",
     light: "206, 240, 120",
     href: "https://media-bro.de",
-    problem: "KI-Werkzeuge ändern sich schnell. Das Magazin erklärt sie mit Quellen und nennt das Datum der letzten Prüfung.",
+    problem: "KI-Werkzeuge ändern sich gefühlt jede Woche. Das Magazin erklärt sie mit Quellen und schreibt dazu, wann zuletzt geprüft wurde.",
     built: ["Eigenes WordPress-Theme", "Eigenes Plugin für die Inhalte", "Testumgebung und Auslieferung über Git"],
     share: "Konzept, Gestaltung, Entwicklung und Betrieb",
     tech: ["WordPress", "PHP", "Docker"],
@@ -613,7 +619,7 @@ export const PROJECTS: readonly Project[] = [
     ...views("pv-system"),
     glow: "30, 160, 88",
     light: "255, 200, 120",
-    problem: "Wer eine Photovoltaikanlage plant, will zuerst eine Größenordnung. Die Rechner liefern sie sofort und geben die Eckdaten mit der Anfrage weiter.",
+    problem: "Wer eine Photovoltaikanlage plant, will zuerst eine Hausnummer. Die Rechner liefern sie sofort und schicken die Eckdaten gleich mit der Anfrage mit.",
     built: ["Rechner für Anlage, Speicher und Stromkosten", "Förder-Check und Anfrageformular", "Verwaltung mit Anfragen und Auswertung"],
     share: "Konzept und Entwicklung",
     tech: ["React", "TypeScript", "Supabase"],
@@ -629,7 +635,7 @@ export const PROJECTS: readonly Project[] = [
     glow: "124, 84, 232",
     light: "214, 170, 255",
     href: "https://sternencode.de",
-    problem: "Jeder Report entsteht für eine Person neu. Sternencode erledigt den Weg von der Bestellung bis zum fertigen PDF automatisch.",
+    problem: "Jeder Report entsteht für eine Person neu. Bestellen, bezahlen, PDF im Postfach: Der ganze Weg läuft automatisch.",
     built: ["Neun Reports und drei Pakete", "Bestellung und Bezahlung online", "Versand von PDF und Rechnung per E\u2011Mail", "Eigene Verwaltung"],
     share: "Konzept, Gestaltung, Entwicklung und technischer Betrieb. Die astrologische Berechnung kommt über eine externe Schnittstelle.",
     tech: ["React", "TypeScript", "Express", "Stripe"],
@@ -644,8 +650,10 @@ export const PROJECTS: readonly Project[] = [
     ...views("mm-pool"),
     glow: "18, 134, 186",
     light: "170, 226, 255",
-    href: "https://mmpool.at",
-    problem: "Ein großes Sortiment braucht klare Wege. Gestaltung, Menü und Kategorien führen jetzt schneller zum passenden Produkt.",
+    // Ohne Verweis: Der Shop zeigt seit Ende Dezember 2026 nur „Wir eröffnen in Kürze“ und ein Passwortfeld (gesehen am 31.12.2026). Ist er
+    // offen, kommt href: "https://mmpool.at" zurück und `soon` fällt weg.
+    soon: "Eröffnet in Kürze",
+    problem: "Ein großes Sortiment, und trotzdem soll man schnell das Richtige finden. Dafür haben wir Gestaltung, Menü und Kategorien aufgeräumt.",
     built: ["Gestaltung und Navigation des Shops", "Kategorien bereinigt, mit Weiterleitungen", "Titel, Beschreibungen und strukturierte Daten"],
     share: "Gestaltung, Struktur und Suchmaschinen\u00adoptimierung",
     tech: ["Shopify", "Liquid"],
@@ -661,9 +669,9 @@ export const PROJECTS: readonly Project[] = [
     glow: "178, 146, 60",
     light: "255, 226, 160",
     href: "https://seedsnmore.at",
-    problem: "Neue Produkte von Hand anzulegen kostet Zeit. Ein eigenes Importwerkzeug bereitet sie vor, online gehen sie erst nach der Freigabe.",
+    problem: "Neue Produkte von Hand anlegen dauert. Unser Importwerkzeug bereitet sie vor, online gehen sie erst nach der Freigabe.",
     built: ["Import über die Schnittstelle des Shops", "Testlauf mit einem Produkt vor dem vollen Import", "Preisabgleich und Protokoll"],
-    share: "Entwicklung des Importwerkzeugs",
+    share: "Gestaltung des Shops und Entwicklung des Importwerkzeugs",
     tech: ["WooCommerce", "REST-API", "Node.js"],
     interest: "Onlineshop (Shopify, E-Commerce)",
   },
@@ -677,7 +685,7 @@ export const PROJECTS: readonly Project[] = [
     glow: "34, 140, 84",
     light: "190, 240, 200",
     href: "https://kraftstamm.at",
-    problem: "Käufer suchen nach Sorte und Größe. Eigene Bausteine im Shop führen sie in wenigen Schritten zum passenden Artikel.",
+    problem: "Käufer suchen nach Sorte und Größe. Unsere eigenen Bausteine im Shop bringen sie mit ein paar Klicks zum passenden Artikel.",
     built: ["Größenauswahl, Sorten- und Bestandsliste", "Regionale Seiten", "Technische und inhaltliche SEO"],
     share: "Entwicklung der Shop-Bausteine und Suchmaschinen\u00adoptimierung",
     tech: ["Shopify", "Liquid"],
@@ -705,39 +713,40 @@ export const GROUPS = [
 
 /**
  * Wie alles zusammenhängt (Grafik unter der Projektbühne). Nur Verbindungen, die nachgesehen sind (26.12.2026): Verweise zwischen den
- * Seiten, die Abläufe der beiden Poster und wo eine Anwendung läuft. `links` nennt die verbundenen Bausteine, `text` erklärt sie.
+ * Seiten und wo eine Anwendung läuft. `links` nennt die verbundenen Bausteine, `text` erklärt sie.
  */
 export type SystemNode = { id: string; name: string; line: string; text: string; links: readonly string[] };
 export const HEAD_NODE: SystemNode = {
   id: "digital-perfect",
   name: "Digital-Perfect",
   line: "Markus Schulz entwickelt, prüft und gibt frei",
-  text: "Hier läuft alles zusammen: Konzept, Entwicklung, Prüfung und Betrieb. Jedes Projekt hängt an diesem Punkt, und jede Änderung geht über Markus.",
+  text: "Hier läuft alles zusammen: Konzept, Entwicklung, Prüfung und Betrieb. Jedes Projekt hängt hier dran, und jede Änderung geht über Markus.",
   links: PROJECTS.map((project) => project.id),
 };
 const PROJECT_NOTES: Record<string, Omit<SystemNode, "id" | "name">> = {
-  "creator-studio": { line: "Software für KI-Content", text: "Unser Hauptprojekt hängt direkt an Digital-Perfect. Die Filme und KI-Bilder auf dieser Website sind darin entstanden. Es läuft auf dem eigenen Server, mit eigener Datenbank.", links: ["digital-perfect", "agenten", "server", "daten"] },
-  "rank-scout": { line: "Vergleichs\u00adportal", text: "Das Vergleichsportal läuft als eigene Anwendung auf unserem Server, mit eigener Datenbank und eigener Verwaltung.", links: ["digital-perfect", "server", "daten"] },
-  tiertarif: { line: "Tier\u00adversicherungen", text: "TierTarif bekommt Besucher aus zwei Richtungen: Pudel Schulz verlinkt passende Vergleiche, und der Facebook-Poster schreibt für die Facebook-Seite von TierTarif.", links: ["digital-perfect", "pudel-schulz", "facebook", "server", "daten"] },
-  "pudel-schulz": { line: "Hunde\u00admagazin", text: "Das Magazin ist die Quelle für beide Poster. Aus einem Ratgeber werden ein Beitrag auf Facebook und ein Pin auf Pinterest, passende Vergleiche verlinkt es auf TierTarif.", links: ["digital-perfect", "tiertarif", "facebook", "pinterest", "wordpress"] },
-  "media-bro": { line: "KI-Magazin", text: "Das Magazin läuft mit eigenem Theme und Plugin auf unserem Server. Neue Fassungen kommen über Git dorthin.", links: ["digital-perfect", "server"] },
-  "pv-lead-system": { line: "Photovoltaik\u00adrechner", text: "Rechner, Anfragen und Verwaltung für Photovoltaik, als eigenes System entwickelt.", links: ["digital-perfect"] },
+  "creator-studio": { line: "Software für KI-Content", text: "Unser Hauptprojekt, es hängt direkt an Digital-Perfect. Die Filme und Figuren auf dieser Website sind darin entstanden. Es läuft auf unserem eigenen Server, mit eigener Datenbank.", links: ["digital-perfect", "agenten", "server", "daten"] },
+  "rank-scout": { line: "Vergleichs\u00adportal", text: "Läuft als eigene Anwendung auf unserem Server, mit eigener Datenbank und eigener Verwaltung.", links: ["digital-perfect", "server", "daten"] },
+  tiertarif: { line: "Tier\u00adversicherungen", text: "Läuft als eigene Anwendung auf unserem Server. Pudel Schulz verlinkt die passenden Vergleiche hierher.", links: ["digital-perfect", "pudel-schulz", "server", "daten"] },
+  "pudel-schulz": { line: "Hunde\u00admagazin", text: "Das Magazin läuft auf WordPress.com. Wo es passt, verlinkt es die Vergleiche auf TierTarif.", links: ["digital-perfect", "tiertarif", "wordpress"] },
+  "media-bro": { line: "KI-Magazin", text: "Läuft mit eigenem Theme und eigenem Plugin auf unserem Server. Neue Fassungen kommen über Git dorthin.", links: ["digital-perfect", "server"] },
+  "pv-lead-system": { line: "Photovoltaik\u00adrechner", text: "Rechner, Anfragen und Verwaltung für Photovoltaik, alles in einem eigenen System.", links: ["digital-perfect"] },
   sternencode: { line: "Horoskope als PDF", text: "Bestellung, Bezahlung und Versand der Reports laufen automatisch, als eigene Anwendung auf unserem Server.", links: ["digital-perfect", "server"] },
-  "mm-pools": { line: "Poolshop", text: "Der Shop läuft auf Shopify. Von uns kommen Gestaltung, Struktur und Suchmaschinen\u00adoptimierung.", links: ["digital-perfect", "shops"] },
+  "mm-pools": { line: "Poolshop", text: "Der Shop läuft auf Shopify und eröffnet in Kürze. Von uns kommen Gestaltung, Struktur und Suchmaschinen\u00adoptimierung.", links: ["digital-perfect", "shops"] },
   seedsnmore: { line: "Pflanzen\u00adbedarf", text: "Unser Importwerkzeug legt neue Produkte im WooCommerce-Shop als Entwurf an. Online gehen sie erst nach der Freigabe.", links: ["digital-perfect", "import", "shops"] },
   kraftstamm: { line: "Onlineshop", text: "Der Shop läuft auf Shopify. Von uns kommen eigene Bausteine und Suchmaschinen\u00adoptimierung.", links: ["digital-perfect", "shops"] },
 };
 export const PROJECT_NODES: readonly SystemNode[] = PROJECTS.map((project) => ({ id: project.id, name: project.name, ...PROJECT_NOTES[project.id] }));
+// Bei den Postern steht nicht, woher ihre Artikel kommen und auf welchen Seiten sie posten (Vorgabe von Markus Schulz, 31.12.2026).
 export const AGENT_NODES: readonly SystemNode[] = [
-  { id: "facebook", name: "Facebook-Poster", line: "Drei Beiträge am Tag", text: "Nimmt einen Ratgeber aus Pudel Schulz, lässt den Text von der KI schreiben und postet ihn auf der Seite von TierTarif.", links: ["pudel-schulz", "tiertarif"] },
-  { id: "pinterest", name: "Pinterest-Poster", line: "Mehrere Pins am Tag", text: "Macht aus Ratgebern von Pudel Schulz fertige Pins. Ein Agent schreibt, ein zweiter prüft.", links: ["pudel-schulz", "server"] },
+  { id: "facebook", name: "Facebook-Poster", line: "Drei Beiträge am Tag", text: "Holt sich einen Artikel, lässt die KI daraus einen Beitrag schreiben, prüft ihn und postet ihn. Jeden Tag um 11, 17 und 20 Uhr.", links: ["digital-perfect"] },
+  { id: "pinterest", name: "Pinterest-Poster", line: "12 bis 18 Pins am Tag, pro Account", text: "Versorgt mehrere Accounts. Ein KI-Durchgang schreibt den Text und wählt das Bild, ein zweiter prüft den fertigen Pin, bevor er online geht.", links: ["digital-perfect", "server"] },
   { id: "agenten", name: "Entwickler-Agenten", line: "Code, Tests und Prüfungen", text: "KI-Agenten schreiben Code und Tests für unsere Systeme. Markus prüft jede Änderung und gibt sie von Hand frei.", links: ["digital-perfect", "creator-studio"] },
-  { id: "import", name: "Produktimport", line: "Neue Artikel als Entwurf", text: "Bereitet Produkte für SeedsnMore vor. Veröffentlicht wird erst nach der Freigabe.", links: ["seedsnmore"] },
+  { id: "import", name: "Produktimport", line: "Neue Artikel als Entwurf", text: "Bereitet neue Produkte für SeedsnMore vor. Online gehen sie erst nach der Freigabe.", links: ["seedsnmore"] },
 ];
 export const SERVER_NODES: readonly SystemNode[] = [
   { id: "server", name: "Eigener Server", line: "Jede Anwendung für sich", text: "Hier laufen diese Website, Creator Studio, RankScout, TierTarif, Media-Bro, Sternencode und der Pinterest-Poster, jede Anwendung getrennt von den anderen.", links: ["digital-perfect", "creator-studio", "rank-scout", "tiertarif", "media-bro", "sternencode", "pinterest"] },
   { id: "daten", name: "Eigene Datenbanken", line: "Je Projekt eine eigene", text: "Diese Website, Creator Studio, RankScout und TierTarif haben je eine eigene Datenbank. Die Daten bleiben getrennt.", links: ["digital-perfect", "creator-studio", "rank-scout", "tiertarif"] },
-  { id: "wordpress", name: "WordPress.com", line: "Heimat von Pudel Schulz", text: "Das Hundemagazin läuft auf WordPress.com. Von dort holen sich beide Poster ihre Artikel.", links: ["pudel-schulz"] },
+  { id: "wordpress", name: "WordPress.com", line: "Heimat von Pudel Schulz", text: "Hier liegt das Hundemagazin Pudel Schulz.", links: ["pudel-schulz"] },
   { id: "shops", name: "Shopify und WooCommerce", line: "Die Shops unserer Kunden", text: "M&M Pools und Kraftstamm laufen auf Shopify, SeedsnMore auf WooCommerce.", links: ["mm-pools", "kraftstamm", "seedsnmore"] },
 ];
 
@@ -763,30 +772,66 @@ export const FOUNDER = {
   note: "Porträt mit KI erstellt",
   text: "Markus Schulz ist Entwickler, SEO-Spezialist und Gründer von Digital-Perfect und vielen weiteren Projekten.",
   quote: [
-    "Für ein paar kleine Funktionen habe ich früher Wochen gebraucht, alles von Hand. Heute bin ich eine Ein-Mann-Armee mit zwei Händen voll guter KI-Agenten, und gemeinsam setzen wir dasselbe wesentlich schneller um.",
+    "Für ein paar kleine Funktionen habe ich früher Wochen gebraucht, alles von Hand. Heute bin ich eine Ein-Mann-Armee mit zwei Händen voll guter KI-Agenten, und dasselbe geht wesentlich schneller.",
     "Dass der Großteil mit KI entsteht, streite ich gar nicht ab. Sie ist bei mir aber Werkzeug und nicht Entscheider: Jede Änderung prüfe ich selbst und gebe sie von Hand frei.",
     "Hier stehen vor allem unsere eigenen Projekte und ein paar engere Kunden. Die meisten arbeiten mit uns im Hintergrund, darunter richtig große Player mit Riesenprojekten. Die haben es nicht nötig, auf unserer Website zu stehen. Sie arbeiten mit uns, weil wir uns auskennen und Systeme mit Wirkung bauen. Dir zeige ich deshalb unsere eigenen: Daran siehst du, wie ich und meine Agenten arbeiten.",
   ],
-  points: ["10+ eigene Plattformen im laufenden Live-Betrieb", "Konzept, Entwicklung und SEO in einer Verantwortung", "Direkter Draht zu Markus, vom ersten Gespräch bis zum Betrieb", "Sitz in Linz, tätig für Unternehmen in ganz Österreich"],
+  points: ["10+ eigene Plattformen im laufenden Live-Betrieb", "Konzept, Entwicklung und SEO aus einer Hand", "Direkter Draht zu Markus, vom ersten Gespräch bis zum Betrieb", "Sitz in Linz, tätig für Unternehmen in ganz Österreich"],
 };
 
 // So läuft ein Projekt ab. Beschreibung der Arbeitsweise, keine Zusage zu Fristen, Preisen oder Umfang.
 export const WAYS = [
-  { title: "Gespräch", text: "Du schilderst Ziel, Ablauf und vorhandene Systeme. Das Erstgespräch ist kostenlos." },
-  { title: "Konzept", text: "Wir halten fest, was gebaut wird, womit und in welcher Reihenfolge. Erst danach beginnt die Entwicklung." },
-  { title: "Umsetzung", text: "Wir arbeiten in überschaubaren Schritten und zeigen dir Zwischenstände, bevor etwas online geht." },
-  { title: "Betrieb", text: "Auf Wunsch betreuen wir das System weiter: Wartung, Erweiterungen und Sichtbarkeit." },
+  { title: "Gespräch", text: "Du erzählst, was du vorhast und welche Systeme schon im Einsatz sind. Das Erstgespräch ist kostenlos." },
+  { title: "Konzept", text: "Wir schreiben auf, was gebaut wird, womit und in welcher Reihenfolge. Erst danach geht es los." },
+  { title: "Umsetzung", text: "Wir bauen in überschaubaren Schritten und zeigen dir Zwischenstände, bevor etwas online geht." },
+  { title: "Betrieb", text: "Wenn du willst, bleiben wir dran: Wartung, Erweiterungen und Sichtbarkeit." },
 ] as const;
 
 /**
- * Beschriftung von drei Kundenstimmen nach Vorgabe von Markus Schulz (26.12.2026), erkannt am Anfang des Textes. Führt die
- * Einstellung home_testimonials dieselben Namen, kann die Liste entfallen.
+ * Kundenstimmen im Wortlaut der Bewertungen im Google-Unternehmensprofil (abgelesen am 31.12.2026, Kürzungen mit „…“). Die Einträge kommen
+ * aus der Einstellung home_testimonials und werden am Anfang ihres Textes erkannt: Hier stehen Name, Rolle und Wortlaut dazu. Namen nach
+ * Vorgabe von Markus Schulz. Führt die Einstellung dieselben Angaben, kann die Liste entfallen.
  */
-export const VOICE_LABELS = [
+export type Voice = { name: string; role: string; text: string };
+const VOICE_LABELS: readonly (Omit<Voice, "text"> & { starts: string; text?: string })[] = [
+  {
+    starts: "Ich bin äußerst zufrieden mit der Zusammenarbeit mit Digital-Perfect",
+    name: "Marcel M.",
+    role: "Event-Manifest",
+    text: "Ich bin äußerst zufrieden mit der Zusammenarbeit mit Digital-Perfect. Markus hat meine Seite Event-Manifest komplett von Grund auf aufgebaut – inklusive Logo, SEO-Optimierung und vielen weiteren Details, an die ich selbst nie gedacht hätte. …",
+  },
   { starts: "Digital-Perfect betreut uns seit mehreren Monaten", name: "Kunde aus der Unternehmensberatung", role: "Webdesign & SEO" },
-  { starts: "Wir werden seit über 1,5 Jahren von Markus betreut", name: "Stephanie Eisenhuber", role: "KRAFTSTAMM" },
-  { starts: "Die Zusammenarbeit für unser neues Logo", name: "Firmenkunde", role: "Logo & Website" },
-] as const;
+  // Die Stimme von Kraftstamm ist auf Wunsch von Markus Schulz (31.12.2026) durch eine andere Bewertung ersetzt.
+  {
+    starts: "Wir werden seit über 1,5 Jahren von Markus betreut",
+    name: "Gregor",
+    role: "SEO",
+    text: "Ich bin absolut begeistert von der Zusammenarbeit mit digital-perfect.com! Die SEO-Optimierung wurde auf höchstem Niveau umgesetzt und hat meine Erwartungen sogar übertroffen. Schon nach kurzer Zeit waren deutliche Verbesserungen sichtbar – sowohl bei der Sichtbarkeit als auch bei der Performance meiner Website. …",
+  },
+  {
+    starts: "Die Zusammenarbeit für unser neues Logo",
+    name: "Firmenkunde",
+    role: "Logo & Website",
+    text: "Die Zusammenarbeit mit Digital-Perfect für unser neues Logo und unsere neue Website war von Anfang bis Ende top. Man merkt sofort, dass hier viel Gefühl für Design, Farben und Markenwirkung vorhanden ist. Wir wurden in jeden wichtigen Schritt eingebunden und fühlen uns im Endergebnis zu 100 % wiedererkannt. …",
+  },
+  {
+    starts: "Habe eine SEO",
+    name: "Renate G.",
+    role: "SEO und Shopify-Shop",
+    text: "Habe eine SEO Optimierung, sowie Shopify-Shop Erstellung gekauft. Die Ergebnisse waren sofort zu sehen, Wahnsinn bin sehr zufrieden :) hier ist ein Profi am Werk. Markus, der Inhaber, hat mir ein ganzes Konzept erstellt und umgesetzt. Hier wird noch mit Leidenschaft gearbeitet!",
+  },
+];
+/** Einträge aus der Verwaltung als Kundenstimmen, unvollständige fallen weg. */
+export const voicesOf = (entries: unknown): Voice[] =>
+  (Array.isArray(entries) ? entries : []).flatMap((entry) => {
+    const item = (entry ?? {}) as Record<string, unknown>;
+    const pick = (key: string) => (typeof item[key] === "string" ? (item[key] as string).trim() : "");
+    const name = pick("name");
+    const text = pick("quote") || pick("text") || pick("content");
+    const role = [pick("role"), pick("company")].filter(Boolean).join(", ");
+    const label = VOICE_LABELS.find((known) => text.startsWith(known.starts));
+    return name && text ? [{ name: label?.name ?? name, role: label?.role ?? role, text: label?.text ?? text }] : [];
+  });
 
 /** Anliegen im Kontaktformular: Mit der Anfrage wird der volle Text gespeichert, auf der Seite steht der kurze. */
 export const INTERESTS = [

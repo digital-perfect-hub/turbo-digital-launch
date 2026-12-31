@@ -2,23 +2,46 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { requestInterest } from "./AppShell";
-import { useImagesAhead, useOnScreen } from "./media";
+import { useMinWidth, useOnScreen } from "./media";
 import { AUTOMATIONS, AUTO_STATIONS } from "./content";
 
 /**
  * Automatisierungen, die bei uns laufen: Facebook-Poster und Pinterest-Poster. Der Weg eines Beitrags läuft einmal von selbst durch
- * fünf Stationen, darunter stehen echte, öffentliche Ergebnisse. Bei reduzierter Bewegung ist der Weg gleich fertig.
+ * fünf Stationen, danach läuft darunter ein Beispieltag durch: Zu jeder Uhrzeit leuchtet ein Beitrag auf. Bei reduzierter Bewegung steht
+ * beides gleich fertig da. Themen und Bilder der Beiträge zeigt der Abschnitt bewusst nicht.
  */
 const DONE = AUTO_STATIONS.length;
-// Ergebnisse, die erst nach dem Umschalten zu sehen sind.
-const LATER = AUTOMATIONS.slice(1).flatMap((entry) => entry.results.map((result) => result.image));
+const HOURS = [0, 6, 12, 18, 24];
+// Andeutung weiterer Accounts: eine zweite, blasse Reihe. Wie viele es sind, steht nirgends.
+const OTHERS = [6.6, 7.7, 8.9, 9.9, 11, 12.1, 13.2, 14.2, 15.3, 16.5, 17.6, 18.7, 19.7, 20.9, 22];
+const hour = (time: number) => ({ "--t": time / 24 }) as CSSProperties;
+
+const Day = ({ pick, live }: { pick: string; live: boolean }) => (
+  <div className={`pv-day${live ? " is-live" : ""}`} role="img" aria-label="Beispieltag: Auf Facebook geht um 11, 17 und 20 Uhr ein Beitrag online, auf Pinterest über den ganzen Tag ein Pin nach dem anderen.">
+    <div className="pv-day__hours">{HOURS.map((time) => <span key={time} style={hour(time)}>{time}<em> Uhr</em></span>)}</div>
+    {AUTOMATIONS.map((item) => (
+      <div key={item.key} className={`pv-day__lane pv-day__lane--${item.key}${item.key === pick ? " is-pick" : ""}`}>
+        <b>{item.day.lane}</b>
+        {item.day.times.map((time) => <i key={time} style={hour(time)} />)}
+      </div>
+    ))}
+    <div className={`pv-day__lane pv-day__lane--others${pick === "pinterest" ? " is-pick" : ""}`}>
+      <b>weitere Accounts</b>
+      {OTHERS.map((time) => <s key={time} style={hour(time)} />)}
+    </div>
+    <span className="pv-day__clock" />
+  </div>
+);
 
 export const Automations = () => {
   const reduce = useReducedMotion();
+  const roomy = useMinWidth(1100);
   const [ref, onScreen] = useOnScreen<HTMLDivElement>(0.3);
-  useImagesAhead(onScreen, LATER);
+  const [dayRef, dayOnScreen] = useOnScreen<HTMLDivElement>(0.6);
   const [pick, setPick] = useState(0);
   const [step, setStep] = useState(0);
+  const [live, setLive] = useState(false);
+  const [run, setRun] = useState(0);
   const item = AUTOMATIONS[pick];
   const at = Math.min(step, DONE - 1);
 
@@ -33,17 +56,27 @@ export const Automations = () => {
     return () => window.clearTimeout(timer);
   }, [step, pick, onScreen, reduce]);
 
+  // Eine Bewegung nach der anderen: Am Rechner sind Ablauf und Tag zugleich im Bild, dort wartet der Tag, bis der Ablauf steht.
+  useEffect(() => {
+    if (dayOnScreen && (step === DONE || !roomy)) setLive(true);
+  }, [dayOnScreen, step, roomy]);
+
   const choose = (index: number) => {
     setPick(index);
     setStep(0);
+  };
+  const again = () => {
+    choose(pick);
+    setLive(false);
+    setRun((value) => value + 1);
   };
 
   return (
     <div id="automatisierungen" className="pv-run" ref={ref} role="group" aria-labelledby="pv-run-title">
       <div className="pv-run__head">
         <div>
-          <h3 id="pv-run-title">Automatisierungen, die bei uns laufen.</h3>
-          <p>Diese beiden Poster veröffentlichen jeden Tag von selbst. So entsteht ein Beitrag, vom Zeitplan bis online.</p>
+          <h3 id="pv-run-title">Das läuft bei uns jeden Tag von selbst.</h3>
+          <p>Zwei unserer Automatisierungen, eine für Facebook, eine für Pinterest. Hier siehst du, wie aus einem Artikel ein fertiger Beitrag wird.</p>
         </div>
         <div className="pv-run__tabs" role="group" aria-label="Automatisierung wählen">
           {AUTOMATIONS.map((entry, index) => (
@@ -69,25 +102,25 @@ export const Automations = () => {
         </ol>
         <span className="pv-run__line" aria-hidden="true"><i /><b /></span>
       </div>
-      <div className="pv-out">
+      <div className="pv-out" ref={dayRef}>
         <div className="pv-out__head">
-          <h4>{item.resultTitle}</h4>
-          <button type="button" className={step === DONE && !reduce ? "is-on" : undefined} onClick={() => choose(pick)}>
-            <RotateCcw size={15} aria-hidden="true" /> Ablauf noch einmal zeigen
+          <h4>So sieht ein Tag aus</h4>
+          <button type="button" className={step === DONE && !reduce ? "is-on" : undefined} onClick={again}>
+            <RotateCcw size={15} aria-hidden="true" /> <b>Noch mal<span> zeigen</span></b>
           </button>
         </div>
-        <ul className={`pv-out__list pv-out__list--${item.key}`}>
-          {item.results.map((result) => (
-            <li key={result.image}>
-              <img loading="lazy" src={result.image} alt={result.alt} decoding="async" />
-              {result.text ? <p>{`„${result.text}“`}</p> : null}
-              <span>{result.when}</span>
-            </li>
+        <Day key={run} pick={item.key} live={live} />
+        <dl className="pv-day__sum">
+          {AUTOMATIONS.map((entry) => (
+            <div key={entry.key} className={entry.key === item.key ? "is-pick" : undefined}>
+              <dt>{entry.day.title}</dt>
+              <dd><strong>{entry.day.count}</strong> <span>{entry.day.unit}<small>{entry.day.month}</small></span></dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </div>
       <div className="pv-run__foot">
-        <p>Der Ablauf ist vereinfacht dargestellt. Beiträge und Pins sind echt und öffentlich.</p>
+        <p>Ablauf und Tag sind vereinfacht dargestellt. Die Uhrzeiten der Pins wechseln.</p>
         <a className="pv-site" href="#kontakt" onClick={() => requestInterest("KI-Automatisierung & KI-Agenten")}>Für deinen Betrieb besprechen <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
     </div>
