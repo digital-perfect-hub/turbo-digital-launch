@@ -14,8 +14,9 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 - **Hinweis:** Unter den großen Ansichten steht „Porträt mit KI erstellt“ (`FOUNDER.note`), wie bei den übrigen KI-Bildern der Seite. Die Bestätigung des Inhabers steht aus.
 - **Alte Adresse:** `/markus-schulz-gruender-ceo-digital-perfect.webp` bleibt bestehen und zeigt jetzt das neue Bild. Die Kontakt-Startseite (`contact-homepage.ts`) und Verweise von außen brauchen deshalb keine Änderung. Das unbenutzte `src/assets/dp-hero-markus.png` mit einem noch älteren Bild ist gelöscht.
 - **Datenbank:** In den öffentlich lesbaren Inhalten (Einstellungen, Hero, Team, Kundenstimmen, Portfolio, Produkte) liegt kein Bild des Inhabers. Nichts geändert.
-- **Prüfungen:** Vitest 71 von 71, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler in den berührten Dateien, Produktionsbuild erfolgreich. In acht Fenstergrößen von 320 bis 2560 px angesehen, ohne Überlauf und ohne Konsolenfehler.
-- **Offen:** Ausrollen auf der Vorschau in Coolify, eigenes GO für `main`, Test auf echten Telefonen.
+- **Prüfungen:** Vitest 71 von 71, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler in den berührten Dateien, Produktionsbuild erfolgreich. Lokal in sechs Fenstergrößen von 320 bis 1920 px ohne Überlauf und ohne Konsolenfehler, Bildgröße und Schärfe zusätzlich bei 1280 und 2560 px gemessen.
+- **Vorschau:** am 31.12.2026 auf `9462a5f` ausgerollt. Die vier Bilddateien stimmen dort Byte für Byte mit dem Repository überein, geprüft am Rechner, Tablet und simulierten Telefon. Mit diesem Stand ist auch die Creator-Studio-Produktseite mit den geplanten Preisen vom 30.12. zum ersten Mal auf der Vorschau.
+- **Offen:** Bestätigung des Hinweises „Porträt mit KI erstellt“, eigenes GO für `main`, Test auf echten Telefonen.
 
 ## 2026-12-30 (Creator Studio: neues Geschäftsmodell) — Preise, Einrichtung und Fragen auf der Produktseite (Vorschauzweig, nicht live)
 
