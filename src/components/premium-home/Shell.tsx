@@ -432,22 +432,19 @@ const PremiumFooter = ({ brand }: { brand: string }) => {
   );
 };
 
-// Gemeinsamer Rahmen aller Premium-Seiten: Kopf, Befehlspalette, Tab-Leiste, Fuß.
-export const PremiumShell = ({ children }: { children: ReactNode }) => {
-  const { settings } = useGlobalTheme();
-  const brand = settings.company_name || "Digital-Perfect";
-  const [palette, setPalette] = useState(false);
+/** Merkt sich die Stelle auf der Seite und stellt sie bei „Zurück“ und „Vor“ wieder her. */
+export const usePagePosition = () => {
   const { key, pathname, hash } = useLocation();
   const type = useNavigationType();
   const id = useSpot();
-  const returning = useReturning();
-  usePaletteHotkey(setPalette);
 
   // Seitenwechsel: mit „Zurück“ und „Vor“ an die letzte Stelle, sonst zum Anker (z. B. /#projekte) oder nach oben.
-  const shown = useRef("");
+  // Geht jemand zurück, bevor die nächste Seite geladen ist, war diese hier nur versteckt: Dann läuft der Effekt mit demselben Eintrag
+  // noch einmal, und das Fenster steht inzwischen ganz oben.
+  const shown = useRef({ id: "", pathname: "" });
   useLayoutEffect(() => {
-    const inPage = shown.current === pathname;
-    shown.current = pathname;
+    const inPage = shown.current.pathname === pathname && shown.current.id !== id;
+    shown.current = { id, pathname };
     if (type === "POP") {
       // Sprungmarken und „Zurück“ innerhalb der Seite erledigt der Browser selbst.
       if (inPage) return;
@@ -473,6 +470,17 @@ export const PremiumShell = ({ children }: { children: ReactNode }) => {
     window.addEventListener("scroll", save, { passive: true });
     return () => window.removeEventListener("scroll", save);
   }, [id, key]);
+};
+
+// Gemeinsamer Rahmen aller Premium-Seiten: Kopf, Befehlspalette, Tab-Leiste, Fuß.
+export const PremiumShell = ({ children }: { children: ReactNode }) => {
+  const { settings } = useGlobalTheme();
+  const brand = settings.company_name || "Digital-Perfect";
+  const [palette, setPalette] = useState(false);
+  const returning = useReturning();
+  usePaletteHotkey(setPalette);
+
+  usePagePosition();
 
   return (
     <StillContext.Provider value={returning}>
