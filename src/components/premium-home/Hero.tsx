@@ -155,7 +155,7 @@ export const HeroAndPlatforms = ({ rest }: { rest: boolean }) => {
   return (
     <div className={`pv-flight${docking ? " is-docking" : ""}`} ref={root}>
       <Hero wide={wide} onStage={docking ? setStage : undefined} />
-      {rest ? <Platforms docking={docking} handed={dock.handed} soft={dock.soft} panelRef={setPanel} onHome={setHome} /> : null}
+      {rest ? <Platforms docking={docking} landed={dock.phase === 2} handed={dock.handed} soft={dock.soft} panelRef={setPanel} onHome={setHome} /> : null}
       {docking ? (
         <div className="pv-flight__track" ref={track}>
           <div className="pv-flight__room" ref={room}>

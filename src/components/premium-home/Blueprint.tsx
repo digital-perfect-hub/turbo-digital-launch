@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ElementType } from "react";
-import { Bot, Database, FileText, PackagePlus, Pin, Server, Share2, ShoppingBag } from "lucide-react";
+import { Bot, Database, FileText, PackagePlus, PhoneCall, Pin, Server, Share2, ShoppingBag } from "lucide-react";
 import { useMinWidth } from "./media";
 import { Reveal } from "./motion";
 import { AGENT_NODES, FOUNDER, GROUPS, HEAD_NODE, PROJECTS, PROJECT_NODES, SERVER_NODES, SYSTEM_NODES, projectOf, type SystemNode } from "./content";
@@ -11,7 +11,7 @@ import { AGENT_NODES, FOUNDER, GROUPS, HEAD_NODE, PROJECTS, PROJECT_NODES, SERVE
  * Am Rechner zeichnet ein SVG die Leitungen zwischen den gemessenen Kästen. Sie laufen über den Zeilen waagrecht und zwischen den Kästen
  * senkrecht, nie hinter einem Kasten hindurch. Auf schmalen Bildschirmen stehen die Zeilen an einem senkrechten Strang.
  */
-const ICONS: Record<string, ElementType> = { facebook: Share2, pinterest: Pin, agenten: Bot, import: PackagePlus, server: Server, daten: Database, wordpress: FileText, shops: ShoppingBag };
+const ICONS: Record<string, ElementType> = { facebook: Share2, pinterest: Pin, leitstand: PhoneCall, agenten: Bot, import: PackagePlus, server: Server, daten: Database, wordpress: FileText, shops: ShoppingBag };
 const nodeOf = (id: string) => SYSTEM_NODES.find((node) => node.id === id) ?? HEAD_NODE;
 const MAIN = "creator-studio";
 const isOwn = (id: string) => PROJECTS.some((project) => project.id === id && project.group === "own");

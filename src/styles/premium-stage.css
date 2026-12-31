@@ -88,6 +88,18 @@
 .pv-arrow--next { right: 3px; }
 @media (hover: hover) { .pv-arrow:hover { border-color: var(--pm-orange); background: var(--pm-orange); color: #070b15; } }
 
+/* Kamerafahrt im Fenster (Ride.tsx): liegt genau über der ruhenden Ansicht. Die Ecken unten runden für sich, damit auch bewegte Bilder im
+   Rahmen bleiben. */
+.pv-ride, .pv-ride__take, .pv-ride__pin { position: absolute; inset: 0; overflow: hidden; }
+.pv-ride { border-radius: 0 0 calc((var(--round) - 1) * var(--u)) calc((var(--round) - 1) * var(--u)); opacity: 0; transition: opacity 0.5s; }
+.pv-ride.is-on { opacity: 1; transition: none; }
+.pv-ride__strip { position: absolute; left: 0; top: 0; width: 100%; }
+.pv-sys__shot .pv-ride__strip img { position: static; }
+/* Woran sich zeigt, ob das Fenster im Bild ist, und der Knopf neben seiner Ecke rechts unten. */
+.pv-show__eye { position: absolute; top: 0; left: 0; right: 0; height: calc(252 * var(--p)); pointer-events: none; }
+.pv-ride-btn { position: absolute; z-index: 5; top: calc(222 * var(--p) - 22px); right: calc(var(--side) + 34 * var(--p) - 22px); display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 50%; background: rgba(7, 11, 21, 0.86); color: #fff; cursor: pointer; animation: pm-fade 0.4s var(--pm-ease) both; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+@media (hover: hover) { .pv-ride-btn:hover { border-color: var(--pm-orange); background: var(--pm-orange); color: #070b15; } }
+
 /* Alle Namen auf einen Blick, nach Art getrennt. */
 .pv-names { display: grid; gap: 18px; margin-top: 26px; }
 .pv-names p { font: 500 14px/1.4 var(--pm-body); color: var(--pm-muted); }
@@ -99,7 +111,7 @@
 @media (min-width: 640px) and (max-width: 899px) { .pv-plat { --gap: 16px; } .pv-pan__text { padding: 0 40px 40px; } }
 
 @media (min-width: 900px) {
-  .pv-plat { --gap: 24px; --p: calc(var(--wide) / 1320); }
+  .pv-plat { --gap: 24px; --p: calc(var(--wide) / 1320); --pad: calc(60 * var(--p)); --words: max(340px, calc(480 * var(--p))); --room: calc(var(--wide) - var(--words) - 2.5 * var(--pad)); }
   .pv-plat__head > * { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 14px 56px; align-items: end; }
   .pv-plat__head .pm-h2 { grid-row: 1 / 3; margin-bottom: 0; }
   .pv-plat__head .pm-textlink { justify-self: start; margin-top: 0; }
@@ -108,7 +120,7 @@
   .is-docking .pv-plat__head .pm-h2 { margin-bottom: 18px; font-size: clamp(2.6rem, calc(76 * var(--p)), 4.7rem); }
   .is-docking .pv-plat__head .pm-textlink { margin-top: 16px; }
 
-  .pv-pan { --pad: calc(60 * var(--p)); --words: max(340px, calc(480 * var(--p))); --room: calc(var(--wide) - var(--words) - 2.5 * var(--pad)); flex-direction: row; align-items: center; justify-content: space-between; min-height: max(560px, calc(640 * var(--p))); padding: 44px var(--pad); }
+  .pv-pan { flex-direction: row; align-items: center; justify-content: space-between; min-height: max(560px, calc(640 * var(--p))); padding: 44px var(--pad); }
   .pv-pan__text { flex: none; align-self: stretch; width: var(--words); padding: 0; }
   .pv-pan__text h3 { font-size: clamp(3.4rem, calc(88 * var(--p)), 5.5rem); }
   .pv-pan__lead { font-size: 16.5px; }
@@ -121,6 +133,8 @@
   .pv-arrow { top: 50%; width: 56px; height: 56px; margin-top: -28px; }
   .pv-arrow--prev { left: calc(var(--side) - 28px); }
   .pv-arrow--next { right: calc(var(--side) - 28px); }
+  .pv-show__eye { height: 100%; }
+  .pv-ride-btn { top: calc(50% + 260 * var(--room) / 705 + 12px); right: calc(var(--side) + var(--pad) + 4px); }
   .pv-names { grid-template-columns: max-content max-content; justify-content: space-between; gap: 18px 40px; }
 }
 @media (min-width: 900px) and (max-width: 1359px) { .pv-names { grid-template-columns: minmax(0, 1fr); } }
@@ -174,6 +188,8 @@
   .pv-map__row--own ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (min-width: 640px) and (max-width: 1199px) { .pv-map__row:is(.pv-map__row--agents, .pv-map__row--server) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1199px) { .pv-map__row--agents li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (max-width: 349px) { .pv-map__row--server ul { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1200px) {
   .pv-map__plan { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0 14px; }
   .pv-map :is(.pv-map__root, .pv-map__row)::before, .pv-map__row > p::before { display: none; }
@@ -202,6 +218,7 @@
   .pv-map__row--own ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .pv-map__row--client { grid-area: 2 / 6 / 3 / 10; }
   .pv-map__row--agents { grid-area: 3 / 1 / 4 / -1; }
+  .pv-map__row--agents ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .pv-map__row--server { grid-area: 4 / 1 / 5 / -1; }
   .pv-node--project { flex-direction: column; align-items: stretch; gap: 10px; padding: 7px 7px 12px; }
   .pv-node--project img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 8px; }
@@ -294,7 +311,7 @@
 /* Ein Beispieltag unter dem Ablauf. */
 .pv-out { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--pm-line-strong); }
 .pv-out__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px; }
-.pv-out h4 { font: 700 1.15rem/1.35 var(--pm-body); color: var(--pm-text); }
+.pv-out h4 { text-wrap: balance; font: 700 1.15rem/1.35 var(--pm-body); color: var(--pm-text); }
 .pv-out__head button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--pm-orange-hi); font: 600 14.5px/1 var(--pm-body); cursor: pointer; visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
 .pv-out__head button b { font-weight: inherit; }
 .pv-out__head button.is-on { visibility: visible; opacity: 1; transition: opacity 0.4s; }
@@ -336,14 +353,65 @@
 .pv-day__sum dd span { font: 600 14.5px/1.35 var(--pm-body); color: #fff; }
 .pv-day__sum small { display: block; font: 400 13.5px/1.4 var(--pm-body); color: #cbd4e6; }
 @media (max-width: 349px) { .pv-day__sum { grid-template-columns: minmax(0, 1fr); } }
+/* Beispielanruf des KI-Leitstands: oben die Leiste mit der Stimme, darunter das Gespräch zum Mitlesen. Gesprochenes ist weiß, was noch kommt,
+   steht blasser schon da. */
+.pv-call { margin-top: 14px; }
+.pv-call__bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 14px 14px 14px 16px; border: 1px solid rgba(214, 224, 255, 0.16); border-radius: 20px; background: linear-gradient(90deg, rgba(5, 9, 20, 0.7), rgba(70, 112, 230, 0.26) 34% 74%, rgba(5, 9, 20, 0.7)); }
+.pv-call__face { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(150deg, #ff8c42, #e2521a); color: #070b15; }
+.pv-call__face::before, .pv-call__face::after { content: ""; position: absolute; inset: 0; border: 2px solid #ff8c42; border-radius: 50%; opacity: 0; }
+.pv-call.is-running.is-ring .pv-call__face::before, .pv-call.is-running.is-ring .pv-call__face::after { animation: pv-call-ring 1.3s ease-out infinite; }
+.pv-call.is-running.is-ring .pv-call__face::after { animation-delay: 0.45s; }
+.pv-call.is-running.is-ring .pv-call__face svg { animation: pv-call-shake 1.3s ease-in-out infinite; }
+.pv-call__who { white-space: nowrap; }
+.pv-call__who strong { display: block; font: 700 17px/1.25 var(--pm-body); color: #fff; }
+.pv-call__who span { display: block; margin-top: 2px; font: 500 14px/1.35 var(--pm-body); color: #b4c0da; }
+.pv-call.is-ring .pv-call__who span { color: var(--pm-orange-hi); }
+.pv-call__time { grid-area: 2 / 3 / 3 / 4; margin-top: 8px; font: 600 14px/1 var(--pm-body); font-variant-numeric: tabular-nums; text-align: center; color: #fff; }
+.pv-call__toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 50%; background: rgba(7, 11, 21, 0.6); color: #fff; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+@media (hover: hover) { .pv-call__toggle:hover { border-color: var(--pm-orange); background: var(--pm-orange); color: #070b15; } }
+/* Die Stimme: Balken, die sich nur in der Höhe strecken. Der Leitstand spricht orange, der Mensch hell. */
+.pv-call__wave { grid-area: 2 / 1 / 3 / 3; display: flex; align-items: center; justify-content: space-between; height: 44px; margin-top: 8px; }
+.pv-call__wave i { flex: none; width: 3px; height: 100%; border-radius: 3px; background: #ff8c42; opacity: 0.45; transform: scaleY(0.07); transition: opacity 0.3s, background 0.3s, transform 0.35s; }
+.pv-call__wave.is-human i { background: #dbe4ff; }
+.pv-call__wave.is-loud i { opacity: 1; transform: scaleY(calc(var(--h) * 0.6)); }
+.pv-call.is-running .pv-call__wave.is-loud i { animation: pv-call-voice 0.46s ease-in-out var(--d) infinite alternate; }
+.pv-call__lines { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.pv-call__line { justify-self: start; max-width: min(94%, 46rem); padding: 12px 16px 14px; border: 1px solid rgba(214, 224, 255, 0.16); border-radius: 18px 18px 18px 5px; background: rgba(120, 152, 255, 0.1); transition: border-color 0.4s, background 0.4s; }
+.pv-call__line.is-human { justify-self: end; border-radius: 18px 18px 5px; background: rgba(214, 224, 255, 0.05); }
+.pv-call__line.is-now { border-color: rgba(255, 140, 66, 0.9); background: rgba(120, 152, 255, 0.18); }
+.pv-call__line.is-human.is-now { border-color: rgba(219, 228, 255, 0.7); }
+.pv-call__line b { font: 600 13px/1.4 var(--pm-body); color: var(--pm-orange-hi); }
+.pv-call__line.is-human b { color: #c5d2ff; }
+.pv-call__line p { margin-top: 3px; font: 400 16px/1.55 var(--pm-body); color: #97a5c4; }
+.pv-call__line .is-said { color: #fff; }
+.pv-call__after { display: flex; align-items: flex-start; gap: 11px; margin-top: 14px; font: 500 15px/1.5 var(--pm-body); color: #97a5c4; transition: color 0.5s; }
+.pv-call__after svg { flex: none; margin-top: 2px; }
+.pv-call__after b { margin-right: 6px; font-weight: 700; }
+.pv-call__after.is-here { color: #fff; }
+.pv-call__after.is-here svg { color: var(--pm-orange-hi); }
+.pv-day__sum--facts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; justify-content: stretch; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--pm-line-strong); }
+.pv-day__sum--facts :is(dt, span, small) { white-space: normal; }
+.pv-day__sum--facts dd { flex-wrap: nowrap; align-items: flex-start; }
+@keyframes pv-call-ring { from { opacity: 0.8; transform: none; } to { opacity: 0; transform: scale(1.75); } }
+@keyframes pv-call-shake { 0%, 55%, 100% { transform: none; } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
+@keyframes pv-call-voice { from { transform: scaleY(calc(var(--h) * 0.22)); } to { transform: scaleY(var(--h)); } }
+@media (max-width: 639px) { .pv-call__wave i:nth-child(n + 35) { display: none; } }
+@media (max-width: 349px) { .pv-call__bar { column-gap: 10px; padding-inline: 12px 10px; } .pv-call__face { width: 44px; height: 44px; } .pv-call__who strong { font-size: 16px; } }
+@media (min-width: 640px) {
+  .pv-call__bar { grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: 18px; padding: 16px 18px; }
+  .pv-call__wave { grid-area: auto; margin: 0 clamp(4px, 1.6vw, 26px); }
+  .pv-call__time { grid-area: auto; min-width: 2.4em; margin: 0; font-size: 15px; text-align: right; }
+  .pv-call__line p { font-size: 17px; }
+}
 /* Am Telefon steht der Name über der Reihe, sonst links davor in der Nacht. */
-@media (min-width: 640px) { .pv-day { --pin: 22px; --sink: 0px; --drop: 0px; } .pv-day__hours em { display: inline; } .pv-day__lane b { left: 18px; font-size: 14.5px; } .pv-day__sum { justify-content: start; column-gap: clamp(48px, 9vw, 130px); } .pv-day__sum dt { font-size: 14px; } .pv-day__sum dd span { font-size: 15.5px; } .pv-day__sum small { font-size: 14.5px; } }
+@media (min-width: 640px) { .pv-day { --pin: 22px; --sink: 0px; --drop: 0px; } .pv-day__hours em { display: inline; } .pv-day__lane b { left: 18px; font-size: 14.5px; } .pv-day__sum { justify-content: start; column-gap: clamp(48px, 9vw, 130px); } .pv-day__sum dt { font-size: 14px; } .pv-day__sum dd span { font-size: 15.5px; } .pv-day__sum small { font-size: 14.5px; } .pv-day__sum--facts { justify-content: stretch; column-gap: 24px; } }
 @media (min-width: 1100px) { .pv-day { --pin: 34px; padding-top: 34px; } .pv-day__hours span { padding-top: 11px; font-size: 13.5px; } .pv-day__lane b { left: 22px; font-size: 15.5px; } }
-@media (max-width: 639px) { .pv-run__head .pv-run__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .pv-run__head .pv-run__tabs button { padding: 0 4px; font-size: clamp(12.5px, 3.7vw, 14px); white-space: nowrap; } }
+@media (max-width: 639px) { .pv-run__head .pv-run__tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; } .pv-run__head .pv-run__tabs button { padding: 0 4px; font-size: clamp(12.5px, 3.7vw, 14px); white-space: nowrap; } .pv-run__tabs button span { display: none; } }
 @media (min-width: 640px) { .pv-run { padding: 38px 34px 26px; } }
 @media (min-width: 1100px) {
   .pv-run { padding: 48px 52px 30px; }
   .pv-run__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .pv-day__sum--facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pv-run__tabs { flex: none; margin: 0; }
   .pv-run__track { margin-top: 24px; padding-bottom: 44px; }
   .pv-run__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 0; }
@@ -476,5 +544,7 @@
   .pv-run__stop, .pv-run__line i, .pv-run__line b, .pv-rail, .pv-pan { transition: none; }
   .pv-day :is(i, s) { opacity: 1; transform: translate(-50%, -50%); }
   .pv-day.is-live :is(i, s), .pv-day.is-live .pv-day__clock { animation: none; }
+  .pv-call.is-running .pv-call__wave.is-loud i { animation-duration: 1.4s; }
+  .pv-call.is-running.is-ring .pv-call__face :is(svg), .pv-call.is-running.is-ring .pv-call__face::before, .pv-call.is-running.is-ring .pv-call__face::after { animation: none; }
   .pv-map__lit, .pv-map__info { animation: none; }
 }

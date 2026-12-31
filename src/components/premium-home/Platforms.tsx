@@ -1,18 +1,19 @@
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock3, Pause, Play } from "lucide-react";
 import { requestInterest } from "./AppShell";
 import { Blueprint } from "./Blueprint";
 import { Reveal, useInViewOnce } from "./motion";
+import { useRide } from "./Ride";
 import { DockPlace, ProjectFacts, StageWindow } from "./Window";
 import { GROUPS, PROJECTS, type Project } from "./content";
 
 /**
  * Projektbühne: alle Projekte nebeneinander in einer Reihe, je Projekt eine große Fläche mit genau einem Fenster. Weiter geht es mit
  * den Pfeilen links und rechts, durch Wischen, mit den Pfeiltasten oder über die Namen darunter. Zuerst steht Creator Studio; am
- * Rechner bringt das Scrollen sein Fenster aus dem Hero hierher (siehe Hero.tsx). Darunter zeigt eine Übersicht, wie alles
- * zusammenhängt (Blueprint.tsx).
+ * Rechner bringt das Scrollen sein Fenster aus dem Hero hierher (siehe Hero.tsx). Steht die Reihe, fährt im Fenster des vorderen
+ * Projekts die Kamera langsam durch die Seite (Ride.tsx). Darunter zeigt eine Übersicht, wie alles zusammenhängt (Blueprint.tsx).
  *
  * Die Reihe ist ein gewöhnlicher waagrechter Scrollbereich: Welches Projekt vorn steht, sagt allein seine Stellung. Die übrigen
  * Flächen sind solange nicht bedienbar (inert), bleiben aber im Dokument, auch für Sprungmarken wie #projekt-tiertarif.
@@ -29,8 +30,11 @@ const useRail = (onHome: (home: boolean) => void) => {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const [jumping, setJumping] = useState(false);
+  const [resting, setResting] = useState(true);
   // Ziel der Bewegung: Schnelle Klicks zählen vom letzten Ziel weiter, nicht von der Fläche, die gerade vorbeizieht.
   const goal = useRef(0);
+  // Weiter Sprung, der gleich kommt: Bis dahin darf das Ausklingen der vorigen Bewegung sein Ziel nicht zurücksetzen.
+  const leap = useRef(0);
 
   useEffect(() => {
     const node = rail.current;
@@ -41,10 +45,12 @@ const useRail = (onHome: (home: boolean) => void) => {
       if (!step) return;
       const index = Math.min(COUNT - 1, Math.max(0, Math.round(node.scrollLeft / step)));
       setActive(index);
+      setResting(false);
       onHome(node.scrollLeft < 2);
       window.clearTimeout(rest);
       rest = window.setTimeout(() => {
-        goal.current = index;
+        if (!leap.current) goal.current = index;
+        setResting(true);
       }, 160);
     };
     node.addEventListener("scroll", read, { passive: true });
@@ -85,7 +91,9 @@ const useRail = (onHome: (home: boolean) => void) => {
       } else {
         // Weite Sprünge blenden kurz über, statt an allen Projekten vorbeizufahren.
         setJumping(true);
-        window.setTimeout(() => {
+        window.clearTimeout(leap.current);
+        leap.current = window.setTimeout(() => {
+          leap.current = 0;
           node.scrollTo({ left: goal.current * stepOf(node), behavior: "instant" });
           setJumping(false);
         }, 200);
@@ -94,7 +102,7 @@ const useRail = (onHome: (home: boolean) => void) => {
     [onHome, reduce],
   );
 
-  return { rail, active, jumping, go, goal };
+  return { rail, active, jumping, resting, go, goal };
 };
 
 const Visit = ({ project }: { project: Project }) => {
@@ -113,13 +121,15 @@ const Visit = ({ project }: { project: Project }) => {
   );
 };
 
-type Props = { docking: boolean; handed: boolean; soft: boolean; panelRef: (node: HTMLElement | null) => void; onHome: (home: boolean) => void };
+type Props = { docking: boolean; landed: boolean; handed: boolean; soft: boolean; panelRef: (node: HTMLElement | null) => void; onHome: (home: boolean) => void };
 
-const ProjectRail = ({ docking, handed, soft, panelRef, onHome }: Props) => {
-  const { rail, active, jumping, go, goal } = useRail(onHome);
+const ProjectRail = ({ docking, landed, handed, soft, panelRef, onHome }: Props) => {
+  const { rail, active, jumping, resting, go, goal } = useRail(onHome);
   const [area, close] = useInViewOnce<HTMLDivElement>("300px 0px");
   const [moved, setMoved] = useState(false);
   const current = PROJECTS[active];
+  const parked = active > 0 || !docking || landed;
+  const { eye, wanted, toggle } = useRide(current, parked, resting);
 
   const step = (by: number) => {
     setMoved(true);
@@ -129,8 +139,8 @@ const ProjectRail = ({ docking, handed, soft, panelRef, onHome }: Props) => {
     if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     event.preventDefault();
     const ahead = event.key === "ArrowRight";
-    // Die Fläche mit dem Fokus wird gleich unbedienbar: Er geht vorher an den passenden Pfeil.
-    if (rail.current?.contains(event.target as Node)) event.currentTarget.querySelector<HTMLElement>(ahead ? ".pv-arrow--next" : ".pv-arrow--prev")?.focus({ preventScroll: true });
+    // Die Fläche mit dem Fokus wird gleich unbedienbar, der Knopf der Fahrt fehlt bei manchen Projekten: Der Fokus geht vorher an den Pfeil.
+    if (!(event.target as Element).closest(".pv-arrow, .pv-names")) event.currentTarget.querySelector<HTMLElement>(ahead ? ".pv-arrow--next" : ".pv-arrow--prev")?.focus({ preventScroll: true });
     step(ahead ? 1 : -1);
   };
 
@@ -139,6 +149,12 @@ const ProjectRail = ({ docking, handed, soft, panelRef, onHome }: Props) => {
       <div className="pv-show__stage">
         <button type="button" className="pv-arrow pv-arrow--prev" aria-label="Vorheriges Projekt" aria-controls="pv-rail" onClick={() => step(-1)}><ArrowLeft size={22} aria-hidden="true" /></button>
         <button type="button" className="pv-arrow pv-arrow--next" aria-label="Nächstes Projekt" aria-controls="pv-rail" onClick={() => step(1)}><ArrowRight size={22} aria-hidden="true" /></button>
+        <span className="pv-show__eye" ref={eye} aria-hidden="true" />
+        {current.film && parked ? (
+          <button type="button" className="pv-ride-btn" aria-label={wanted ? "Kamerafahrt anhalten" : "Kamerafahrt abspielen"} onClick={toggle}>
+            {wanted ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+          </button>
+        ) : null}
         <div id="pv-rail" className={`pv-rail${jumping ? " is-jumping" : ""}`} ref={rail}>
           {PROJECTS.map((project, index) => {
             const group = GROUPS.find((item) => item.key === project.group);

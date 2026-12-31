@@ -3,6 +3,7 @@ import { motion, useReducedMotion, type MotionValue } from "framer-motion";
 import { HERO_DOCK, type Film } from "./content";
 import type { StageState } from "./media";
 import { StillContext } from "./motion";
+import { Ride } from "./Ride";
 
 /**
  * Die eigenen Plattformen als Fenster im Raum, vor dem Hero-Film: je Kapitel genau eines. Zuerst steht die Szene für sich
@@ -119,6 +120,7 @@ export const HeroSystems = ({ films, wide, dock, front: chapter, open, started }
                           }}
                         />
                       ) : null}
+                      {film.id === "dock" ? <Ride id="creator-studio" film={HERO_DOCK.film} /> : null}
                     </span>
                     <span className="pv-sys__light" />
                   </span>

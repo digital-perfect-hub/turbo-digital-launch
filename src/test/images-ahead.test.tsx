@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Automations } from "@/components/premium-home/Automations";
@@ -49,9 +49,9 @@ describe("Bilder hinter einem Klick", () => {
   });
 
   it("Poster kommen ohne Bilder aus, sie würden das Thema verraten", () => {
-    const { container, getByText } = render(<Automations />);
+    const { container } = render(<Automations />);
     expect(shown(container)).toEqual([]);
-    fireEvent.click(getByText("Pinterest-Poster"));
+    fireEvent.click(screen.getByRole("button", { name: /Pinterest/ }));
     expect(shown(container)).toEqual([]);
     expect(container.querySelectorAll(".pv-day__lane--pinterest :is(i, s)").length).toBeGreaterThan(11);
   });

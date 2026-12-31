@@ -7,7 +7,7 @@ import { FIELDS, SOFTWARE_VIEW, projectOf } from "./content";
 
 /**
  * Leistungen auf der Startseite: vier Bereiche als große Zeilen, Software zuerst und mit einer echten Ansicht. Jede Zeile nennt, was
- * dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt. Darunter zwei Automatisierungen, die bei uns laufen (Automations.tsx).
+ * dazugehört, an welchen Projekten es zu sehen ist und welche Leistungsseite mehr erklärt. Darunter drei Automatisierungen, die bei uns laufen (Automations.tsx).
  */
 type Field = (typeof FIELDS)[number];
 

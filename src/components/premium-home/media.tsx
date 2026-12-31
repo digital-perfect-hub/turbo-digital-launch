@@ -284,6 +284,12 @@ const useMediaSwitch = () => {
   return { wanted, playing, toggle };
 };
 
+/** Für Bewegung ohne Video: dieselbe Wahl, gleich ob der Browser Videos von selbst startet. */
+export const useMotionChoice = () => {
+  const { wanted } = useMediaSwitch();
+  return [wanted, () => setMediaChoice(!wanted)] as const;
+};
+
 /** Anhalten und Abspielen für einen Bereich mit laufenden Clips; schaltet dieselbe Wahl wie die Bühne im Hero. */
 export const MediaToggle = ({ className }: { className?: string }) => {
   const { playing, toggle } = useMediaSwitch();

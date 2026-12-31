@@ -78,18 +78,34 @@ export type Reel = {
   films: readonly Film[];
 };
 
-// Ansichten der Projekte: Aufnahmen der echten Seiten vom 25. und 26.12.2026, am 31.12.2026 mit den Seiten verglichen. RankScout hat seit dem
-// 30.12.2026 eine neue Gestaltung und ist neu aufgenommen, TierTarif schon seit dem 25.12.2026. Das Fenster von Creator Studio zeigt die echte Oberfläche der App (Fassung 8b7bb3d) mit
-// unseren KI-Figuren, das von Kraftstamm den dort eingesetzten eigenen Baustein (der Shop selbst fragt zuerst nach dem Alter).
+// Ansichten der Projekte: Aufnahmen der echten Seiten vom 31.12.2026, die von M&M Pools und Kraftstamm vom 26.12.2026. Verändert haben sich
+// nur RankScout und TierTarif. Das Fenster von Creator Studio zeigt die echte Oberfläche der App (Stand 30.12.2026) mit unseren KI-Figuren, das
+// von Kraftstamm den dort eingesetzten eigenen Baustein (der Shop selbst fragt zuerst nach dem Alter).
 const shots = (file: string) => ({ shot: `${M}/system-${file}.webp`, shotSmall: `${M}/system-${file}-720.webp` });
+
+/**
+ * Eine Einstellung der Kamerafahrt durch ein Projektfenster: eine lange Aufnahme der Seite und die Stellen, an denen die Kamera hält. Maße
+ * im Raster der Ansicht, sie zeigt 1280 × 800. `pin` bleibt dabei stehen, wie auf der echten Seite: Breite links, Höhe oben. Die erste
+ * Einstellung beginnt mit der ruhenden Ansicht des Projekts, beide stammen aus derselben Aufnahme.
+ */
+export type Take = { shot: string; shotSmall: string; height: number; stops: readonly number[]; pin?: readonly [number, number] };
+const take = (file: string, height: number, stops: readonly number[], pin?: Take["pin"]): Take => ({ shot: `${M}/fahrt-${file}-2026-12.webp`, shotSmall: `${M}/fahrt-${file}-2026-12-960.webp`, height, stops, pin });
+const resting = (file: string): Take => ({ shot: `${M}/system-${file}.webp`, shotSmall: `${M}/system-${file}.webp`, height: 800, stops: [0] });
+// Creator Studio in vier Bildern: Creator, Bibliothek, Schnitt, Kalender. Echte Oberfläche (Stand 30.12.2026), gefüllt mit unseren KI-Figuren.
+const STUDIO_FILM: readonly Take[] = [
+  resting("creator-studio-2026-12"),
+  take("creator-studio-bibliothek", 1420, [0, 620], [220, 50]),
+  resting("creator-studio-schnitt-2026-12"),
+  take("creator-studio-kalender", 1000, [0, 200], [220, 50]),
+];
 
 // Die eigenen Plattformen im Hero, je eine pro Kapitel. Das Licht passt zur Szene, die dahinter läuft.
 const PLATFORMS = {
-  "rank-scout": { title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", ...shots("rank-scout-regal"), light: "255, 118, 40" },
-  tiertarif: { title: "TierTarif", what: "Portal für Tierversicherungen", short: "Tierversicherungen", host: "tiertarif.com", ...shots("tiertarif-rechnung"), light: "255, 212, 160" },
-  "creator-studio": { title: "Creator Studio", what: "Software für KI-Content", short: "KI-Content", host: "Creator Studio", ...shots("creator-studio"), light: "255, 190, 130", full: true },
-  "pudel-schulz": { title: "Pudel Schulz", what: "Hundemagazin", host: "pudelschulz.de", ...shots("pudel-schulz"), light: "236, 226, 190", deep: 0.7 },
-  "media-bro": { title: "Media-Bro", what: "Magazin für KI und digitale Praxis", short: "KI-Magazin", host: "media-bro.de", ...shots("media-bro"), light: "120, 240, 180", deep: 1 },
+  "rank-scout": { title: "RankScout", what: "Vergleichsportal", host: "rank-scout.com", ...shots("rank-scout-2026-12"), light: "255, 118, 40" },
+  tiertarif: { title: "TierTarif", what: "Portal für Tierversicherungen", short: "Tierversicherungen", host: "tiertarif.com", ...shots("tiertarif-2026-12"), light: "255, 212, 160" },
+  "creator-studio": { title: "Creator Studio", what: "Software für KI-Content", short: "KI-Content", host: "Creator Studio", ...shots("creator-studio-2026-12"), light: "255, 190, 130", full: true },
+  "pudel-schulz": { title: "Pudel Schulz", what: "Hundemagazin", host: "pudelschulz.de", ...shots("pudel-schulz-2026-12"), light: "236, 226, 190", deep: 0.7 },
+  "media-bro": { title: "Media-Bro", what: "Magazin für KI und digitale Praxis", short: "KI-Magazin", host: "media-bro.de", ...shots("media-bro-2026-12"), light: "120, 240, 180", deep: 1 },
 } as const satisfies Record<string, Omit<Film, "id" | "open" | "cue" | "start">>;
 
 // Zuerst steht die Szene für sich, dann kommt das Fenster, und vor der nächsten Szene ist es wieder fort.
@@ -130,7 +146,7 @@ export const HERO_OWN = { long: "Unser eigenes Portfolio", short: "Unser Portfol
 export const HERO_NOTE = "Filme KI-generiert in Creator Studio, die Figuren sind fiktiv. Fenster: Ansichten unserer Plattformen.";
 
 /** Das Fenster, das am Rechner aus dem Hero in die Projektbühne fährt: Creator Studio, unser Hauptprojekt. */
-export const HERO_DOCK = { host: "Creator Studio", ...shots("creator-studio"), light: "255, 190, 130" };
+export const HERO_DOCK = { host: "Creator Studio", ...shots("creator-studio-2026-12"), film: STUDIO_FILM, light: "255, 190, 130" };
 
 /** Bild hinter dem Eintrag „Creator Studio“ im mobilen Menü. */
 export const MENU_POSTER = `${M}/hero-reel-tall.webp`;
@@ -400,18 +416,25 @@ export const FIELDS = [
   },
 ] as const;
 
-// Zwei Automatisierungen, die bei uns laufen, je fünf Stationen. Die Abläufe sind im Betrieb nachgesehen (26.12.2026): Der Facebook-Poster
-// läuft als Szenario in Make, der Pinterest-Poster als eigener Dienst auf unserem Server. Zahl der Pins und „mehrere Accounts“ nach Angabe von
-// Markus Schulz (31.12.2026), ebenso die Vorgabe, hier keine Themen und keine Seiten zu nennen, für die die Poster arbeiten.
-// `day` ist ein Beispieltag. Die Uhrzeiten auf Facebook sind echt, die der Pins wechseln und sind hier nur verteilt.
+// Drei Automatisierungen, die bei uns laufen, je fünf Stationen. Die Abläufe sind im Betrieb nachgesehen (26. und 31.12.2026): Der
+// Facebook-Poster läuft als Szenario in Make, der Pinterest-Poster und der KI-Leitstand als eigene Dienste auf unserem Server.
 type AutoStep = { title: string; text: string; system: string };
-export const AUTO_STATIONS = ["Start", "Quelle", "KI schreibt", "Prüfung", "Online"] as const;
+type Five<T> = readonly [T, T, T, T, T];
 export type Automation = {
   key: string;
-  tab: string;
+  /** Beschriftung zum Auswählen. Was hinter dem Strich steht, entfällt am Telefon. */
+  tab: readonly [string, string?];
   rhythm: string;
   text: string;
-  steps: readonly [AutoStep, AutoStep, AutoStep, AutoStep, AutoStep];
+  stations: Five<string>;
+  steps: Five<AutoStep>;
+  /** Steht ganz unten: was vereinfacht oder erfunden ist. */
+  note: string;
+};
+// Zahl der Pins und „mehrere Accounts“ nach Angabe von Markus Schulz (31.12.2026), ebenso die Vorgabe, hier keine Themen und keine Seiten zu
+// nennen, für die die Poster arbeiten. `day` ist ein Beispieltag. Die Uhrzeiten auf Facebook sind echt, die der Pins wechseln und sind hier
+// nur verteilt.
+export type Poster = Automation & {
   day: {
     /** Beschriftung in der Zeitleiste und darunter bei den Zahlen. */
     lane: string;
@@ -424,12 +447,16 @@ export type Automation = {
     times: readonly number[];
   };
 };
-export const AUTOMATIONS: readonly Automation[] = [
+const POST_STATIONS = ["Start", "Quelle", "KI schreibt", "Prüfung", "Online"] as const;
+const POST_NOTE = "Ablauf und Tag sind vereinfacht dargestellt. Die Uhrzeiten der Pins wechseln.";
+export const POSTERS: readonly [Poster, Poster] = [
   {
     key: "facebook",
-    tab: "Facebook-Poster",
+    tab: ["Facebook", "-Poster"],
     rhythm: "Drei Beiträge am Tag",
     text: "Der Facebook-Poster macht aus vorhandenen Artikeln fertige Beiträge, mit Text, Bild und Link.",
+    stations: POST_STATIONS,
+    note: POST_NOTE,
     steps: [
       { title: "Die Uhr löst aus", text: "Um 11, 17 und 20 Uhr. Was an der Reihe ist, sucht sich der Ablauf selbst aus.", system: "Make" },
       { title: "Artikel holen", text: "Ein fertiger Artikel, samt Text, Bild und Link.", system: "WordPress" },
@@ -441,9 +468,11 @@ export const AUTOMATIONS: readonly Automation[] = [
   },
   {
     key: "pinterest",
-    tab: "Pinterest-Poster",
+    tab: ["Pinterest", "-Poster"],
     rhythm: "12 bis 18 Pins am Tag, pro Account",
     text: "Der Pinterest-Poster versorgt mehrere Accounts und baut jeden Pin selbst, vom Text bis zum gestalteten Bild.",
+    stations: POST_STATIONS,
+    note: POST_NOTE,
     steps: [
       { title: "Die Uhr löst aus", text: "Den ganzen Tag über startet ein Lauf nach dem anderen, sobald alles bereit ist.", system: "Eigener Server" },
       { title: "Artikel wählen", text: "An der Reihe ist der Artikel, der am längsten nicht beworben wurde.", system: "WordPress" },
@@ -461,6 +490,51 @@ export const AUTOMATIONS: readonly Automation[] = [
     },
   },
 ];
+
+/**
+ * Der KI-Leitstand. Abläufe, Zeiten und Grenzen stehen so in seinem Programm (nachgelesen am 31.12.2026): Prüfung alle fünf Minuten, Ausfall
+ * erst nach der zweiten gescheiterten Prüfung, höchstens drei Anrufe je Anliegen und keiner in der Nacht, Tagesbericht ab 9 Uhr als Text
+ * und Sprachnachricht, Rückruf auf „Ruf mich an“. Ausführen, ändern oder freigeben kann er nichts.
+ */
+export const WATCH: Automation = {
+  key: "leitstand",
+  tab: ["KI-Leitstand"],
+  rhythm: "Rund um die Uhr",
+  text: "Der KI-Leitstand prüft unsere Websites vollautomatisch. Fällt eine aus, ruft er Markus an und erzählt ihm, was los ist.",
+  stations: ["Wache", "Gegenprobe", "Anruf", "Gespräch", "Entscheidung"],
+  steps: [
+    { title: "Alle fünf Minuten", text: "Er ruft unsere Websites auf und schaut, ob sie antworten.", system: "Eigener Server" },
+    { title: "Lieber zweimal prüfen", text: "Erst wenn auch die zweite Prüfung scheitert, gilt die Seite als ausgefallen.", system: "Feste Regeln" },
+    { title: "Das Telefon klingelt", text: "Der Server startet den Anruf, die KI spricht. Dafür muss niemand einen Knopf drücken.", system: "Telegram" },
+    { title: "Reden statt lesen", text: "Er sagt, was los ist, und antwortet auf Rückfragen. Dafür liest er vorher unsere Projektberichte.", system: "KI-Stimme" },
+    { title: "Markus entscheidet", text: "Der Leitstand ändert nichts und gibt nichts frei. Läuft die Seite wieder, meldet er sich.", system: "Mensch" },
+  ],
+  note: "Ablauf vereinfacht dargestellt. Das Gespräch ist ein Beispiel, den Projektnamen haben wir erfunden.",
+};
+export type ExampleCall = {
+  lines: readonly { who: "Leitstand" | "Markus"; text: string }[];
+  /** Nachricht, die nach dem Gespräch kommt. */
+  after: { time: string; text: string };
+  facts: readonly { title: string; count: string; unit: string; more: string }[];
+};
+// Erfundenes Gespräch, wie der Leitstand es führen würde. Echte Projekte nennt es nicht (Vorgabe von Markus Schulz, 31.12.2026).
+export const WATCH_CALL: ExampleCall = {
+  lines: [
+    { who: "Leitstand", text: "Servus Markus, hier ist dein Leitstand. Passt es gerade kurz? Projekt Polarfuchs ist seit 14\u00a0Uhr\u00a032 nicht erreichbar. Fünf Minuten später habe ich noch mal nachgesehen, da war immer noch nichts. Alle anderen Seiten laufen." },
+    { who: "Markus", text: "Weißt du schon, woran es liegt?" },
+    { who: "Leitstand", text: "Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen." },
+    { who: "Markus", text: "Gut, ich schau rein. Sonst noch was?" },
+    { who: "Leitstand", text: "Nein, das war alles. Ich prüfe weiter und schreibe dir, sobald Polarfuchs wieder da ist. Den Kaffee kannst du mitnehmen." },
+  ],
+  after: { time: "14:58", text: "Wieder da: Polarfuchs ist erreichbar." },
+  facts: [
+    { title: "Prüfung", count: "5", unit: "Minuten Abstand", more: "Tag und Nacht" },
+    { title: "Anruf", count: "3", unit: "Versuche", more: "nachts lässt er Markus schlafen" },
+    { title: "Tagesbericht", count: "9", unit: "Uhr, jeden Tag", more: "zum Lesen und Anhören" },
+    { title: "Rückruf", count: "1", unit: "Satz genügt", more: "„Ruf mich an“" },
+  ],
+};
+export const AUTOMATIONS: readonly Automation[] = [...POSTERS, WATCH];
 
 // Die vier Geschäftsbereiche auf den Unterseiten. Jede Karte nennt zuerst den Nutzen für das Unternehmen, dann die Leistung, und führt
 // auf die wichtigste Seite des Bereichs. Nutzen heißt hier Ziel der Arbeit, kein zugesagtes Ergebnis.
@@ -509,6 +583,8 @@ export type Project = {
   shot: string;
   shotSmall: string;
   shotTiny: string;
+  /** Kamerafahrt durch das Projekt. Fehlt sie, bleibt die Ansicht stehen. */
+  film?: readonly Take[];
   /** Farben aus der Ansicht, als „R, G, B“: Schein der Fläche und Licht auf dem Fenster. */
   glow: string;
   light: string;
@@ -534,7 +610,8 @@ export const PROJECTS: readonly Project[] = [
     host: "Creator Studio",
     kind: "Software für KI-Content",
     group: "own",
-    ...views("creator-studio"),
+    ...views("creator-studio-2026-12"),
+    film: STUDIO_FILM,
     glow: "255, 107, 44",
     light: HERO_DOCK.light,
     href: "/creator-studio",
@@ -550,7 +627,8 @@ export const PROJECTS: readonly Project[] = [
     host: "rank-scout.com",
     kind: "Vergleichsportal für Versicherungen, Finanzen und Energie",
     group: "own",
-    ...views("rank-scout-regal"),
+    ...views("rank-scout-2026-12"),
+    film: [take("rank-scout", 4552, [0, 690, 1370, 2335, 3750])],
     glow: "46, 96, 255",
     light: "110, 160, 255",
     href: "https://rank-scout.com",
@@ -566,7 +644,8 @@ export const PROJECTS: readonly Project[] = [
     host: "tiertarif.com",
     kind: "Portal für Tierversicherungen",
     group: "own",
-    ...views("tiertarif-rechnung"),
+    ...views("tiertarif-2026-12"),
+    film: [take("tiertarif", 5052, [0, 1004, 2563, 3164, 4250], [0, 68])],
     glow: "24, 128, 108",
     light: "255, 214, 170",
     href: "https://tiertarif.com",
@@ -583,7 +662,8 @@ export const PROJECTS: readonly Project[] = [
     host: "pudelschulz.de",
     kind: "Hundemagazin",
     group: "own",
-    ...views("pudel-schulz"),
+    ...views("pudel-schulz-2026-12"),
+    film: [take("pudel-schulz", 3232, [0, 772, 1586, 2430], [0, 69])],
     glow: "206, 142, 38",
     light: "255, 214, 150",
     href: "https://pudelschulz.de",
@@ -599,7 +679,8 @@ export const PROJECTS: readonly Project[] = [
     host: "media-bro.de",
     kind: "Magazin für KI und digitale Praxis",
     group: "own",
-    ...views("media-bro"),
+    ...views("media-bro-2026-12"),
+    film: [take("media-bro", 2412, [0, 564, 1610], [0, 82])],
     glow: "128, 178, 32",
     light: "206, 240, 120",
     href: "https://media-bro.de",
@@ -616,7 +697,8 @@ export const PROJECTS: readonly Project[] = [
     host: "PV Lead System",
     kind: "Rechner und Anfragen für Photovoltaik",
     group: "own",
-    ...views("pv-system"),
+    ...views("pv-system-2026-12"),
+    film: [take("pv-rechner", 1456, [0, 655], [0, 64]), take("pv-foerderung", 1252, [0, 450], [0, 64])],
     glow: "30, 160, 88",
     light: "255, 200, 120",
     problem: "Wer eine Photovoltaikanlage plant, will zuerst eine Hausnummer. Die Rechner liefern sie sofort und schicken die Eckdaten gleich mit der Anfrage mit.",
@@ -631,7 +713,8 @@ export const PROJECTS: readonly Project[] = [
     host: "sternencode.de",
     kind: "Persönliche Horoskope als PDF",
     group: "client",
-    ...views("sternencode"),
+    ...views("sternencode-2026-12"),
+    film: [take("sternencode", 3028, [0, 799, 1690, 2226], [0, 65])],
     glow: "124, 84, 232",
     light: "214, 170, 255",
     href: "https://sternencode.de",
@@ -647,6 +730,7 @@ export const PROJECTS: readonly Project[] = [
     host: "mmpool.at",
     kind: "Onlineshop für Pools und Zubehör",
     group: "client",
+    // Ohne Fahrt, solange der Shop zu ist.
     ...views("mm-pool"),
     glow: "18, 134, 186",
     light: "170, 226, 255",
@@ -665,7 +749,8 @@ export const PROJECTS: readonly Project[] = [
     host: "seedsnmore.at",
     kind: "Onlineshop für Pflanzenbedarf",
     group: "client",
-    ...views("seedsnmore"),
+    ...views("seedsnmore-2026-12"),
+    film: [take("seedsnmore", 1492, [0, 690])],
     glow: "178, 146, 60",
     light: "255, 226, 160",
     href: "https://seedsnmore.at",
@@ -681,6 +766,7 @@ export const PROJECTS: readonly Project[] = [
     host: "kraftstamm.at",
     kind: "Onlineshop, Österreich",
     group: "client",
+    // Ohne Fahrt: Der Shop steht hinter einer Altersabfrage, die Ansicht zeigt einen unserer Bausteine.
     ...views("kraftstamm"),
     glow: "34, 140, 84",
     light: "190, 240, 200",
@@ -697,8 +783,7 @@ export const PROJECTS: readonly Project[] = [
 export const SOFTWARE_VIEW = {
   name: "Creator Studio mit Zeitleiste und Vorschau im Schnitteditor",
   host: "Creator Studio, Schnitteditor",
-  shot: `${M}/system-creator-studio-editor.webp`,
-  shotSmall: `${M}/system-creator-studio-editor-720.webp`,
+  ...shots("creator-studio-schnitt-2026-12"),
 };
 export const projectOf = (id: string): Project => {
   const project = PROJECTS.find((item) => item.id === id);
@@ -740,11 +825,12 @@ export const PROJECT_NODES: readonly SystemNode[] = PROJECTS.map((project) => ({
 export const AGENT_NODES: readonly SystemNode[] = [
   { id: "facebook", name: "Facebook-Poster", line: "Drei Beiträge am Tag", text: "Holt sich einen Artikel, lässt die KI daraus einen Beitrag schreiben, prüft ihn und postet ihn. Jeden Tag um 11, 17 und 20 Uhr.", links: ["digital-perfect"] },
   { id: "pinterest", name: "Pinterest-Poster", line: "12 bis 18 Pins am Tag, pro Account", text: "Versorgt mehrere Accounts. Ein KI-Durchgang schreibt den Text und wählt das Bild, ein zweiter prüft den fertigen Pin, bevor er online geht.", links: ["digital-perfect", "server"] },
+  { id: "leitstand", name: "KI-Leitstand", line: "Passt auf und ruft an", text: "Sieht alle fünf Minuten nach, ob unsere Websites laufen. Fällt eine aus, ruft er Markus an, sagt, was los ist, und antwortet auf Rückfragen.", links: ["digital-perfect", "rank-scout", "tiertarif", "pudel-schulz", "media-bro", "server"] },
   { id: "agenten", name: "Entwickler-Agenten", line: "Code, Tests und Prüfungen", text: "KI-Agenten schreiben Code und Tests für unsere Systeme. Markus prüft jede Änderung und gibt sie von Hand frei.", links: ["digital-perfect", "creator-studio"] },
   { id: "import", name: "Produktimport", line: "Neue Artikel als Entwurf", text: "Bereitet neue Produkte für SeedsnMore vor. Online gehen sie erst nach der Freigabe.", links: ["seedsnmore"] },
 ];
 export const SERVER_NODES: readonly SystemNode[] = [
-  { id: "server", name: "Eigener Server", line: "Jede Anwendung für sich", text: "Hier laufen diese Website, Creator Studio, RankScout, TierTarif, Media-Bro, Sternencode und der Pinterest-Poster, jede Anwendung getrennt von den anderen.", links: ["digital-perfect", "creator-studio", "rank-scout", "tiertarif", "media-bro", "sternencode", "pinterest"] },
+  { id: "server", name: "Eigener Server", line: "Jede Anwendung für sich", text: "Hier laufen diese Website, Creator Studio, RankScout, TierTarif, Media-Bro, Sternencode, der Pinterest-Poster und der KI-Leitstand, jede Anwendung getrennt von den anderen.", links: ["digital-perfect", "creator-studio", "rank-scout", "tiertarif", "media-bro", "sternencode", "pinterest", "leitstand"] },
   { id: "daten", name: "Eigene Datenbanken", line: "Je Projekt eine eigene", text: "Diese Website, Creator Studio, RankScout und TierTarif haben je eine eigene Datenbank. Die Daten bleiben getrennt.", links: ["digital-perfect", "creator-studio", "rank-scout", "tiertarif"] },
   { id: "wordpress", name: "WordPress.com", line: "Heimat von Pudel Schulz", text: "Hier liegt das Hundemagazin Pudel Schulz.", links: ["pudel-schulz"] },
   { id: "shops", name: "Shopify und WooCommerce", line: "Die Shops unserer Kunden", text: "M&M Pools und Kraftstamm laufen auf Shopify, SeedsnMore auf WooCommerce.", links: ["mm-pools", "kraftstamm", "seedsnmore"] },

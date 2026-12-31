@@ -1,16 +1,20 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { requestInterest } from "./AppShell";
+import { Call, type CallPhase } from "./Call";
 import { useMinWidth, useOnScreen } from "./media";
-import { AUTOMATIONS, AUTO_STATIONS } from "./content";
+import { AUTOMATIONS, POSTERS, WATCH, WATCH_CALL } from "./content";
 
 /**
- * Automatisierungen, die bei uns laufen: Facebook-Poster und Pinterest-Poster. Der Weg eines Beitrags läuft einmal von selbst durch
- * fünf Stationen, danach läuft darunter ein Beispieltag durch: Zu jeder Uhrzeit leuchtet ein Beitrag auf. Bei reduzierter Bewegung steht
- * beides gleich fertig da. Themen und Bilder der Beiträge zeigt der Abschnitt bewusst nicht.
+ * Automatisierungen, die bei uns laufen: zwei Poster und der KI-Leitstand. Ein Ablauf läuft einmal von selbst durch fünf Stationen. Bei den
+ * Postern folgt darunter ein Beispieltag, zu jeder Uhrzeit leuchtet ein Beitrag auf. Themen und Bilder der Beiträge zeigt der Abschnitt
+ * bewusst nicht. Beim Leitstand folgt ein Beispielanruf (Call.tsx). Sind beide zugleich im Bild, führt das Gespräch den Ablauf: Bei „Anruf“
+ * klingelt es, und zur Entscheidung geht es erst nach dem Auflegen. Bei reduzierter Bewegung steht alles gleich fertig da.
  */
-const DONE = AUTO_STATIONS.length;
+const DONE = 5;
+const CALL_AT = WATCH.stations.indexOf("Anruf");
+const STEP_OF: Record<CallPhase, number> = { ring: CALL_AT, talk: CALL_AT + 1, done: DONE };
 const HOURS = [0, 6, 12, 18, 24];
 // Andeutung weiterer Accounts: eine zweite, blasse Reihe. Wie viele es sind, steht nirgends.
 const OTHERS = [6.6, 7.7, 8.9, 9.9, 11, 12.1, 13.2, 14.2, 15.3, 16.5, 17.6, 18.7, 19.7, 20.9, 22];
@@ -19,7 +23,7 @@ const hour = (time: number) => ({ "--t": time / 24 }) as CSSProperties;
 const Day = ({ pick, live }: { pick: string; live: boolean }) => (
   <div className={`pv-day${live ? " is-live" : ""}`} role="img" aria-label="Beispieltag: Auf Facebook geht um 11, 17 und 20 Uhr ein Beitrag online, auf Pinterest über den ganzen Tag ein Pin nach dem anderen.">
     <div className="pv-day__hours">{HOURS.map((time) => <span key={time} style={hour(time)}>{time}<em> Uhr</em></span>)}</div>
-    {AUTOMATIONS.map((item) => (
+    {POSTERS.map((item) => (
       <div key={item.key} className={`pv-day__lane pv-day__lane--${item.key}${item.key === pick ? " is-pick" : ""}`}>
         <b>{item.day.lane}</b>
         {item.day.times.map((time) => <i key={time} style={hour(time)} />)}
@@ -43,6 +47,8 @@ export const Automations = () => {
   const [live, setLive] = useState(false);
   const [run, setRun] = useState(0);
   const item = AUTOMATIONS[pick];
+  const calling = item === WATCH;
+  const led = calling && roomy;
   const at = Math.min(step, DONE - 1);
 
   useEffect(() => {
@@ -51,17 +57,23 @@ export const Automations = () => {
       setStep(DONE);
       return;
     }
-    if (!onScreen) return;
+    if (!onScreen || (led && step >= CALL_AT)) return;
     const timer = window.setTimeout(() => setStep((value) => value + 1), 1400);
     return () => window.clearTimeout(timer);
-  }, [step, pick, onScreen, reduce]);
+  }, [step, pick, onScreen, reduce, led]);
 
-  // Eine Bewegung nach der anderen: Am Rechner sind Ablauf und Tag zugleich im Bild, dort wartet der Tag, bis der Ablauf steht.
+  // Eine Bewegung nach der anderen: Am Rechner sind Ablauf und Tag zugleich im Bild, dort wartet der Tag, bis der Ablauf steht, und der
+  // Anruf, bis er an der Reihe ist.
+  const due = calling ? !led || step >= CALL_AT : dayOnScreen && (step === DONE || !roomy);
   useEffect(() => {
-    if (dayOnScreen && (step === DONE || !roomy)) setLive(true);
-  }, [dayOnScreen, step, roomy]);
+    if (!live && due) setLive(true);
+  }, [live, due]);
+  const follow = useCallback((phase: CallPhase) => {
+    if (led) setStep(STEP_OF[phase]);
+  }, [led]);
 
   const choose = (index: number) => {
+    if (calling !== (AUTOMATIONS[index] === WATCH)) setLive(false);
     setPick(index);
     setStep(0);
   };
@@ -72,28 +84,28 @@ export const Automations = () => {
   };
 
   return (
-    <div id="automatisierungen" className="pv-run" ref={ref} role="group" aria-labelledby="pv-run-title">
+    <div id="automatisierungen" className="pv-run" role="group" aria-labelledby="pv-run-title">
       <div className="pv-run__head">
         <div>
           <h3 id="pv-run-title">Das läuft bei uns jeden Tag von selbst.</h3>
-          <p>Zwei unserer Automatisierungen, eine für Facebook, eine für Pinterest. Hier siehst du, wie aus einem Artikel ein fertiger Beitrag wird.</p>
+          <p>Drei unserer Automatisierungen: Zwei machen aus Artikeln fertige Beiträge, die dritte greift zum Telefon, wenn eine Website ausfällt.</p>
         </div>
         <div className="pv-run__tabs" role="group" aria-label="Automatisierung wählen">
           {AUTOMATIONS.map((entry, index) => (
-            <button key={entry.key} type="button" aria-pressed={index === pick} onClick={() => choose(index)}>{entry.tab}</button>
+            <button key={entry.key} type="button" aria-pressed={index === pick} onClick={() => choose(index)}>{entry.tab[0]}{entry.tab[1] ? <span>{entry.tab[1]}</span> : null}</button>
           ))}
         </div>
       </div>
       <p className="pv-run__problem"><strong>{item.rhythm}</strong> {item.text}</p>
-      <div className="pv-run__track" style={{ "--at": (at + 0.5) / DONE } as CSSProperties}>
+      <div className="pv-run__track" ref={ref} style={{ "--at": (at + 0.5) / DONE } as CSSProperties}>
         <ol className="pv-run__list">
           {item.steps.map((entry, index) => (
             <li
-              key={AUTO_STATIONS[index]}
+              key={item.stations[index]}
               className={`pv-run__stop${index < step ? " is-done" : ""}${index === step ? " is-now" : ""}${index > step ? " is-next" : ""}`}
               aria-current={index === step ? "step" : undefined}
             >
-              <small>{AUTO_STATIONS[index]}</small>
+              <small>{item.stations[index]}</small>
               <strong>{entry.title}</strong>
               <p>{entry.text}</p>
               <em>{entry.system}</em>
@@ -104,14 +116,22 @@ export const Automations = () => {
       </div>
       <div className="pv-out" ref={dayRef}>
         <div className="pv-out__head">
-          <h4>So sieht ein Tag aus</h4>
-          <button type="button" className={step === DONE && !reduce ? "is-on" : undefined} onClick={again}>
-            <RotateCcw size={15} aria-hidden="true" /> <b>Noch mal<span> zeigen</span></b>
-          </button>
+          <h4>{calling ? "Beispiel: So läuft ein Anruf ab" : "So sieht ein Tag aus"}</h4>
+          {/* Der Anruf hat seinen eigenen Knopf. */}
+          {calling ? null : (
+            <button type="button" className={step === DONE && !reduce ? "is-on" : undefined} onClick={again}>
+              <RotateCcw size={15} aria-hidden="true" /> <b>Noch mal<span> zeigen</span></b>
+            </button>
+          )}
         </div>
-        <Day key={run} pick={item.key} live={live} />
-        <dl className="pv-day__sum">
-          {AUTOMATIONS.map((entry) => (
+        {calling ? <Call call={WATCH_CALL} live={live} onPhase={follow} /> : <Day key={run} pick={item.key} live={live} />}
+        <dl className={`pv-day__sum${calling ? " pv-day__sum--facts" : ""}`}>
+          {calling ? WATCH_CALL.facts.map((fact) => (
+            <div key={fact.title}>
+              <dt>{fact.title}</dt>
+              <dd><strong>{fact.count}</strong> <span>{fact.unit}<small>{fact.more}</small></span></dd>
+            </div>
+          )) : POSTERS.map((entry) => (
             <div key={entry.key} className={entry.key === item.key ? "is-pick" : undefined}>
               <dt>{entry.day.title}</dt>
               <dd><strong>{entry.day.count}</strong> <span>{entry.day.unit}<small>{entry.day.month}</small></span></dd>
@@ -120,7 +140,7 @@ export const Automations = () => {
         </dl>
       </div>
       <div className="pv-run__foot">
-        <p>Ablauf und Tag sind vereinfacht dargestellt. Die Uhrzeiten der Pins wechseln.</p>
+        <p>{item.note}</p>
         <a className="pv-site" href="#kontakt" onClick={() => requestInterest("KI-Automatisierung & KI-Agenten")}>Für deinen Betrieb besprechen <ArrowRight size={16} aria-hidden="true" /></a>
       </div>
     </div>

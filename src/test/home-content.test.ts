@@ -5,7 +5,7 @@ import * as content from "@/components/premium-home/content";
 import { PREMIUM_PAGES } from "@/components/premium-home/pages";
 import { defaultTestimonials } from "@/hooks/useSiteSettings";
 
-const { AUTOMATIONS, AUTO_STATIONS, CLIENT_PROJECTS, FIELDS, GROUPS, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PRODUCTION, PROJECTS, SYSTEM_NODES, voicesOf } = content;
+const { AUTOMATIONS, POSTERS, CLIENT_PROJECTS, FIELDS, GROUPS, HERO_TALL, HERO_WIDE, OWN_PLATFORMS, PRODUCTION, PROJECTS, SYSTEM_NODES, voicesOf } = content;
 
 // Alle Medienpfade, die irgendwo in den Inhalten stehen, auch in verschachtelten Listen.
 const mediaPaths = (value: unknown, found = new Set<string>()): Set<string> => {
@@ -86,10 +86,13 @@ describe("Inhalte der Startseite", () => {
   });
 
   it("zeigt je Automatisierung einen Schritt pro Station und einen Beispieltag, der zur genannten Zahl passt", () => {
-    const [facebook, pinterest] = AUTOMATIONS;
+    AUTOMATIONS.forEach((item) => {
+      expect(item.stations).toHaveLength(5);
+      expect(item.steps).toHaveLength(item.stations.length);
+    });
+    const [facebook, pinterest] = POSTERS;
     expect([facebook.key, pinterest.key]).toEqual(["facebook", "pinterest"]);
     [facebook, pinterest].forEach((item) => {
-      expect(item.steps).toHaveLength(AUTO_STATIONS.length);
       expect([...item.day.times]).toEqual([...item.day.times].sort((a, b) => a - b));
       item.day.times.forEach((time) => expect(time > 0 && time < 24).toBe(true));
     });
@@ -102,7 +105,7 @@ describe("Inhalte der Startseite", () => {
   it("verrät bei den Postern keine Nische und keine Seite, für die sie arbeiten", () => {
     const posters = SYSTEM_NODES.filter((node) => ["facebook", "pinterest"].includes(node.id));
     expect(posters).toHaveLength(2);
-    expect(JSON.stringify([AUTOMATIONS, posters])).not.toMatch(/hund|pudel|\btier|rasse|katze/i);
+    expect(JSON.stringify([POSTERS, posters])).not.toMatch(/hund|pudel|\btier|rasse|katze/i);
     expect(JSON.stringify(PROJECTS)).not.toMatch(/poster|facebook|pinterest/i);
     SYSTEM_NODES.filter((node) => PROJECTS.some((project) => project.id === node.id)).forEach((node) => {
       expect(node.links).not.toContain("facebook");
