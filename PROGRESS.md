@@ -6,6 +6,23 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2027-01-01 (Startseite: Release-Fassung) — beide Werbefilme neu, Texte auf Entwicklungspartner geschärft, direkter Kontakt (Vorschauzweig, nicht live)
+
+- **Auftrag:** Der Inhaber will am 01.01.2027 öffentlich starten. Die Filme „Ein Mensch“ und „Kein Mensch“ behalten ihr Konzept, bekommen aber neue Texte, stärkere Bilder, je einen eigenen Soundtrack und eine eigene Sprecherstimme für Digital-Perfect. Die Startseite bleibt gestalterisch, wie sie ist.
+- **Film „Ein Mensch“** (1:19, bei den Leistungen): über zehn eigene Plattformen, ein Mensch mit Verantwortung, eine Armee von KI-Agenten. Kern ist der Satz „Eine Website allein ist noch kein Geschäftsmodell“. Text nach der Vorlage des Inhabers.
+- **Film „Kein Mensch“** (1:06, über den Automatisierungen): Der KI-Leitstand erzählt selbst, der Beispielanruf ist jetzt als Gespräch ausgespielt. Er steht durchgehend als nachgestellt im Bild, Projekt „Polarfuchs“ und die Personen sind erfunden.
+- **Machart:** Räume, Schrift, Fenster, Scherben und Spiegelungen kommen aus einem eigenen WebGL-Werkzeug mit Bewegungs- und Tiefenunschärfe, dazu acht neue Kinoszenen aus Creator Studio (MiniMax H3). Zwei verschiedene Soundtracks, beide selbst berechnet und ohne fremde Lizenz: Orchester mit tiefem Bass (72 BPM) und dunkel-elektronisch (124 BPM).
+- **Stimme:** KI-Stimme aus ElevenLabs (`eleven_v4`), neu und nur für Digital-Perfect, auch im Beispielanruf auf der Seite. Eine zweite Stimme spricht im Film die angerufene Unternehmerin.
+- **Bewusst nicht gesagt:** Jahresumsätze. Der Inhaber lässt sie nur zu, wenn sie belegt und freigegeben sind. Der Test `film` wacht darüber.
+- **Beim Erneuern beachten:** Um den Leitstand kreisen genau die Plattformen, die er wirklich prüft. Das PV Lead System fehlt in beiden Filmen, seine Demo ist nicht freigegeben. Neue Fassungen brauchen neue Dateinamen (hier `-2027`), sonst zeigen Zwischenspeicher die alten.
+- **Texte:** Kopfbereich nennt Websites, Vergleichsportale und „Was wir für Kunden bauen, nutzen wir selbst“, dazu „10+ Jahre Erfahrung“ und „10+ eigene Plattformen“. Leistungen heißen „Wir bauen, was hinter der Website steckt.“ Ergänzt sind Affiliate-Plattformen, die Auswahl der Projekte („Wir nehmen nicht jedes Projekt an“) und die Dauer der Erfahrung im Gründerteil. Zahlen nach Angabe des Inhabers vom 31.12.2026.
+- **Kontakt:** Neben dem Formular stehen jetzt Telefon und E-Mail (`DirectContact` in `Shell.tsx`). Die E-Mail kommt wie in der Fußzeile aus den Einstellungen der Website, beides stimmt mit dem Impressum überein.
+- **Einbau** (`Film.tsx`): Ab einer Minute steht die Länge in Minuten. Sonst unverändert: Vor dem Antippen lädt nur das Standbild, kein Ton startet von selbst.
+- **Prüfungen:** Vitest 139 von 139 in 24 Dateien, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler, Produktionsbuild erfolgreich. Auf der Vorschau 132 von 132 Funktionsprüfungen für die geänderten Bereiche (Filme, Beispielanruf, Leitstand, Leistungen, Texte, Formular mit nachgestellter Antwort) am Rechner, am simulierten Tablet und Telefon, dazu alle 13 Seiten am simulierten Telefon ohne Fehler, ohne seitliches Überlaufen und ohne Platzhalter. Keine vollständige Prüfserie, so war es beauftragt. Ladezeit nicht neu gemessen: Beim Seitenstart kommt nichts dazu, die Filme (9,3 bis 12,5 MB) laden erst nach dem Antippen.
+- **Kosten:** 3,91 $ bei Higgsfield für acht Szenen. Stimmen im vorhandenen Monatskontingent von ElevenLabs (rund 2.000 Zeichen). Keine laufenden Kosten, keine neuen Abhängigkeiten.
+- **Vorschau:** Commit `0b4cb24` läuft auf der Vorschau (Bundle `index-CPsBqo3w.js`), alle neun neuen Mediendateien Byte für Byte gleich mit dem Repository, Filme in Teilen abrufbar (Status 206, das braucht das iPhone), ohne Anmeldung Status 401. Live unverändert auf `4071b25`, der Wartungsmodus bleibt an.
+- **Offen vor dem Livegang:** GO des Inhabers für `main` und für das Ausschalten des Wartungsmodus, Abnahme von Stimme, Betonung und Musik (Tests können das nicht hören), Test auf echten Telefonen, eine echte Testanfrage über das Formular.
+
 ## 2026-12-31 (Startseite: neue Filme) — „Ein Mensch“ und „Kein Mensch“ ersetzen die ersten Erklärfilme, neuer Beispielanruf (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber hat die beiden ersten Filme abgelehnt („das passt überhaupt noch nicht“) und Stil und Sprecher neu vorgegeben. „Nach Maß“ und „Sonntag, 14:32 Uhr“ sind samt Dateien entfernt.
