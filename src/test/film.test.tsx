@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Automations } from "@/components/premium-home/Automations";
-import { FILMS, PROJECTS, WATCH_CALL, type Explainer } from "@/components/premium-home/content";
+import { FILMS, WATCH_CALL, type Explainer } from "@/components/premium-home/content";
 import { Film } from "@/components/premium-home/Film";
 
 // Erklärfilme mit Ton: Vor dem Antippen lädt nur das Standbild, danach läuft genau einer, und nichts davon startet von selbst.
@@ -44,16 +44,16 @@ describe("Erklärfilm", () => {
   });
 
   it("nimmt am Rechner das Querformat", () => {
-    const { container } = render(<Film film={FILMS.kein} />);
-    fireEvent.click(start(FILMS.kein));
-    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.wide.src);
+    const { container } = render(<Film film={FILMS.kamera} />);
+    fireEvent.click(start(FILMS.kamera));
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kamera.wide.src);
   });
 
   it("hält den ersten Film an, wenn der zweite startet", () => {
-    render(<><Film film={FILMS.ein} /><Film film={FILMS.kein} /></>);
+    render(<><Film film={FILMS.ein} /><Film film={FILMS.kamera} /></>);
     fireEvent.click(start(FILMS.ein));
     expect(pause).not.toHaveBeenCalled();
-    fireEvent.click(start(FILMS.kein));
+    fireEvent.click(start(FILMS.kamera));
     expect(pause).toHaveBeenCalledTimes(1);
     expect((pause.mock.instances[0] as unknown as HTMLVideoElement).getAttribute("src")).toBe(FILMS.ein.wide.src);
   });
@@ -83,16 +83,19 @@ describe("Erklärfilm", () => {
       expect(container.textContent).toContain(film.note);
       unmount();
     });
-    expect(FILMS.kein.note).toMatch(/erfunden/);
+    // Der zweite Film zeigt, wie der erste entstanden ist: nachgestellt, mit zwei erfundenen Gesichtern.
+    expect(FILMS.kamera.note).toMatch(/nachgestellt/);
+    expect(FILMS.kamera.note).toMatch(/erfunden/);
   });
 });
 
 describe("Inhalt der Filme", () => {
-  it("verspricht nichts, was der Leitstand nicht kann", () => {
-    const text = FILMS.kein.script.join(" ");
-    expect(text).toMatch(/Die Entscheidung triffst du\./);
-    expect(text).toMatch(/prüfe ein zweites Mal/);
-    expect(text).not.toMatch(/repariere|behebe|garantier|nie wieder|immer erreichbar/i);
+  it("stellt Creator Studio vor, lässt den Menschen entscheiden und verkauft noch nichts", () => {
+    const text = FILMS.kamera.script.join(" ");
+    expect(text).toMatch(/Das ist Creator Studio\. Unsere eigene Software\./);
+    expect(text).toMatch(/Das letzte Wort hat ein Mensch\./);
+    // Registrierung und Verkauf sind aus, also darf auch der Film nichts davon versprechen.
+    expect(JSON.stringify(FILMS.kamera)).not.toMatch(/registrier|anmelden|kaufen|abo\b|kostenlos|gratis|preis|garantier/i);
   });
 
   it("sagt, dass am Ende ein Mensch die Verantwortung trägt, und nennt keine Umsätze", () => {
@@ -100,11 +103,6 @@ describe("Inhalt der Filme", () => {
     expect(text).toMatch(/menschliche Verantwortung/);
     // Umsatzzahlen erst, wenn sie belegt und freigegeben sind.
     expect(text).not.toMatch(/umsatz|umsätze|siebenstellig|million/i);
-  });
-
-  it("nennt im Film kein echtes Projekt als ausgefallen", () => {
-    const text = JSON.stringify(FILMS.kein).toLowerCase();
-    PROJECTS.forEach((project) => expect(text).not.toContain(project.name.toLowerCase()));
   });
 
   it("liegt als Datei bereit und bleibt klein genug", () => {
@@ -138,7 +136,7 @@ describe("Film und Automatisierungen", () => {
     const { container } = render(<Automations />);
     await pass(1500);
     const before = now(container);
-    fireEvent.click(start(FILMS.kein));
+    fireEvent.click(start(FILMS.kamera));
     await pass(6000);
     expect(now(container)).toBe(before);
     fireEvent.ended(container.querySelector("video") as HTMLVideoElement);
@@ -146,9 +144,10 @@ describe("Film und Automatisierungen", () => {
     expect(now(container)).not.toBe(before);
   });
 
-  it("führt vom Film zum Beispielanruf", async () => {
+  it("führt vom Film weiter zu Creator Studio, der Beispielanruf bleibt unter dem dritten Knopf", async () => {
     const { container } = render(<Automations />);
-    fireEvent.click(screen.getByRole("button", { name: "Beispielanruf öffnen" }));
+    expect(screen.getByRole("link", { name: "Creator Studio ansehen" }).getAttribute("href")).toBe("#creator-studio");
+    fireEvent.click(screen.getByRole("button", { name: "KI-Leitstand" }));
     await pass(50);
     const call = container.querySelector(".pv-call") as HTMLElement;
     expect(within(call).getByRole("button", { name: "Mit Ton anhören" })).toBeTruthy();

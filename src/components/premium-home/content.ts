@@ -509,11 +509,11 @@ const cuts = (file: string) => ({
   tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
   card: `/media/filme/${file}-karte.webp`,
 });
-// Beide Filme vom 01.01.2027: Raumszenen, Schrift, Musik und Geräusche selbst gebaut, Filmszenen aus unserem Creator Studio (MiniMax H3), Stimmen
-// aus ElevenLabs. „Ein Mensch“ seit dem Vormittag in neuer Fassung: andere Stimme, eigene Dubstep-Musik, Bildschnitt auf den Takt und das
-// Original-Logo als Schild auf dem Hochhaus. Zu sehen sind echte Ansichten unserer Projekte, der Ablauf unseres Pinterest-Posters und Code
-// dieser Website. Um den Leitstand kreisen genau die Plattformen, die er wirklich prüft, dazu das erfundene Projekt Polarfuchs. Die Demo des
-// PV Lead Systems ist nicht freigegeben und fehlt. „Über zehn“ bei Plattformen und Jahren nach Angabe von Markus Schulz (31.12.2026).
+// Beide Filme vom 01.01.2027: Raumszenen, Schrift, Musik und Geräusche selbst gebaut und auf den Takt geschnitten, Filmszenen aus unserem
+// Creator Studio (MiniMax H3), Stimme aus ElevenLabs. „Ein Mensch“ zeigt echte Ansichten unserer Projekte, den Ablauf unseres Pinterest-Posters
+// und Code dieser Website. Die Demo des PV Lead Systems ist nicht freigegeben und fehlt. „Über zehn“ bei Plattformen und Jahren nach Angabe
+// von Markus Schulz (31.12.2026). „Keine Kamera“ erzählt nach seiner Vorgabe, wie dieser Film entstanden ist: Leila plant, Kyra übergibt, der
+// KI-Agent produziert. Dafür lief die echte Oberfläche von Creator Studio mit den Szenen aus „Ein Mensch“ als Beispieldaten.
 export const FILMS = {
   ein: {
     id: "ein-mensch",
@@ -530,20 +530,20 @@ export const FILMS = {
     ],
     note: "Die Ansichten unserer Projekte und der Code sind echt, Meldungen und die Seite „Deine Website“ sind Beispiele. Filmszenen und Stimme sind mit KI erstellt.",
   },
-  kein: {
-    id: "kein-mensch",
-    title: "Kein Mensch",
-    line: "Dein Telefon klingelt, und dran ist unser KI-Leitstand. Was er macht, erzählt er selbst.",
-    seconds: 66,
-    ...cuts("kein-mensch-2027"),
+  kamera: {
+    id: "keine-kamera",
+    title: "Keine Kamera",
+    line: "So ist unser Werbefilm „Ein Mensch“ entstanden: Leila plant, Kyra übergibt, und der KI-Agent produziert in Creator Studio, unserer eigenen Software.",
+    seconds: 84,
+    ...cuts("keine-kamera"),
     script: [
-      "Deine Website antwortet nicht. Dein Telefon schon. Doch am anderen Ende ist kein Mensch. Ich bin der KI-Leitstand von Digital-Perfect.",
-      "Ich überwache unsere digitalen Plattformen. Ich erkenne Störungen. Und ich prüfe ein zweites Mal, ob wirklich ein Problem vorliegt. Wenn etwas ausfällt, rufe ich dich an.",
-      "„Ja, hallo?“ „Hallo, hier ist dein Leitstand. Projekt Polarfuchs ist seit 14 Uhr 32 nicht erreichbar. Alle anderen Seiten laufen.“ „Weißt du schon, woran es liegt?“ „Bestätigt ist noch nichts. Im Projektbericht steht aber, dass um zwei ein Update eingespielt wurde. Da würde ich zuerst nachsehen.“ „Okay. Ich kümmere mich drum.“",
-      "Von mir bekommst du die Informationen, die du brauchst. Die Entscheidung triffst du. Und während du dich um dein Unternehmen kümmerst, übernehmen intelligente Systeme einen Teil deiner täglichen Arbeit.",
-      "Solche Systeme entwickeln wir auch für dein Unternehmen. Digital-Perfect.",
+      "Diesen Film hat niemand gedreht. Keine Kamera. Kein Team. Kein Set. Am Anfang steht ein Mensch. Mit einer Idee.",
+      "Leila macht daraus einen Plan. Kyra schickt ihn an den Agenten. Beide sind KI. Und der Agent? Legt los.",
+      "Das ist Creator Studio. Unsere eigene Software. Figuren. Bilder. Videos. Stimmen. Alles an einem Ort. Ein Satz wird zum Bild. Das Bild wird zum Film. Und was nicht passt, fliegt raus.",
+      "Dann kommt der Schnitt. Automatisch. Auf den Takt. Einmal quer. Einmal fürs Handy. Das letzte Wort hat ein Mensch.",
+      "Und wer hat diesen Film hier gemacht? Eben. Creator Studio. Von Digital-Perfect. Wir bauen, was dahintersteckt.",
     ],
-    note: "So arbeitet der KI-Leitstand bei unseren eigenen Websites. Der Anruf ist nachgestellt, Projekt Polarfuchs und die Personen sind erfunden. Filmszenen und Stimmen sind mit KI erstellt.",
+    note: "Der Ablauf ist nachgestellt und gekürzt. Die Oberfläche von Creator Studio ist echt, Leila und Kyra sind KI, ihre Gesichter erfunden. Filmszenen und Stimme sind mit KI erstellt.",
   },
 } as const satisfies Record<string, Explainer>;
 
@@ -577,7 +577,7 @@ export type ExampleCall = {
   facts: readonly { title: string; count: string; unit: string; more: string }[];
 };
 // Erfundenes Gespräch, wie der Leitstand es führen würde. Echte Projekte nennt es nicht (Vorgabe von Markus Schulz, 31.12.2026).
-// Gesprochen mit derselben KI-Stimme wie die beiden Filme.
+// Der Leitstand hat eine eigene KI-Stimme, eine andere als der Sprecher der Filme.
 export const WATCH_CALL: ExampleCall = {
   sound: `${FILM_PATH}/beispielanruf-2027.mp3`,
   lines: [

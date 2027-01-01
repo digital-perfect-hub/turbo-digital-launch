@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, PhoneCall, RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import { requestInterest } from "./AppShell";
 import { Call, type CallPhase } from "./Call";
 import { Film } from "./Film";
@@ -9,7 +9,7 @@ import { useSpeaker } from "./sound";
 import { AUTOMATIONS, FILMS, POSTERS, WATCH, WATCH_CALL } from "./content";
 
 /**
- * Automatisierungen, die bei uns laufen: zwei Poster und der KI-Leitstand, dazu ein Film, in dem der Leitstand selbst erzählt. Ein Ablauf
+ * Automatisierungen, die bei uns laufen: zwei Poster und der KI-Leitstand, dazu ein Film, wie bei uns ein Werbefilm entsteht. Ein Ablauf
  * läuft einmal von selbst durch fünf Stationen. Bei den Postern folgt darunter ein Beispieltag, zu jeder Uhrzeit leuchtet ein Beitrag auf.
  * Themen und Bilder der Beiträge zeigt der Abschnitt bewusst nicht. Beim Leitstand folgt ein Beispielanruf (Call.tsx). Sind beide zugleich
  * im Bild, führt das Gespräch den Ablauf: Bei „Anruf“ klingelt es, und zur Entscheidung geht es erst nach dem Auflegen. Solange der Film
@@ -53,7 +53,6 @@ export const Automations = () => {
   const calling = item === WATCH;
   const led = calling && roomy;
   const filming = (useSpeaker() ?? "").startsWith("film-");
-  const frame = useRef<HTMLDivElement>(null);
   const at = Math.min(step, DONE - 1);
 
   useEffect(() => {
@@ -82,15 +81,6 @@ export const Automations = () => {
     setPick(index);
     setStep(0);
   };
-  // Vom Film zum Beispielanruf: Der steht unter dem dritten Knopf.
-  const openCall = () => {
-    choose(AUTOMATIONS.indexOf(WATCH));
-    window.setTimeout(() => {
-      const listen = frame.current?.querySelector<HTMLElement>(".pv-call__ear button");
-      listen?.focus({ preventScroll: true });
-      frame.current?.querySelector(".pv-out")?.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    }, 0);
-  };
   const again = () => {
     choose(pick);
     setLive(false);
@@ -98,13 +88,13 @@ export const Automations = () => {
   };
 
   return (
-    <div id="automatisierungen" className="pv-run" role="group" aria-labelledby="pv-run-title" ref={frame}>
+    <div id="automatisierungen" className="pv-run" role="group" aria-labelledby="pv-run-title">
       <div className="pv-run__head">
         <h3 id="pv-run-title">Das läuft bei uns jeden Tag von selbst.</h3>
-        <p>Was wir für Kunden automatisieren, nutzen wir selbst. Drei Beispiele: Zwei machen aus Artikeln fertige Beiträge, das dritte greift zum Telefon, wenn eine Website ausfällt.</p>
+        <p>Was wir für Kunden automatisieren, nutzen wir selbst. Im Film siehst du, wie bei uns ein ganzer Werbefilm entsteht. Darunter drei Beispiele: Zwei machen aus Artikeln fertige Beiträge, das dritte greift zum Telefon, wenn eine Website ausfällt.</p>
       </div>
-      <Film film={FILMS.kein}>
-        <button type="button" className="pv-film__more" onClick={openCall}><PhoneCall size={17} aria-hidden="true" /> Beispielanruf öffnen</button>
+      <Film film={FILMS.kamera}>
+        <a className="pv-film__more" href="#creator-studio">Creator Studio ansehen <ArrowRight size={17} aria-hidden="true" /></a>
       </Film>
       <div className="pv-run__tabs" role="group" aria-label="Automatisierung wählen">
         {AUTOMATIONS.map((entry, index) => (
