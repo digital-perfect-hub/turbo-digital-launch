@@ -96,6 +96,8 @@ describe("Erklärfilm", () => {
     // Der zweite Film zeigt, wie der erste entstanden ist: nachgestellt, mit zwei erfundenen Gesichtern.
     expect(FILMS.kamera.note).toMatch(/nachgestellt/);
     expect(FILMS.kamera.note).toMatch(/erfunden/);
+    // Der Scherz mit der Mondlandung steht nie allein da.
+    expect(FILMS.kamera.note).toMatch(/Mondlandung war trotzdem echt/);
   });
 });
 

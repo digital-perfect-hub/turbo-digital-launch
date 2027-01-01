@@ -519,14 +519,16 @@ const cuts = (file: string, art: string) => ({
 // und Code dieser Website. Die Demo des PV Lead Systems ist nicht freigegeben und fehlt. „Über zehn“ bei Plattformen und Jahren nach Angabe
 // von Markus Schulz (31.12.2026). „Keine Kamera“ erzählt nach seiner Vorgabe, wie dieser Film entstanden ist: Leila plant, Kyra übergibt, der
 // KI-Agent produziert. Dafür lief die echte Oberfläche von Creator Studio mit den Szenen aus „Ein Mensch“ als Beispieldaten.
+// Am Schluss blickt der Stier aus unserem Logo in die Kamera und schnaubt. Bei „Keine Kamera“ entpuppt sich davor die Mondlandung als Kulisse
+// mit unserem Regiestuhl, die Fußnote im Film stellt sie richtig.
 // Plakate: Motive aus Creator Studio (Grok Image 2.0), darin unser Original-Logo und die echte Ansicht des Editors. Der Mann ist erfunden.
 export const FILMS = {
   ein: {
     id: "ein-mensch",
     title: "Ein Mensch",
     line: "Über zehn eigene Plattformen, ein Mensch mit Verantwortung und eine Armee von KI-Agenten. Und warum eine Website allein noch kein Geschäftsmodell ist.",
-    seconds: 88,
-    ...cuts("ein-mensch-dach", "plakat-ein-mensch"),
+    seconds: 92,
+    ...cuts("ein-mensch-stier", "plakat-ein-mensch"),
     play: { x: 43.4, y: 42 },
     script: [
       "Wir besitzen über zehn digitale Plattformen. Dahinter steht ein Mensch, der Verantwortung trägt. Und eine Armee spezialisierter KI-Agenten.",
@@ -541,17 +543,17 @@ export const FILMS = {
     id: "keine-kamera",
     title: "Keine Kamera",
     line: "So ist unser Werbefilm „Ein Mensch“ entstanden: Leila plant, Kyra übergibt, und der KI-Agent produziert in Creator Studio, unserer eigenen Software.",
-    seconds: 84,
-    ...cuts("keine-kamera", "plakat-keine-kamera"),
+    seconds: 92,
+    ...cuts("keine-kamera-mond", "plakat-keine-kamera"),
     play: { x: 31.4, y: 39.2, stands: true },
     script: [
       "Diesen Film hat niemand gedreht. Keine Kamera. Kein Team. Kein Set. Am Anfang steht ein Mensch. Mit einer Idee.",
       "Leila macht daraus einen Plan. Kyra schickt ihn an den Agenten. Beide sind KI. Und der Agent? Legt los.",
       "Das ist Creator Studio. Unsere eigene Software. Figuren. Bilder. Videos. Stimmen. Alles an einem Ort. Ein Satz wird zum Bild. Das Bild wird zum Film. Und was nicht passt, fliegt raus.",
       "Dann kommt der Schnitt. Automatisch. Auf den Takt. Einmal quer. Einmal fürs Handy. Das letzte Wort hat ein Mensch.",
-      "Und wer hat diesen Film hier gemacht? Eben. Creator Studio. Von Digital-Perfect. Wir bauen, was dahintersteckt.",
+      "Und wer hat diesen Film hier gemacht? „Und … Schnitt!“ Eben. Creator Studio. Von Digital-Perfect. Wir bauen, was dahintersteckt.",
     ],
-    note: "Der Ablauf ist nachgestellt und gekürzt. Die Oberfläche von Creator Studio ist echt, Leila und Kyra sind KI, ihre Gesichter erfunden. Plakat, Filmszenen und Stimme sind mit KI erstellt.",
+    note: "Der Ablauf ist nachgestellt und gekürzt. Die Oberfläche von Creator Studio ist echt, Leila und Kyra sind KI, ihre Gesichter erfunden. Plakat, Filmszenen und Stimme sind mit KI erstellt. Die Mondlandung war trotzdem echt.",
   },
 } as const satisfies Record<string, Explainer>;
 
