@@ -6,6 +6,19 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2027-01-01 (Startseite: Film 2, Player und Plakate) — „Keine Kamera“ ersetzt „Kein Mensch“, sauberer Filmplayer fürs Telefon, eigene Filmplakate (Vorschauzweig, nicht live)
+
+- **Auftrag:** Der Inhaber will mit Film 2 Creator Studio vorstellen und zeigen, wie Film 1 entstanden ist: Leila plant, Kyra übergibt, der KI-Agent produziert. Dazu ein sauberer Player fürs Telefon, auch beim Drehen, und Vorschaubilder auf hohem Niveau.
+- **Film „Keine Kamera“** (1:24, über den Automatisierungen): vom leeren Studio über die Sprachnachricht und den Plan bis zu Creator Studio, Schnitt auf den Takt und Freigabe durch einen Menschen. Gleicher Sprecher wie Film 1, eigener selbst berechneter Dubstep (150 BPM in halbem Tempo).
+- **Echt und nachgestellt:** Die Oberfläche von Creator Studio ist das Programm selbst, gefüllt mit den Szenen aus Film 1 als Beispieldaten. Der Ablauf ist nachgestellt und gekürzt, die Gesichter von Leila und Kyra sind erfunden. Beides steht im Film und darunter. Registrierung und Verkauf kommen nicht vor, der Test `film` wacht darüber.
+- **Player am Telefon** (`FilmPlayer.tsx`): In der Seite steht nur noch eine kleine Karte, ein Tipp öffnet den Film über den ganzen Bildschirm. Hochkant läuft die Hochfassung, quer die Querfassung, an derselben Stelle weiter. Es bleibt immer dasselbe Videoelement, nur dafür erlaubt ein iPhone danach noch Ton. Bis die andere Datei geladen ist, deckt ein Abzug des letzten Bildes die Lücke ab (vorher bis zu 1,8 s schwarz).
+- **Filmplakate:** je Film quer (2400 px), hoch und als kleine Karte fürs Telefon. Motive aus Creator Studio (Grok Image 2.0), Logo als Originaldatei, auf der Leinwand die echte Ansicht des Editors. Wo der Abspielknopf sitzt, steht beim Film in `content.ts` (`play`); bei „Keine Kamera“ steht er auf dem Stativ. Wer ein Plakat tauscht, muss diese Werte mitziehen.
+- **Einbau:** Unter Film 2 führt der Knopf zu Creator Studio. Der Beispielanruf bleibt unter „KI-Leitstand“. Dateien von „Kein Mensch“ und die alten Standbilder sind entfernt.
+- **Prüfungen:** Vitest 152 von 152 in 25 Dateien, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler, Produktionsbau erfolgreich. Film: je 2.508 Bilder, −12,6 LUFS, Spitze −0,7 dBFS, Blitze nach WCAG 2.3.1 höchstens 24 % der Fläche (Grenze 25 %), die Spracherkennung versteht alle 106 Wörter. Kein Test auf echten Telefonen.
+- **Vorschau:** Commit `f91bc78` läuft auf der Vorschau (Bundle `index-BI7jJedl.js`), alle elf Mediendateien der Filme Byte für Byte gleich mit dem Repository, Film in Teilen abrufbar (Status 206), ohne Anmeldung Status 401. 99 von 99 Prüfungen am Rechner, Tablet und zwei simulierten Telefonen. Davor schlugen Prüfungen fehl, weil das Skript noch die entfernte Längenanzeige suchte und vier Läufe zugleich die Leitung auslasteten; an der Seite ist dafür nichts geändert. Live unverändert auf `4071b25`, der Wartungsmodus bleibt an.
+- **Kosten:** 3,17 $ bei Higgsfield (Film 2,45 $, Plakate 0,72 $), rund 2.000 Credits aus dem vorhandenen Monatskontingent von ElevenLabs. Keine Käufe, keine laufenden Kosten, keine neuen Abhängigkeiten.
+- **Offen:** Abnahme durch den Inhaber (Klang und Betonung können Tests nicht beurteilen), einzelne Stellen in Film 1, Test auf echten Telefonen, GO für `main` und für das Ausschalten des Wartungsmodus. Mit dem Livegang sind die Namen Leila und Kyra öffentlich.
+
 ## 2027-01-01 (Startseite: Film 1 mit Dachschild) — „Ein Mensch“ neu vertont und auf den Takt geschnitten (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber will den Release-Film „Ein Mensch“ behalten, aber mit anderer Sprecherstimme, viel mehr Dubstep und Bass und mit einem riesigen Schild samt Logo auf dem Hochhaus, das in die Szene „Digital-Perfect“ überleitet. Ein Zwischenentwurf mit anderem Konzept ist abgelehnt und kam nie ins Repository.
