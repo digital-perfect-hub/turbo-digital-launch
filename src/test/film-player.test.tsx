@@ -48,7 +48,7 @@ const open = () => {
 const player = () => document.querySelector("dialog.pv-player") as HTMLDialogElement;
 const video = () => player().querySelector("video") as HTMLVideoElement;
 const turn = (to: "hoch" | "quer") => act(() => { upright = to === "hoch"; [...turned].forEach((listener) => listener()); });
-const loaded = (seconds = 92.1) => act(() => { Object.defineProperty(video(), "duration", { value: seconds, configurable: true }); fireEvent(video(), new Event("loadedmetadata")); });
+const loaded = (seconds = 87.6) => act(() => { Object.defineProperty(video(), "duration", { value: seconds, configurable: true }); fireEvent(video(), new Event("loadedmetadata")); });
 
 describe("Filmplayer am Telefon", () => {
   it("zeigt in der Seite nur die kleine Karte im Querformat", () => {
@@ -152,7 +152,7 @@ describe("Filmplayer am Telefon", () => {
     fireEvent.change(bar, { target: { value: "65" } });
     expect(video().currentTime).toBe(65);
     fireEvent.timeUpdate(video());
-    expect(bar.getAttribute("aria-valuetext")).toBe("1:05 von 1:32");
+    expect(bar.getAttribute("aria-valuetext")).toBe("1:05 von 1:28");
   });
 
   it("lässt die Bedienung stehen, bis der Film läuft, und räumt sie danach weg", () => {
