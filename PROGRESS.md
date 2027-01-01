@@ -6,6 +6,17 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2027-01-01 (Startseite: neuer Schluss beider Filme) — der Stier schnaubt, „Keine Kamera“ mit Mondlandung (Vorschauzweig, nicht live)
+
+- **Auftrag:** Der Inhaber will am Ende beider Filme den Stier aus dem Logo in die Kamera blicken und schnauben sehen. In „Keine Kamera“ soll nach „Und wer hat diesen Film hier gemacht?“ kurz die Mondlandung kommen, als Scherz über die Fälschungslegende. Dazu das komplette Skript zum Korrigieren.
+- **Stier:** Ausgangspunkt ist das Original-Logo auf dem Schild, die Bewegung ist auf ausdrücklichen Wunsch des Inhabers animiert (MiniMax H3). Sonst bleibt das Logo überall die unveränderte Originaldatei.
+- **Mondlandung** (1:10 bis 1:17): altes Fernsehbild, „Und … Schnitt!“, das Studiolicht geht an, davor steht unser Regiestuhl, der Astronaut hebt den Finger vors Visier. Danach „Eben.“ mit der Fußnote „Die Mondlandung war echt.“ Der Hinweis steht auch unter dem Film, der Test `film` wacht darüber. Keine Flaggen, keine Zeichen der NASA, keine Originalaufnahmen.
+- **Einbau:** Beide Filme dauern jetzt 1:32 und haben neue Dateinamen (`ein-mensch-stier-…`, `keine-kamera-mond-…`), die alten Dateien sind entfernt. Film 1 ist bis zum neuen Schluss unverändert.
+- **Prüfungen:** Vitest 152 von 152 in 25 Dateien, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler, Produktionsbau erfolgreich. Filme: −12,7 LUFS, Spitze −1,1 und −1,4 dBFS, Ton bis zum letzten Bild, Blitze nach WCAG 2.3.1 höchstens 24 % der Fläche (Grenze 25 %). Die Spracherkennung versteht in der neuen Stelle jedes Wort. Kein Test auf echten Telefonen.
+- **Vorschau:** Commit `5a73a0f` läuft auf der Vorschau (Bundle `index-CFqQmFSn.js`), alle elf Mediendateien der Filme Byte für Byte gleich mit dem Repository, Status 206 für Teile, 401 ohne Anmeldung. 72 von 72 Prüfungen am Rechner, Tablet und zwei simulierten Telefonen. Live unverändert auf `4071b25`, der Wartungsmodus bleibt an.
+- **Kosten:** 0,81 $ bei Higgsfield, das Guthaben dort ist damit aufgebraucht. Rund 8.500 Credits aus dem vorhandenen Monatskontingent von ElevenLabs. Keine Käufe, keine laufenden Kosten, keine neuen Abhängigkeiten.
+- **Offen:** Textkorrekturen des Inhabers (danach geänderte Sätze neu sprechen und `script` in `content.ts` nachziehen), Abnahme des Klangs, Test auf echten Telefonen, GO für `main` und für das Ausschalten des Wartungsmodus.
+
 ## 2027-01-01 (Startseite: Film 2, Player und Plakate) — „Keine Kamera“ ersetzt „Kein Mensch“, sauberer Filmplayer fürs Telefon, eigene Filmplakate (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber will mit Film 2 Creator Studio vorstellen und zeigen, wie Film 1 entstanden ist: Leila plant, Kyra übergibt, der KI-Agent produziert. Dazu ein sauberer Player fürs Telefon, auch beim Drehen, und Vorschaubilder auf hohem Niveau.
