@@ -491,7 +491,11 @@ export const POSTERS: readonly [Poster, Poster] = [
   },
 ];
 
-/** Film mit Ton: quer für breite Bildschirme, hoch fürs Telefon, `card` ist das kleine Standbild der Karte am Telefon. `script` ist der gesprochene Text. */
+/**
+ * Film mit Ton: quer für breite Bildschirme, hoch fürs Telefon. `poster` ist das Filmplakat im selben Format, `card` das Querplakat in klein für die
+ * Karte am Telefon. `play` sagt in Prozent, wo der Abspielknopf auf dem Plakat sitzt; mit `stands` steht er mit der Unterkante auf diesem Punkt.
+ * `script` ist der gesprochene Text.
+ */
 export type Explainer = {
   id: string;
   title: string;
@@ -500,27 +504,30 @@ export type Explainer = {
   wide: { src: string; poster: string };
   tall: { src: string; poster: string };
   card: string;
+  play: { x: number; y: number; stands?: boolean };
   script: readonly string[];
   note: string;
 };
 const FILM_PATH = V.replace(/studio$/, "filme");
-const cuts = (file: string) => ({
-  wide: { src: `${FILM_PATH}/${file}-quer.mp4`, poster: `/media/filme/${file}-quer.webp` },
-  tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
-  card: `/media/filme/${file}-karte.webp`,
+const cuts = (file: string, art: string) => ({
+  wide: { src: `${FILM_PATH}/${file}-quer.mp4`, poster: `/media/filme/${art}-quer.webp` },
+  tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${art}-hoch.webp` },
+  card: `/media/filme/${art}-karte.webp`,
 });
 // Beide Filme vom 01.01.2027: Raumszenen, Schrift, Musik und Geräusche selbst gebaut und auf den Takt geschnitten, Filmszenen aus unserem
 // Creator Studio (MiniMax H3), Stimme aus ElevenLabs. „Ein Mensch“ zeigt echte Ansichten unserer Projekte, den Ablauf unseres Pinterest-Posters
 // und Code dieser Website. Die Demo des PV Lead Systems ist nicht freigegeben und fehlt. „Über zehn“ bei Plattformen und Jahren nach Angabe
 // von Markus Schulz (31.12.2026). „Keine Kamera“ erzählt nach seiner Vorgabe, wie dieser Film entstanden ist: Leila plant, Kyra übergibt, der
 // KI-Agent produziert. Dafür lief die echte Oberfläche von Creator Studio mit den Szenen aus „Ein Mensch“ als Beispieldaten.
+// Plakate: Motive aus Creator Studio (Grok Image 2.0), darin unser Original-Logo und die echte Ansicht des Editors. Der Mann ist erfunden.
 export const FILMS = {
   ein: {
     id: "ein-mensch",
     title: "Ein Mensch",
     line: "Über zehn eigene Plattformen, ein Mensch mit Verantwortung und eine Armee von KI-Agenten. Und warum eine Website allein noch kein Geschäftsmodell ist.",
     seconds: 88,
-    ...cuts("ein-mensch-dach"),
+    ...cuts("ein-mensch-dach", "plakat-ein-mensch"),
+    play: { x: 43.4, y: 42 },
     script: [
       "Wir besitzen über zehn digitale Plattformen. Dahinter steht ein Mensch, der Verantwortung trägt. Und eine Armee spezialisierter KI-Agenten.",
       "Wir entwickeln Websites. Vergleichsportale. Affiliate-Magazine. Intelligente Anwendungen. Und automatisierte Geschäftsprozesse. Doch eine Website allein ist noch kein Geschäftsmodell. Entscheidend ist, was dahintersteckt.",
@@ -528,14 +535,15 @@ export const FILMS = {
       "Künstliche Intelligenz macht unsere Entwicklung schneller. Das Ergebnis bestimmen Erfahrung, Strategie und menschliche Verantwortung. Wir nehmen nicht jedes Projekt an. Wir arbeiten mit Menschen, die bereit sind, in ihre Idee zu investieren. Und die langfristig etwas aufbauen wollen.",
       "Digital-Perfect. Wir verkaufen nicht einfach Websites. Wir entwickeln digitale Geschäftsmodelle. Und die Systeme dahinter.",
     ],
-    note: "Die Ansichten unserer Projekte und der Code sind echt, Meldungen und die Seite „Deine Website“ sind Beispiele. Filmszenen und Stimme sind mit KI erstellt.",
+    note: "Die Ansichten unserer Projekte und der Code sind echt, Meldungen und die Seite „Deine Website“ sind Beispiele. Plakat, Filmszenen und Stimme sind mit KI erstellt.",
   },
   kamera: {
     id: "keine-kamera",
     title: "Keine Kamera",
     line: "So ist unser Werbefilm „Ein Mensch“ entstanden: Leila plant, Kyra übergibt, und der KI-Agent produziert in Creator Studio, unserer eigenen Software.",
     seconds: 84,
-    ...cuts("keine-kamera"),
+    ...cuts("keine-kamera", "plakat-keine-kamera"),
+    play: { x: 31.4, y: 39.2, stands: true },
     script: [
       "Diesen Film hat niemand gedreht. Keine Kamera. Kein Team. Kein Set. Am Anfang steht ein Mensch. Mit einer Idee.",
       "Leila macht daraus einen Plan. Kyra schickt ihn an den Agenten. Beide sind KI. Und der Agent? Legt los.",
@@ -543,7 +551,7 @@ export const FILMS = {
       "Dann kommt der Schnitt. Automatisch. Auf den Takt. Einmal quer. Einmal fürs Handy. Das letzte Wort hat ein Mensch.",
       "Und wer hat diesen Film hier gemacht? Eben. Creator Studio. Von Digital-Perfect. Wir bauen, was dahintersteckt.",
     ],
-    note: "Der Ablauf ist nachgestellt und gekürzt. Die Oberfläche von Creator Studio ist echt, Leila und Kyra sind KI, ihre Gesichter erfunden. Filmszenen und Stimme sind mit KI erstellt.",
+    note: "Der Ablauf ist nachgestellt und gekürzt. Die Oberfläche von Creator Studio ist echt, Leila und Kyra sind KI, ihre Gesichter erfunden. Plakat, Filmszenen und Stimme sind mit KI erstellt.",
   },
 } as const satisfies Record<string, Explainer>;
 

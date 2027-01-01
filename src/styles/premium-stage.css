@@ -282,8 +282,8 @@
 /* Hier ist die Textspalte für zwei Reihen langer Wörter zu eng („Suchmaschinenoptimierung“). */
 @media (min-width: 720px) and (max-width: 819px), (min-width: 960px) and (max-width: 1399px) { .pv-field:not(.pv-field--software) .pv-field__skills { grid-template-columns: minmax(0, 1fr); } }
 
-/* ───── Erklärfilme mit Ton: Karte im Querformat mit Standbild, Knopf und Länge. Am Rechner läuft der Film darin, am Telefon öffnet sich der Player
-   über den ganzen Bildschirm. --x und --y setzen den Knopf auf eine ruhige Stelle im Bild. ───── */
+/* ───── Erklärfilme mit Ton: Karte im Querformat mit Filmplakat und Abspielknopf. Am Rechner läuft der Film darin, am Telefon öffnet sich der Player
+   über den ganzen Bildschirm. Wo der Knopf auf dem Plakat sitzt, steht beim Film (content.ts). ───── */
 .pv-film { display: grid; gap: 18px; margin: 0 0 clamp(20px, 3vw, 40px); }
 .pv-film__stage { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(16px, 2vw, 26px); background: #050506; }
 /* Quer gehaltenes Telefon: Die Karte passt ganz auf den Bildschirm. */
@@ -293,13 +293,12 @@
 .pv-film__start { position: relative; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .pv-film__start img { object-fit: cover; }
 .pv-film__start:focus-visible { outline: 3px solid #ff8c42; outline-offset: -6px; }
-.pv-film__play { position: absolute; left: var(--x, 14%); top: var(--y, 78%); display: grid; place-items: center; width: clamp(62px, 7.4vw, 104px); aspect-ratio: 1; border: 5px solid rgba(7, 11, 21, 0.4); border-radius: 50%; background: #ff6b2c; background-clip: padding-box; color: #070b15; transform: translate(-50%, -50%); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s; }
+.pv-film__play { --up: -50%; position: absolute; display: grid; place-items: center; width: clamp(54px, 7.4vw, 104px); aspect-ratio: 1; border: 5px solid rgba(7, 11, 21, 0.4); border-radius: 50%; background: #ff6b2c; background-clip: padding-box; color: #070b15; transform: translate(-50%, var(--up)); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s; }
 .pv-film__play svg { width: 44%; height: auto; margin-left: 5px; }
-.pv-film__length { position: absolute; right: clamp(10px, 1.6vw, 20px); bottom: clamp(10px, 1.6vw, 20px); padding: 6px 9px; border-radius: 8px; background: rgba(5, 5, 6, 0.8); color: #fff; font: 600 13px/1 var(--pm-body); font-variant-numeric: tabular-nums; }
-.pv-film__start:hover .pv-film__play { background-color: #ff8c42; transform: translate(-50%, -50%) scale(1.07); }
+.pv-film__play[data-stands] { --up: -100%; transform-origin: 50% 100%; }
+.pv-film__start:hover .pv-film__play { background-color: #ff8c42; transform: translate(-50%, var(--up)) scale(1.07); }
 .pv-film__cap { display: grid; gap: 10px; font: 400 16px/1.6 var(--pm-body); color: var(--pm-muted); }
 .pv-film__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-.pv-film__title strong { font: 800 clamp(1.7rem, 2.4vw, 2.1rem)/1.05 var(--pm-display); text-transform: uppercase; color: var(--pm-text); }
 .pv-film__title span { font: 500 14px/1.4 var(--pm-body); }
 .pv-film__cap small { font: 400 13.5px/1.5 var(--pm-body); }
 .pv-film__more { display: inline-flex; align-items: center; justify-self: start; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; font: 600 16px/1.3 var(--pm-body); color: var(--pm-orange); text-align: left; text-decoration: none; cursor: pointer; }
@@ -312,9 +311,6 @@
 .pv-run .pv-film { margin: 26px 0 30px; --pm-orange: #ff8c42; }
 .pv-run .pv-film__cap { color: #cbd4e6; }
 .pv-run .pv-film__cap :is(small, .pv-film__title span) { color: #a9b5cd; }
-@media (min-width: 560px) {
-  .pv-film { --x: 10.5%; --y: 87%; }
-}
 @media (min-width: 960px) {
   .pv-film__cap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: auto auto auto; gap: 8px clamp(32px, 5vw, 80px); align-items: start; }
   .pv-film__cap > :is(details, small) { grid-column: 2; }
@@ -332,6 +328,8 @@
 .pv-player::backdrop { background: #000; }
 .pv-player__stage { position: relative; width: 100%; height: 100%; background: #000; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .pv-player__stage > video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.pv-player__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.16s; }
+.pv-player__still.is-on { opacity: 1; transition: none; }
 .pv-player button { display: grid; place-items: center; min-width: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(5, 5, 6, 0.6); color: #fff; font: inherit; cursor: pointer; }
 .pv-player :is(button, input):focus-visible { outline: 3px solid #ff8c42; outline-offset: 3px; }
 .pv-player :is(.pv-player__head, .pv-player__foot, .pv-player__toggle) { transition: opacity 0.22s; }
@@ -350,11 +348,13 @@
 .pv-player__bar input { width: 100%; height: 5px; margin: 0; border-radius: 99px; appearance: none; -webkit-appearance: none; background: linear-gradient(#ff6b2c, #ff6b2c) no-repeat rgba(255, 255, 255, 0.34); pointer-events: none; }
 .pv-player__bar input::-webkit-slider-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; appearance: none; -webkit-appearance: none; background: #fff; }
 .pv-player__bar input::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; background: #fff; }
-.pv-player__ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 3px solid rgba(255, 255, 255, 0.18); border-top-color: #ff8c42; border-radius: 50%; animation: pv-player-ring 0.9s linear infinite; pointer-events: none; }
+.pv-player__ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 3px solid rgba(255, 255, 255, 0.18); border-top-color: #ff8c42; border-radius: 50%; animation: pv-player-ring 0.9s linear infinite, pv-player-ring-in 0.2s linear 0.45s both; pointer-events: none; }
 @keyframes pv-player-ring { to { transform: rotate(1turn); } }
+/* Erst wenn es wirklich dauert: Beim Drehen soll nichts aufblitzen. */
+@keyframes pv-player-ring-in { from { opacity: 0; } }
 .pv-player__fail { position: absolute; left: 50%; top: 50%; display: grid; justify-items: center; gap: 16px; width: min(320px, 84%); text-align: center; transform: translate(-50%, -50%); }
 .pv-player__fail button { padding: 0 20px; border-radius: 99px; background: #ff6b2c; color: #070b15; }
-@media (prefers-reduced-motion: reduce) { .pv-player__ring { animation-duration: 2.4s; } .pv-player :is(.pv-player__head, .pv-player__foot, .pv-player__toggle) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pv-player__ring { animation-duration: 2.4s, 0.2s; } .pv-player :is(.pv-player__head, .pv-player__foot, .pv-player__toggle) { transition: none; } }
 
 /* ───── Automatisierungen, die bei uns laufen ───── */
 .pv-run { scroll-margin-top: 96px; --pm-text: #f3f5fa; --pm-muted: #9ba7bf; --pm-line: rgba(190, 208, 255, 0.11); --pm-line-strong: rgba(190, 208, 255, 0.22); --pm-orange: #ff6b2c; --pm-orange-hi: #ff8c42; margin-top: clamp(20px, 3vw, 40px); padding: 30px 20px 22px; border-radius: clamp(20px, 2.4vw, 32px); background: radial-gradient(70% 46% at 50% 100%, rgba(56, 104, 255, 0.3), transparent 74%), linear-gradient(160deg, #0c1a33, #080e1d 60%); color: var(--pm-text); }

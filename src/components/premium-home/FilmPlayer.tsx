@@ -13,11 +13,21 @@ const LINGER = 2600;
 const fitting = (film: Explainer) => (window.matchMedia(UPRIGHT).matches ? film.tall : film.wide);
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 // Nur das iPhone kennt diesen Weg: Dort darf kein Teil der Seite ins Vollbild, sondern nur das Video selbst.
-type PhoneVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+type PhoneVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void; webkitDisplayingFullscreen?: boolean };
+
+/** Malt das aktuelle Filmbild ab. Es überbrückt nach dem Drehen die Zeit, bis die andere Datei geladen ist. */
+const copyFrame = (clip: HTMLVideoElement, canvas: HTMLCanvasElement | null) => {
+  if (!canvas || !clip.videoWidth || clip.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return false;
+  canvas.width = clip.videoWidth;
+  canvas.height = clip.videoHeight;
+  canvas.getContext("2d")?.drawImage(clip, 0, 0);
+  return true;
+};
 
 /**
  * Player am Telefon über den ganzen Bildschirm. Aufrecht läuft die Hochfassung, quer die Querfassung. Beim Drehen bekommt dasselbe Video die andere
- * Datei und spielt an derselben Stelle weiter: Nur für ein Element, das im Tipp gestartet wurde, erlaubt ein iPhone danach noch Ton.
+ * Datei und spielt an derselben Stelle weiter: Nur für ein Element, das im Tipp gestartet wurde, erlaubt ein iPhone danach noch Ton. Bis die
+ * andere Datei da ist, bleibt das letzte Bild stehen.
  * Liegt am Ende des Dokuments, damit nichts aus der Seite ihn beschneidet.
  */
 export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => void }) => {
@@ -30,9 +40,11 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
   const [at, setAt] = useState(0);
   const [pulled, setPulled] = useState<number | null>(null);
   const [shown, setShown] = useState(true);
+  const [held, setHeld] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const video = useRef<PhoneVideo>(null);
+  const still = useRef<HTMLCanvasElement>(null);
   /** Stelle, an der es nach dem Drehen weitergeht, bis die andere Datei geladen ist. */
   const spot = useRef<{ at: number; run: boolean } | null>(null);
   const timer = useRef(0);
@@ -60,12 +72,14 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
     wake();
 
     const way = window.matchMedia(UPRIGHT);
+    const clip = video.current;
     let now = fitting(film);
     const turn = () => {
       const next = fitting(film);
-      const clip = video.current;
-      if (!clip || next === now) return;
+      // Im Vollbild des iPhones dreht das Telefon den Film selbst. Gewechselt wird erst, wenn man wieder hier ist.
+      if (!clip || next === now || clip.webkitDisplayingFullscreen) return;
       now = next;
+      if (copyFrame(clip, still.current)) setHeld(true);
       spot.current ??= { at: clip.currentTime, run: !clip.paused };
       setBusy(true);
       setCut(next);
@@ -73,9 +87,11 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
     // Wer das Vollbild mit der Geste des Telefons verlässt, will auch aus dem Film.
     const left = () => !document.fullscreenElement && leave.current();
     way.addEventListener("change", turn);
+    clip?.addEventListener("webkitendfullscreen", turn);
     document.addEventListener("fullscreenchange", left);
     return () => {
       way.removeEventListener("change", turn);
+      clip?.removeEventListener("webkitendfullscreen", turn);
       document.removeEventListener("fullscreenchange", left);
       window.clearTimeout(timer.current);
       root.classList.remove("pv-player-open");
@@ -121,6 +137,7 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
         <video
           ref={video}
           src={cut.src}
+          poster={cut.poster}
           playsInline
           preload="auto"
           aria-label={`Film: ${film.title}`}
@@ -140,17 +157,25 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
           }}
           onPlaying={() => {
             setBusy(false);
+            setHeld(false);
             if (at === 0) wake();
           }}
-          onSeeked={() => setBusy(false)}
+          onSeeked={() => {
+            setBusy(false);
+            setHeld(false);
+          }}
           onWaiting={() => setBusy(true)}
           onPause={() => {
             setPaused(true);
             releaseSound(id);
           }}
-          onError={() => setFailed(true)}
+          onError={() => {
+            setFailed(true);
+            setHeld(false);
+          }}
           onEnded={onClose}
         />
+        <canvas ref={still} className={`pv-player__still${held ? " is-on" : ""}`} aria-hidden="true" />
         {busy && !failed ? <span className="pv-player__ring" aria-hidden="true" /> : null}
         <div className="pv-player__head">
           <strong>{film.title}</strong>

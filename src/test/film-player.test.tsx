@@ -100,6 +100,37 @@ describe("Filmplayer am Telefon", () => {
     expect(video().currentTime).toBe(20);
   });
 
+  it("lässt beim Drehen das letzte Bild stehen, bis die andere Fassung zu sehen ist", () => {
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as unknown as RenderingContext);
+    const held = () => player().querySelector(".pv-player__still")?.classList.contains("is-on");
+    open();
+    turn("quer");
+    // Noch nichts geladen: Es gibt kein Bild, das stehen bleiben könnte.
+    expect(held()).toBe(false);
+    turn("hoch");
+    loaded();
+    Object.entries({ videoWidth: 864, videoHeight: 1536, readyState: 4 }).forEach(([key, value]) => Object.defineProperty(video(), key, { value, configurable: true }));
+    turn("quer");
+    expect(drawImage).toHaveBeenCalledWith(video(), 0, 0);
+    expect(held()).toBe(true);
+    loaded();
+    expect(held()).toBe(true);
+    fireEvent(video(), new Event("seeked"));
+    expect(held()).toBe(false);
+  });
+
+  it("lässt im Vollbild des iPhones das Drehen dem Telefon und wechselt erst danach", () => {
+    open();
+    loaded();
+    Object.defineProperty(video(), "webkitDisplayingFullscreen", { value: true, configurable: true });
+    turn("quer");
+    expect(video().getAttribute("src")).toBe(film.tall.src);
+    Object.defineProperty(video(), "webkitDisplayingFullscreen", { value: false, configurable: true });
+    act(() => void fireEvent(video(), new Event("webkitendfullscreen")));
+    expect(video().getAttribute("src")).toBe(film.wide.src);
+  });
+
   it("bleibt nach dem Drehen angehalten, wenn der Film angehalten war", () => {
     open();
     loaded();

@@ -10,7 +10,7 @@ import type { Explainer } from "./content";
 const lengthOf = (seconds: number) => (seconds < 60 ? `${seconds} Sekunden` : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} Minuten`);
 
 /**
- * Film mit Ton. Bis jemand ihn antippt, lädt nur das Standbild. Am Rechner und am Tablet läuft er dann an Ort und Stelle, am Telefon im Player
+ * Film mit Ton. Bis jemand ihn antippt, lädt nur das Plakat. Am Rechner und am Tablet läuft er dann an Ort und Stelle, am Telefon im Player
  * über den ganzen Bildschirm (FilmPlayer.tsx). Es spricht immer nur einer: Startet der nächste Film oder der Beispielanruf, hält dieser hier an.
  */
 export const Film = ({ film, children }: { film: Explainer; children?: ReactNode }) => {
@@ -64,17 +64,19 @@ export const Film = ({ film, children }: { film: Explainer; children?: ReactNode
         ) : (
           <button type="button" className="pv-film__start" aria-label={`Film abspielen: ${film.title}, ${lengthOf(film.seconds)}, mit Ton`} onClick={begin}>
             <picture>
-              <source media="(min-width: 560px)" srcSet={film.wide.poster} width={1600} height={900} />
+              <source media="(min-width: 560px)" srcSet={film.wide.poster} width={2400} height={1350} />
               <img loading="lazy" src={film.card} alt="" width={1080} height={608} decoding="async" />
             </picture>
-            <span className="pv-film__play" aria-hidden="true"><Play size={34} fill="currentColor" strokeWidth={0} /></span>
-            <span className="pv-film__length" aria-hidden="true">{Math.floor(film.seconds / 60)}:{String(film.seconds % 60).padStart(2, "0")}</span>
+            <span className="pv-film__play" data-stands={film.play.stands} style={{ left: `${film.play.x}%`, top: `${film.play.y}%` }} aria-hidden="true">
+              <Play size={34} fill="currentColor" strokeWidth={0} />
+            </span>
           </button>
         )}
       </div>
       {on === "phone" ? <FilmPlayer film={film} onClose={back} /> : null}
       <figcaption className="pv-film__cap">
-        <p className="pv-film__title"><strong>{film.title}</strong> <span>{lengthOf(film.seconds)}, mit Ton</span></p>
+        {/* Der Titel steht groß im Plakat. Hier nur noch für Vorleseprogramme. */}
+        <p className="pv-film__title"><strong className="sr-only">{film.title}</strong> <span>{lengthOf(film.seconds)}, mit Ton</span></p>
         <p>{film.line}</p>
         {children}
         <details>

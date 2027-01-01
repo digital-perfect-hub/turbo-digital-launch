@@ -32,6 +32,16 @@ describe("Erklärfilm", () => {
     expect(container.innerHTML).not.toContain(".mp4");
   });
 
+  it("setzt den Abspielknopf dorthin, wo das Plakat ihn vorsieht", () => {
+    const knob = (film: Explainer) => render(<Film film={film} />).container.querySelector(".pv-film__play") as HTMLElement;
+    const ein = knob(FILMS.ein);
+    expect([ein.style.left, ein.style.top, ein.dataset.stands]).toEqual([`${FILMS.ein.play.x}%`, `${FILMS.ein.play.y}%`, undefined]);
+    cleanup();
+    // „Keine Kamera“: Der Knopf steht auf dem Stativ, genau dort, wo die Kamera fehlt.
+    const kamera = knob(FILMS.kamera);
+    expect([kamera.style.left, kamera.style.top, kamera.dataset.stands]).toEqual([`${FILMS.kamera.play.x}%`, `${FILMS.kamera.play.y}%`, "true"]);
+  });
+
   it("startet mit einem Tipp, mit Ton und mit Bedienknöpfen", () => {
     const { container } = render(<Film film={FILMS.ein} />);
     fireEvent.click(start(FILMS.ein));
@@ -79,7 +89,7 @@ describe("Erklärfilm", () => {
       const { container, unmount } = render(<Film film={film} />);
       const text = container.querySelector("details")?.textContent ?? "";
       film.script.forEach((line) => expect(text).toContain(line));
-      expect(film.note).toMatch(/KI/);
+      expect(film.note).toMatch(/Plakat, Filmszenen und Stimme sind mit KI erstellt\./);
       expect(container.textContent).toContain(film.note);
       unmount();
     });
@@ -110,9 +120,10 @@ describe("Inhalt der Filme", () => {
     all.forEach((film) => {
       expect(size(film.wide.src)).toBeLessThan(13_000_000);
       expect(size(film.tall.src)).toBeLessThan(13_000_000);
-      expect(size(film.wide.poster)).toBeLessThan(140_000);
-      expect(size(film.tall.poster)).toBeLessThan(110_000);
-      expect(size(film.card)).toBeLessThan(70_000);
+      // Das breite Plakat ist 2400 Pixel breit und damit auch auf feinen Bildschirmen scharf. Am Telefon lädt nur die kleine Karte.
+      expect(size(film.wide.poster)).toBeLessThan(200_000);
+      expect(size(film.tall.poster)).toBeLessThan(170_000);
+      expect(size(film.card)).toBeLessThan(80_000);
     });
     expect(size(WATCH_CALL.sound)).toBeLessThan(500_000);
   });
