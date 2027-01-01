@@ -6,6 +6,15 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2027-01-01 (Startseite: Filme wieder ohne den neuen Schluss) — Rücknahme auf Wunsch des Inhabers (Vorschauzweig, nicht live)
+
+- **Entscheidung:** Der Inhaber findet die beiden Fassungen davor besser. Der neue Schluss (schnaubender Stier, Mondlandung) ist verworfen. Gültig sind wieder „Ein Mensch“ mit Dachschild (1:28, `ein-mensch-dach-…`) und „Keine Kamera“ (1:24, `keine-kamera-…`).
+- **Umsetzung:** `e492b45` nimmt `5a73a0f` zurück. Die vier Filmdateien sind Byte für Byte die aus `f91bc78`, Angaben, Texte und Tests ebenso. Geblieben ist nur die nachgebildete Browserfunktion `scrollIntoView` im Test.
+- **Prüfungen:** Vitest 152 von 152 in 25 Dateien, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler, Produktionsbau erfolgreich. Kein Test auf echten Telefonen.
+- **Vorschau:** Commit `e492b45`, Bundle `index-BI7jJedl.js`, derselbe Bau wie am Mittag. Alle elf Mediendateien der Filme Byte für Byte gleich mit dem Repository, 76 von 76 Prüfungen am Rechner, Tablet und zwei simulierten Telefonen. Live unverändert auf `4071b25`, der Wartungsmodus bleibt an.
+- **Kosten:** keine.
+- **Offen:** Textkorrekturen des Inhabers, Test auf echten Telefonen, GO für `main` und für das Ausschalten des Wartungsmodus.
+
 ## 2027-01-01 (Startseite: neuer Schluss beider Filme) — der Stier schnaubt, „Keine Kamera“ mit Mondlandung (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber will am Ende beider Filme den Stier aus dem Logo in die Kamera blicken und schnauben sehen. In „Keine Kamera“ soll nach „Und wer hat diesen Film hier gemacht?“ kurz die Mondlandung kommen, als Scherz über die Fälschungslegende. Dazu das komplette Skript zum Korrigieren.
