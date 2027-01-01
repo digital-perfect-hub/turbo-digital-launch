@@ -491,7 +491,7 @@ export const POSTERS: readonly [Poster, Poster] = [
   },
 ];
 
-/** Film mit Ton: quer für breite Bildschirme, hoch fürs Telefon. `script` ist der gesprochene Text. */
+/** Film mit Ton: quer für breite Bildschirme, hoch fürs Telefon, `card` ist das kleine Standbild der Karte am Telefon. `script` ist der gesprochene Text. */
 export type Explainer = {
   id: string;
   title: string;
@@ -499,6 +499,7 @@ export type Explainer = {
   seconds: number;
   wide: { src: string; poster: string };
   tall: { src: string; poster: string };
+  card: string;
   script: readonly string[];
   note: string;
 };
@@ -506,6 +507,7 @@ const FILM_PATH = V.replace(/studio$/, "filme");
 const cuts = (file: string) => ({
   wide: { src: `${FILM_PATH}/${file}-quer.mp4`, poster: `/media/filme/${file}-quer.webp` },
   tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
+  card: `/media/filme/${file}-karte.webp`,
 });
 // Beide Filme vom 01.01.2027: Raumszenen, Schrift, Musik und Geräusche selbst gebaut, Filmszenen aus unserem Creator Studio (MiniMax H3), Stimmen
 // aus ElevenLabs. „Ein Mensch“ seit dem Vormittag in neuer Fassung: andere Stimme, eigene Dubstep-Musik, Bildschnitt auf den Takt und das

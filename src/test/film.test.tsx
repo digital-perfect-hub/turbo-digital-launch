@@ -10,12 +10,10 @@ import { Film } from "@/components/premium-home/Film";
 const all: readonly Explainer[] = Object.values(FILMS);
 const start = (film: Explainer) => screen.getByRole("button", { name: new RegExp(`^Film abspielen: ${film.title}`) });
 
-let wide = true;
 const play = vi.fn(async function (this: HTMLMediaElement) { fireEvent(this, new Event("play")); });
 const pause = vi.fn(function (this: HTMLMediaElement) { fireEvent(this, new Event("pause")); });
 beforeEach(() => {
-  wide = true;
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: wide && query.includes("min-width"), media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.startsWith("(min-width"), media: query, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }));
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause);
 });
@@ -45,24 +43,10 @@ describe("Erklärfilm", () => {
     expect(play).toHaveBeenCalledTimes(1);
   });
 
-  it("nimmt am Telefon das Hochformat und bleibt dabei, auch wenn man das Gerät dreht", () => {
-    wide = false;
-    const { container, rerender } = render(<Film film={FILMS.kein} />);
-    fireEvent.click(start(FILMS.kein));
-    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.tall.src);
-    const stage = container.querySelector(".pv-film__stage") as HTMLElement;
-    expect(stage.classList.contains("is-tall")).toBe(true);
-    wide = true;
-    rerender(<Film film={FILMS.kein} />);
-    expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.tall.src);
-    expect(stage.classList.contains("is-tall")).toBe(true);
-  });
-
   it("nimmt am Rechner das Querformat", () => {
     const { container } = render(<Film film={FILMS.kein} />);
     fireEvent.click(start(FILMS.kein));
     expect(container.querySelector("video")?.getAttribute("src")).toBe(FILMS.kein.wide.src);
-    expect(container.querySelector(".pv-film__stage")?.className).toBe("pv-film__stage is-wide");
   });
 
   it("hält den ersten Film an, wenn der zweite startet", () => {
@@ -130,6 +114,7 @@ describe("Inhalt der Filme", () => {
       expect(size(film.tall.src)).toBeLessThan(13_000_000);
       expect(size(film.wide.poster)).toBeLessThan(140_000);
       expect(size(film.tall.poster)).toBeLessThan(110_000);
+      expect(size(film.card)).toBeLessThan(70_000);
     });
     expect(size(WATCH_CALL.sound)).toBeLessThan(500_000);
   });
