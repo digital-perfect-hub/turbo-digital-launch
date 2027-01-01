@@ -112,7 +112,8 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
   };
 
   const here = pulled ?? at;
-  const open = shown || paused || failed || pulled !== null;
+  // Solange der Film noch nicht läuft, bleibt alles stehen: Wer wartet, muss auch wieder hinauskommen.
+  const open = at === 0 || shown || paused || failed || pulled !== null;
 
   return createPortal(
     <dialog ref={dialog} className="pv-player" aria-label={`Film: ${film.title}`} onClose={close}>
@@ -137,7 +138,10 @@ export const FilmPlayer = ({ film, onClose }: { film: Explainer; onClose: () => 
             setPaused(false);
             claimSound(id, () => video.current?.pause());
           }}
-          onPlaying={() => setBusy(false)}
+          onPlaying={() => {
+            setBusy(false);
+            if (at === 0) wake();
+          }}
           onSeeked={() => setBusy(false)}
           onWaiting={() => setBusy(true)}
           onPause={() => {

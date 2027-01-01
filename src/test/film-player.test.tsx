@@ -122,6 +122,20 @@ describe("Filmplayer am Telefon", () => {
     expect(bar.getAttribute("aria-valuetext")).toBe("1:05 von 1:28");
   });
 
+  it("lässt die Bedienung stehen, bis der Film läuft, und räumt sie danach weg", () => {
+    vi.useFakeTimers();
+    open();
+    const visible = () => player().querySelector(".pv-player__stage")?.classList.contains("is-open");
+    act(() => void vi.advanceTimersByTime(8000));
+    expect(visible()).toBe(true);
+    act(() => void fireEvent(video(), new Event("playing")));
+    video().currentTime = 0.3;
+    fireEvent.timeUpdate(video());
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(visible()).toBe(false);
+    vi.useRealTimers();
+  });
+
   it("schließt mit dem Kreuz, hält den Ton an und gibt die Seite wieder frei", () => {
     open();
     expect(document.documentElement.classList.contains("pv-player-open")).toBe(true);

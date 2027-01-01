@@ -324,7 +324,9 @@
 
 /* ───── Filmplayer am Telefon: schwarzer Bildschirm, darüber eine Bedienung, die nach kurzer Zeit verschwindet. Er liegt am Ende des Dokuments und
    kennt die Farben und Schriften der Startseite deshalb nicht von selbst. ───── */
-.pv-player-open { overflow: hidden; background: #000; }
+/* Auch der Grund der Seite wird schwarz: Quer gehalten zeigt ein iPhone ihn links und rechts neben dem Player. */
+.pv-player-open { overflow: hidden; }
+.pv-player-open, .pv-player-open body { background: #000; }
 .pv-player { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain; background: #000; color: #fff; font: 600 15px/1.2 Inter, system-ui, sans-serif; }
 @supports (height: 100dvh) { .pv-player { height: 100dvh; } }
 .pv-player::backdrop { background: #000; }
