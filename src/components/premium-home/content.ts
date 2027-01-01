@@ -508,7 +508,8 @@ const cuts = (file: string) => ({
   tall: { src: `${FILM_PATH}/${file}-hoch.mp4`, poster: `/media/filme/${file}-hoch.webp` },
 });
 // Beide Filme vom 01.01.2027: Raumszenen, Schrift, Musik und Geräusche selbst gebaut, Filmszenen aus unserem Creator Studio (MiniMax H3), Stimmen
-// aus ElevenLabs, eine eigene für Digital-Perfect. Zu sehen sind echte Ansichten unserer Projekte, der Ablauf unseres Pinterest-Posters und Code
+// aus ElevenLabs. „Ein Mensch“ seit dem Vormittag in neuer Fassung: andere Stimme, eigene Dubstep-Musik, Bildschnitt auf den Takt und das
+// Original-Logo als Schild auf dem Hochhaus. Zu sehen sind echte Ansichten unserer Projekte, der Ablauf unseres Pinterest-Posters und Code
 // dieser Website. Um den Leitstand kreisen genau die Plattformen, die er wirklich prüft, dazu das erfundene Projekt Polarfuchs. Die Demo des
 // PV Lead Systems ist nicht freigegeben und fehlt. „Über zehn“ bei Plattformen und Jahren nach Angabe von Markus Schulz (31.12.2026).
 export const FILMS = {
@@ -516,8 +517,8 @@ export const FILMS = {
     id: "ein-mensch",
     title: "Ein Mensch",
     line: "Über zehn eigene Plattformen, ein Mensch mit Verantwortung und eine Armee von KI-Agenten. Und warum eine Website allein noch kein Geschäftsmodell ist.",
-    seconds: 79,
-    ...cuts("ein-mensch-2027"),
+    seconds: 88,
+    ...cuts("ein-mensch-dach"),
     script: [
       "Wir besitzen über zehn digitale Plattformen. Dahinter steht ein Mensch, der Verantwortung trägt. Und eine Armee spezialisierter KI-Agenten.",
       "Wir entwickeln Websites. Vergleichsportale. Affiliate-Magazine. Intelligente Anwendungen. Und automatisierte Geschäftsprozesse. Doch eine Website allein ist noch kein Geschäftsmodell. Entscheidend ist, was dahintersteckt.",

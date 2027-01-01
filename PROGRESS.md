@@ -6,6 +6,17 @@ Neueste Einträge oben. Format: Datum, was gemacht/entschieden wurde, warum, was
 
 ---
 
+## 2027-01-01 (Startseite: Film 1 mit Dachschild) — „Ein Mensch“ neu vertont und auf den Takt geschnitten (Vorschauzweig, nicht live)
+
+- **Auftrag:** Der Inhaber will den Release-Film „Ein Mensch“ behalten, aber mit anderer Sprecherstimme, viel mehr Dubstep und Bass und mit einem riesigen Schild samt Logo auf dem Hochhaus, das in die Szene „Digital-Perfect“ überleitet. Ein Zwischenentwurf mit anderem Konzept ist abgelehnt und kam nie ins Repository.
+- **Film „Ein Mensch“** (jetzt 1:28): Text Wort für Wort unverändert. Neu sind Stimme, Musik (selbst berechneter Dubstep, 144 BPM in halbem Tempo, vier große Drops) und Schnitt: Jede Kante sitzt auf einem Sechzehntel, und das Bild pulsiert mit dem Basspegel. Neue Bilder: fünf Plattformen auf fünf Bassschlägen, „Programmieren, Prüfen, Posten, Überwachen“, die Website zerspringt zu ihren fünf Schichten, eine echte Seite baut sich Kachel für Kachel auf.
+- **Dachschild:** Zwei neue Filmszenen aus Creator Studio (MiniMax H3): Auf dem wachsenden Hochhaus schlägt ein leeres Schild ein, die Kamera rast die Fassade hoch. Das Logo darauf ist die Originaldatei, Bild für Bild eingesetzt, mit unveränderten Proportionen und ohne den alten Zusatz unter dem Namen.
+- **Blitze:** Alle Abschnitte sind nach WCAG 2.3.1 gemessen (höchstens drei Blitze je Sekunde auf mehr als einem Viertel der Fläche). Der letzte Drop lag in der ersten Fassung darüber und ist gedämpft.
+- **Einbau:** `content.ts` nennt neue Dateien (`ein-mensch-dach-…`) und die Länge, die vier alten Dateien sind entfernt. Das Standbild zeigt das Hochhaus mit leuchtendem Logo. Sonst ist an der Seite nichts geändert, Film 2 bleibt, wie er ist.
+- **Prüfungen:** Vitest 139 von 139 in 24 Dateien, TypeScript 106 Altfehler ohne neue, ESLint ohne Fehler, Produktionsbau erfolgreich. Film: je 2.628 Bilder ohne Meldung gerechnet, −12,7 LUFS, Spitze −1,1 dBFS, die Spracherkennung versteht in der fertigen Mischung alle 136 Wörter. Kein Test auf echten Telefonen.
+- **Kosten:** 1,75 $ bei Higgsfield, rund 2.940 Credits aus dem vorhandenen Monatskontingent von ElevenLabs. Keine Käufe, keine laufenden Kosten, keine neuen Abhängigkeiten.
+- **Offen:** Abnahme von Stimme und Musik durch den Inhaber (Tests können das nicht hören), Test auf echten Telefonen, Entscheidung zu Film 2, GO für `main` und für das Ausschalten des Wartungsmodus.
+
 ## 2027-01-01 (Startseite: Release-Fassung) — beide Werbefilme neu, Texte auf Entwicklungspartner geschärft, direkter Kontakt (Vorschauzweig, nicht live)
 
 - **Auftrag:** Der Inhaber will am 01.01.2027 öffentlich starten. Die Filme „Ein Mensch“ und „Kein Mensch“ behalten ihr Konzept, bekommen aber neue Texte, stärkere Bilder, je einen eigenen Soundtrack und eine eigene Sprecherstimme für Digital-Perfect. Die Startseite bleibt gestalterisch, wie sie ist.
